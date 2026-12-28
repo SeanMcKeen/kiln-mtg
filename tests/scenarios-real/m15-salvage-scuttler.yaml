@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Salvage Scuttler: whenever it attacks, return an artifact you control to its owner's hand (CR 603.2)"
+cr: ["603.2", "400.7"]
+verifies: [Salvage Scuttler]
+players:
+  - battlefield: [Salvage Scuttler, Welding Jar]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Salvage Scuttler attacks P2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Welding Jar], P1.battlefield: [Salvage Scuttler] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Throne of Bone: whenever a player casts a black spell, you may pay {1}; if you do, you gain 1 life (CR 603.2)"
+cr: ["603.2", "608.2c"]
+verifies: [Throne of Bone]
+players:
+  - hand: [Typhoid Rats]
+    battlefield: ["Throne of Bone", Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Typhoid Rats"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  life: { P1: 21 }

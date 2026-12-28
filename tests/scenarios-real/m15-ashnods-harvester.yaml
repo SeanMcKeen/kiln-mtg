@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ashnod's Harvester: whenever it attacks, exile target card from a graveyard (CR 406.1)"
+cr: ["406.1", "603.2"]
+verifies: ["Ashnod's Harvester"]
+players:
+  - battlefield: ["Ashnod's Harvester"]
+  - graveyard: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Ashnod's Harvester attacks P2"
+  - choose: "Target Hill Giant"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant], P2.graveyard: [] }

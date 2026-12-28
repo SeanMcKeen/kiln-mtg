@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Psychotic Fury: target multicolored creature gains double strike; draw a card (CR 702.4b)"
+cr: ["702.4b", "121.1"]
+verifies: [Psychotic Fury]
+players:
+  - hand: [Psychotic Fury]
+    battlefield: [Watchwolf, Mountain, Test Wastes]
+    library: [Hill Giant]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Watchwolf attacks P2"
+  - choose: "Cast Psychotic Fury"
+  - choose: "Target Watchwolf (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
+  zones: { P1.hand: [Hill Giant] }

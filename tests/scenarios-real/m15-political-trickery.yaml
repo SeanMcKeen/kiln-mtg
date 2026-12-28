@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Political Trickery: exchange control of target land you control and target land an opponent controls (CR 701.12a)"
+cr: ["701.12a"]
+verifies: [Political Trickery]
+players:
+  - hand: [Political Trickery]
+    battlefield: [Island, Test Wastes, Test Wastes, Swamp]
+  - battlefield: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Political Trickery"
+  - choose: "Target Swamp (P1)"
+  - choose: "Target Forest (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Test Wastes, Test Wastes, Forest], P2.battlefield: [Swamp] }

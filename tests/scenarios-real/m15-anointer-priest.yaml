@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Anointer Priest: whenever a creature token you control enters, you gain 1 life (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Anointer Priest]
+players:
+  - hand: [Hill Giant]
+    battlefield: [Anointer Priest, Pegasus Refuge, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pegasus Refuge ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }

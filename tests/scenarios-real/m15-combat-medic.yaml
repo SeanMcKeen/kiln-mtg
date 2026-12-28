@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Combat Medic: prevent the next 1 damage to any target this turn; the Bears survive Shock (CR 615.7)"
+cr: ["615.7"]
+verifies: [Combat Medic]
+players:
+  - hand: [Shock]
+    battlefield: ["Combat Medic", Grizzly Bears, Mountain, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Combat Medic ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Shock], P1.battlefield: ["Combat Medic", Grizzly Bears, Mountain, Plains, Test Wastes] }

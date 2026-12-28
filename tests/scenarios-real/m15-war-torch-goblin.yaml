@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "War-Torch Goblin: {R}, sacrifice it: 2 damage to target blocking creature (CR 120.3)"
+cr: ["120.3", "509.1g"]
+verifies: [War-Torch Goblin]
+players:
+  - battlefield: [War-Torch Goblin, Hill Giant, Mountain]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "War-Torch Goblin doesn't attack"
+  - choose: "Hill Giant attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Hill Giant (P1)" }
+  - choose: "Activate War-Torch Goblin ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [War-Torch Goblin] }

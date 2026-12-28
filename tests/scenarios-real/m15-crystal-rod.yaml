@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crystal Rod: whenever a player casts a blue spell, you may pay {1}; if you do, you gain 1 life (CR 603.2)"
+cr: ["603.2", "608.2c"]
+verifies: [Crystal Rod]
+players:
+  - hand: [Storm Crow]
+    battlefield: ["Crystal Rod", Island, Island, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Storm Crow"
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  life: { P1: 21 }

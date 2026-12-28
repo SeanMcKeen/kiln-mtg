@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Roar of Reclamation: each player returns all artifact cards from their graveyard to the battlefield (CR 400.7)"
+cr: ["400.7"]
+verifies: [Roar of Reclamation]
+players:
+  - hand: [Roar of Reclamation]
+    battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Ornithopter, Grizzly Bears]
+  - graveyard: [Welding Jar]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Roar of Reclamation"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Roar of Reclamation], P2.battlefield: [Welding Jar], P1.battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Ornithopter] }

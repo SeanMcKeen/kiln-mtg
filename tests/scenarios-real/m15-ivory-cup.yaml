@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ivory Cup: whenever a player casts a white spell, you may pay {1}; if you do, you gain 1 life (CR 603.2)"
+cr: ["603.2", "608.2c"]
+verifies: [Ivory Cup]
+players:
+  - hand: [Savannah Lions]
+    battlefield: ["Ivory Cup", Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Savannah Lions"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  life: { P1: 21 }

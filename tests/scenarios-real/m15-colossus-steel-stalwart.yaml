@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Colossus, Steel Stalwart: during your turn it has indestructible; Doom Blade fails (CR 702.12b)"
+cr: ["702.12b"]
+verifies: ["Colossus, Steel Stalwart"]
+players:
+  - hand: [Doom Blade]
+    battlefield: ["Colossus, Steel Stalwart", Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Colossus, Steel Stalwart (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Colossus, Steel Stalwart", Swamp, Test Wastes] }

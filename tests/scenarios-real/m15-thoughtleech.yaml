@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Thoughtleech: whenever an Island an opponent controls becomes tapped, you may gain 1 life (CR 603.2)"
+cr: ["603.2", "701.26a"]
+verifies: [Thoughtleech]
+players:
+  - battlefield: [Thoughtleech]
+  - hand: [Storm Crow]
+    battlefield: [Island, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Storm Crow" }
+  - { player: P2, choose: "Pay with Island, Forest" }
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 21 }

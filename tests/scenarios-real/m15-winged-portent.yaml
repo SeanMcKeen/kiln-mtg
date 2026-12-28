@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Winged Portent: draw a card for each creature you control with flying (CR 702.148a)"
+cr: ["121.1", "702.148a"]
+verifies: [Winged Portent]
+players:
+  - hand: [Winged Portent]
+    battlefield: [Serra Angel, Grizzly Bears, Island, Island, Test Wastes]
+    library: [Hill Giant, Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Winged Portent"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant], P1.library: [Storm Crow] }

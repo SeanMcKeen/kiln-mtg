@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Angelic Overseer: with a Human it has indestructible; Doom Blade fails (CR 702.12b)"
+cr: ["702.12b"]
+verifies: [Angelic Overseer]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Angelic Overseer, Jhessian Thief, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Angelic Overseer (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Angelic Overseer, Jhessian Thief, Swamp, Test Wastes] }

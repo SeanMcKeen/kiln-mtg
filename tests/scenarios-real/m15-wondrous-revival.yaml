@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wondrous Revival: return up to three target Hero creature cards from your graveyard to the battlefield (CR 115.1)"
+cr: ["115.1", "400.7"]
+verifies: [Wondrous Revival]
+players:
+  - hand: [Wondrous Revival]
+    battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Black Panther, Claws of Bast", Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wondrous Revival"
+  - choose: "Target Black Panther, Claws of Bast"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears, Wondrous Revival], P1.battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, "Black Panther, Claws of Bast"] }

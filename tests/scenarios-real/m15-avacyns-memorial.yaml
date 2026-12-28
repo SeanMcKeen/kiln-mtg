@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Avacyn's Memorial: other legendary permanents you control have indestructible (CR 702.12b)"
+cr: ["702.12b"]
+verifies: ["Avacyn's Memorial"]
+players:
+  - hand: [Doom Blade]
+    battlefield: ["Avacyn's Memorial", "Zuberi, Golden Feather", Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Zuberi, Golden Feather (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Avacyn's Memorial", "Zuberi, Golden Feather", Swamp, Test Wastes] }

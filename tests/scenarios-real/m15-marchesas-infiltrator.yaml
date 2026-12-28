@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Marchesa's Infiltrator: dethrone, then combat damage to a player draws a card (CR 702.105a, 510.3)"
+cr: ["702.105a", "510.3"]
+verifies: ["Marchesa's Infiltrator"]
+players:
+  - battlefield: ["Marchesa's Infiltrator"]
+    library: [Hill Giant]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Marchesa's Infiltrator attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Marchesa's Infiltrator": { "+1/+1": 1 } }
+  life: { P2: 18 }
+  zones: { P1.hand: [Hill Giant] }

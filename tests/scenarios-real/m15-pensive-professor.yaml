@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Pensive Professor: increment puts a counter on it, and counters being put on it draw a card (CR 702.191a)"
+cr: ["702.191a", "603.2"]
+verifies: [Pensive Professor]
+players:
+  - hand: [Llanowar Elves]
+    battlefield: [Pensive Professor, Forest]
+    library: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Llanowar Elves"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Pensive Professor: { "+1/+1": 1 } }
+  zones: { P1.hand: [Hill Giant] }
