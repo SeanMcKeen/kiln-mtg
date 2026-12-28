@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Sheltering Light: target creature gains indestructible; scry 1 (CR 702.12b, 701.22a)"
+cr: ["702.12b", "701.22a"]
+verifies: [Sheltering Light]
+players:
+  - battlefield: [Grizzly Bears, Plains, Mountain]
+    hand: [Sheltering Light, Lightning Bolt]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sheltering Light"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Put on bottom Island"
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Plains, Mountain] }
+  library_top: { P1: [Swamp] }

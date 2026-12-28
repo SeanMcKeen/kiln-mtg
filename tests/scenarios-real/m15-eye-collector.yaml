@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eye Collector: whenever it deals combat damage to a player, each player mills a card (CR 510.3a, 701.17a)"
+cr: ["510.3a", "701.17a"]
+verifies: [Eye Collector]
+players:
+  - battlefield: [Eye Collector]
+    library: [Island, Swamp]
+  - battlefield: []
+    library: [Forest, Plains]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Eye Collector attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island], P2.graveyard: [Forest] }

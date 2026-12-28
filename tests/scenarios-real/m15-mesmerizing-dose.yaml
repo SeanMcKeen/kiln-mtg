@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mesmerizing Dose: when it enters, tap enchanted creature, then proliferate (CR 701.34a)"
+cr: ["701.34a", "303.4"]
+verifies: [Mesmerizing Dose]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: [Mesmerizing Dose]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mesmerizing Dose"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

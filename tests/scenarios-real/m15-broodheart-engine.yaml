@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Broodheart Engine: at the beginning of your upkeep, surveil 1 (CR 701.25a, 503.1a)"
+cr: ["701.25a", "503.1a"]
+verifies: [Broodheart Engine]
+players:
+  - battlefield: [Broodheart Engine]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Put into graveyard Island"
+expect:
+  zones: { P1.graveyard: [Island] }

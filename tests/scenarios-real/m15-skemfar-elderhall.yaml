@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Skemfar Elderhall: enters tapped (CR 614.1d)"
+cr: ["614.1d", "305.2"]
+verifies: [Skemfar Elderhall]
+players:
+  - hand: [Skemfar Elderhall]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Skemfar Elderhall"
+expect:
+  tapped: { Skemfar Elderhall: true }

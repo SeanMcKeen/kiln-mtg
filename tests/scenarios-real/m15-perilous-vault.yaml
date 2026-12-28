@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Perilous Vault: {5}, {T}, exile it: exile all nonland permanents (CR 406.3)"
+cr: ["406.3", "602.2"]
+verifies: [Perilous Vault]
+players:
+  - battlefield: [Perilous Vault, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+  - battlefield: [Serra Angel, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Perilous Vault ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes], P2.battlefield: [Forest] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "March of the Drowned: choose one: return target creature card from your graveyard to your hand (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: [March of the Drowned]
+players:
+  - battlefield: [Swamp]
+    hand: [March of the Drowned]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast March of the Drowned"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Devil's Play: X damage to any target (CR 107.3a)"
+cr: ["107.3a", "120.3"]
+verifies: ["Devil's Play"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Devil's Play"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Devil's Play"
+  - choose: "Choose 3"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 17 }

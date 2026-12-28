@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Xathrid Necromancer: whenever it or another Human you control dies, create a tapped 2/2 Zombie (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: [Xathrid Necromancer]
+players:
+  - battlefield: [Xathrid Necromancer, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Xathrid Necromancer (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Zombie Token: true }

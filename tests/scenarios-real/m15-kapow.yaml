@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kapow!: put a +1/+1 counter on target creature you control; it fights target creature an opponent controls (CR 701.14a)"
+cr: ["701.14a", "122.1"]
+verifies: [Kapow!]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Kapow!]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kapow!"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Memnite] }

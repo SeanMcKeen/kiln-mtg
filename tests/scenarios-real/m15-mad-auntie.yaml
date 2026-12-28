@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Mad Auntie: other Goblin creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Mad Auntie]
+players:
+  - battlefield: [Mad Auntie, Volley Veteran]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Volley Veteran: [5, 3], Mad Auntie: [2, 2] }

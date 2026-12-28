@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Increasing Savagery: put five +1/+1 counters on target creature (CR 122.1)"
+cr: ["122.1"]
+verifies: [Increasing Savagery]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Memnite]
+    hand: [Increasing Savagery]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Increasing Savagery"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 5 } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gruesome Realization: choose one: you draw two cards and lose 2 life (CR 700.2)"
+cr: ["700.2", "121.1"]
+verifies: [Gruesome Realization]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Gruesome Realization]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gruesome Realization"
+  - choose: "Mode 1"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island] }
+  life: { P1: 18 }

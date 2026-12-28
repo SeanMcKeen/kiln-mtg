@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Abzan Ascendancy: when it enters, put a +1/+1 counter on each creature you control (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Abzan Ascendancy]
+players:
+  - battlefield: [Plains, Swamp, Forest, Memnite]
+    hand: [Abzan Ascendancy]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Abzan Ascendancy"
+  - choose: "Pay with Plains, Swamp, Forest"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

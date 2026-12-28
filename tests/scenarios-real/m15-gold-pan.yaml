@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gold Pan: when it enters, create a Treasure (CR 603.2, 111.10a)"
+cr: ["603.2", "111.10a"]
+verifies: [Gold Pan]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Gold Pan]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gold Pan"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Gold Pan, Treasure] }

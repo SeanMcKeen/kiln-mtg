@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Loyal Tutor: search for a planeswalker card, then shuffle and put it on top (CR 701.23a)"
+cr: ["701.23a", "701.24a"]
+verifies: [Loyal Tutor]
+players:
+  - battlefield: [Plains]
+    hand: [Loyal Tutor]
+    library: [Island, Saheeli Rai, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Loyal Tutor"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Find Saheeli Rai"
+expect:
+  library_top: { P1: [Saheeli Rai] }

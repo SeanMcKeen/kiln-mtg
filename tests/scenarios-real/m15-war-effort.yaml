@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "War Effort: creatures you control get +1/+0; whenever you attack, create a 1/1 Warrior tapped and attacking (CR 508.1m)"
+cr: ["508.1m", "613.4c"]
+verifies: [War Effort]
+players:
+  - battlefield: [War Effort, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

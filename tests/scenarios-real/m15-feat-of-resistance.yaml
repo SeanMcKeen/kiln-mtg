@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Feat of Resistance: put a +1/+1 counter on target creature you control; it gains protection from the color of your choice (CR 702.16a)"
+cr: ["702.16a", "122.1"]
+verifies: [Feat of Resistance]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: [Feat of Resistance]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Feat of Resistance"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Choose Red"
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

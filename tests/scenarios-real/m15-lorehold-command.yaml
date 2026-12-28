@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lorehold Command: choose two: create a 3/2 Spirit; creatures you control get +1/+0 and gain indestructible and haste (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [Lorehold Command]
+players:
+  - battlefield: [Mountain, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Lorehold Command]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lorehold Command"
+  - choose: "Mode 1"
+  - choose: "Mode 2"
+  - choose: "Pay with Mountain, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Spirit Token: [4, 2] }

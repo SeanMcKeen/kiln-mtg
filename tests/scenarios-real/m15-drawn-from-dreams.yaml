@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Drawn from Dreams: look at the top seven, put two into your hand and the rest on the bottom in a random order (CR 701.20a)"
+cr: ["401.4", "121.1"]
+verifies: [Drawn from Dreams]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Drawn from Dreams]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Drawn from Dreams"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Take Memnite"
+  - choose: "Take Island"
+expect:
+  zones: { P1.hand: [Memnite, Island] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Caelorna, Coral Tyrant: a 0/8 legendary creature (CR 208.1)"
+cr: ["208.1", "205.4d"]
+verifies: ["Caelorna, Coral Tyrant"]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Caelorna, Coral Tyrant"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Caelorna, Coral Tyrant"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Caelorna, Coral Tyrant": [0, 8] }

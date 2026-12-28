@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Kaervek, the Spiteful: other creatures get -1/-1 (CR 613.4c)"
+cr: ["613.4c", "704.5f"]
+verifies: ["Kaervek, the Spiteful"]
+players:
+  - battlefield: ["Kaervek, the Spiteful"]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Grizzly Bears: [1, 1] }

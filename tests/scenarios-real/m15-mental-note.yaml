@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mental Note: mill two cards; draw a card (CR 701.17a)"
+cr: ["701.17a", "121.1"]
+verifies: [Mental Note]
+players:
+  - battlefield: [Island]
+    hand: [Mental Note]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mental Note"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp], P1.graveyard: [Memnite, Island, Mental Note] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lightning Skelemental: whenever it deals combat damage to a player, that player discards two cards (CR 510.3a)"
+cr: ["510.3a", "701.9a"]
+verifies: [Lightning Skelemental]
+players:
+  - battlefield: [Lightning Skelemental]
+  - battlefield: []
+    hand: [Island, Forest]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Lightning Skelemental attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island, Forest] }
+  life: { P2: 14 }

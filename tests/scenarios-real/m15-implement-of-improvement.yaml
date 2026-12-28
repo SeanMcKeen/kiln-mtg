@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Implement of Improvement: {W}, sacrifice it: gain 2 life; when it is put into a graveyard, draw a card (CR 603.6c)"
+cr: ["603.6c", "602.2"]
+verifies: [Implement of Improvement]
+players:
+  - battlefield: [Implement of Improvement, Plains]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Implement of Improvement ability 1"
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.hand: [Island] }

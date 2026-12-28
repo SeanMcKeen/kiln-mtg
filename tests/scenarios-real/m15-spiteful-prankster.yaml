@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spiteful Prankster: whenever another creature dies, 1 damage to target player or planeswalker (CR 603.6c)"
+cr: ["603.6c", "120.3"]
+verifies: [Spiteful Prankster]
+players:
+  - battlefield: [Spiteful Prankster, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

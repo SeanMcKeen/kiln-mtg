@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kwende, Pride of Femeref: double strike (CR 702.4b)"
+cr: ["702.4b", "510.4"]
+verifies: ["Kwende, Pride of Femeref"]
+players:
+  - battlefield: ["Kwende, Pride of Femeref"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Kwende, Pride of Femeref attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

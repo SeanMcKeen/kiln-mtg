@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Portable Hole: when it enters, exile target nonland permanent with mana value 2 or less an opponent controls (CR 610.3)"
+cr: ["610.3", "603.2"]
+verifies: [Portable Hole]
+players:
+  - battlefield: [Plains]
+    hand: [Portable Hole]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Portable Hole"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }

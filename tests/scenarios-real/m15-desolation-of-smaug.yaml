@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Desolation of Smaug: 3 damage to each non-Dragon creature (CR 120.3)"
+cr: ["120.3", "106.4"]
+verifies: [Desolation of Smaug]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Shivan Dragon]
+    hand: [Desolation of Smaug]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Desolation of Smaug"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Add {R}{R}{R}{R}"
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Shivan Dragon] }

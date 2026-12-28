@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Auntie's Hovel: enters tapped unless you reveal a Goblin card from your hand (CR 614.1d)"
+cr: ["614.1d", "701.20a"]
+verifies: ["Auntie's Hovel"]
+players:
+  - hand: ["Auntie's Hovel"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Auntie's Hovel"
+expect:
+  tapped: { "Auntie's Hovel": true }

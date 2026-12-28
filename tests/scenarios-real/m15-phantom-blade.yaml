@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Phantom Blade: when it enters, attach it to up to one target creature you control; destroy up to one other target creature (CR 603.2)"
+cr: ["603.2", "701.8a"]
+verifies: [Phantom Blade]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Phantom Blade]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Phantom Blade"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Azula Always Lies: choose one or both: put a +1/+1 counter on target creature (CR 700.2)"
+cr: ["700.2", "122.1"]
+verifies: [Azula Always Lies]
+players:
+  - battlefield: [Swamp, Test Wastes, Memnite]
+    hand: [Azula Always Lies]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Azula Always Lies"
+  - choose: "Mode 2"
+  - choose: "No more modes"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

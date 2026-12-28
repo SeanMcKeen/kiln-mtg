@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Razaketh's Rite: search for a card, put it into your hand (CR 701.23a)"
+cr: ["701.23a"]
+verifies: ["Razaketh's Rite"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Razaketh's Rite"]
+    library: [Island, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Razaketh's Rite"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Memnite"
+expect:
+  zones: { P1.hand: [Memnite] }

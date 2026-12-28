@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ajani's Mantra: at the beginning of your upkeep, you may gain 1 life (CR 503.1a)"
+cr: ["503.1a", "119.3"]
+verifies: ["Ajani's Mantra"]
+players:
+  - battlefield: ["Ajani's Mantra"]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 21 }

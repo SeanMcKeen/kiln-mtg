@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Treacherous Blessing: when it enters, draw three cards (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Treacherous Blessing]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Treacherous Blessing]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Treacherous Blessing"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island, Swamp] }

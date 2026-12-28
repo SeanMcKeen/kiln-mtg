@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stromkirk Occultist: whenever it deals combat damage to a player, exile the top card of your library; you may play it this turn (CR 510.3a)"
+cr: ["510.3a", "406.3"]
+verifies: [Stromkirk Occultist]
+players:
+  - battlefield: [Stromkirk Occultist]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Stromkirk Occultist attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Island] }

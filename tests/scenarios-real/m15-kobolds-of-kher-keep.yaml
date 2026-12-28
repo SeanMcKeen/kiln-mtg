@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Kobolds of Kher Keep: a 0/1 creature for {0} (CR 202.1, 302.4)"
+cr: ["202.1", "208.1"]
+verifies: [Kobolds of Kher Keep]
+players:
+  - hand: [Kobolds of Kher Keep]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kobolds of Kher Keep"
+  - pass_all
+expect:
+  pt: { Kobolds of Kher Keep: [0, 1] }

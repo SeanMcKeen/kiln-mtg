@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Seedship Agrarian: whenever it becomes tapped, create a Lander token (CR 603.2, 111.10)"
+cr: ["603.2", "111.10"]
+verifies: [Seedship Agrarian]
+players:
+  - battlefield: [Seedship Agrarian]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Seedship Agrarian attacks P2"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Seedship Agrarian, Lander] }

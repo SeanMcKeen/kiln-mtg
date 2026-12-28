@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cartouche of Solidarity: when it enters, create a 1/1 Warrior with vigilance (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Cartouche of Solidarity]
+players:
+  - battlefield: [Plains, Memnite]
+    hand: [Cartouche of Solidarity]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cartouche of Solidarity"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Warrior Token: [1, 1] }
