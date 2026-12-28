@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Seraph of the Sword: combat damage dealt to it is prevented (CR 615.1a, 510.2)"
+cr: ["615.1a", "510.2"]
+verifies: [Seraph of the Sword]
+players:
+  - battlefield: [Seraph of the Sword]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Seraph of the Sword attacks P2"
+  - pass_all
+  - choose: "Serra Angel blocks Seraph of the Sword (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Seraph of the Sword] }

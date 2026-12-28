@@ -5654,15 +5654,19 @@ impl Game {
                     });
                     return 0;
                 }
-                // CR 615.1a: "prevent all damage that would be dealt to it".
+                // CR 615.1a: "prevent all [combat] damage that would be dealt
+                // to it".
                 if !self.unpreventable
                     && self.pool.has_rule_statics()
                     && self.active_rule_statics().iter().any(|(s, _, e)| {
                         *s == id
-                            && matches!(
-                                e,
-                                ir::StaticEffect::Rule(ir::RuleMod::PreventAllDamageToThis)
-                            )
+                            && match e {
+                                ir::StaticEffect::Rule(ir::RuleMod::PreventAllDamageToThis) => true,
+                                ir::StaticEffect::Rule(
+                                    ir::RuleMod::PreventAllCombatDamageToThis,
+                                ) => combat,
+                                _ => false,
+                            }
                     })
                 {
                     self.log(Event::DamagePrevented {

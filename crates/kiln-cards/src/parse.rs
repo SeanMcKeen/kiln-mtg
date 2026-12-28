@@ -10534,6 +10534,16 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
         QuantityExpr::Opponents
     } else if p.lit("the number of cards in your hand") {
         QuantityExpr::CardsInHand(PlayerRef::You)
+    } else if p.lit("the number of cards in that player's hand")
+        && let Some(t) = ctx.last()
+        && matches!(
+            ctx.targets.get(usize::from(t)).map(|s| &s.what),
+            Some(TargetKind::Player(_))
+        )
+    {
+        // "~ deals damage to target player equal to the number of cards in
+        // that player's hand" (Runeflare Trap): the player last targeted.
+        QuantityExpr::CardsInHand(PlayerRef::Target(t))
     } else if p.lit("your life total") {
         QuantityExpr::LifeOf(PlayerRef::You)
     } else if p.lit("the number of ")
@@ -13395,6 +13405,13 @@ fn static_line(line: &str) -> Option<Ability> {
         "all creatures able to block ~ do so" => {
             return fixed(StaticEffect::Rule(RuleMod::AllAbleBlockIt));
         }
+        // CR 615.1a: prevention shields on the permanent itself.
+        "prevent all damage that would be dealt to ~" => {
+            return fixed(StaticEffect::Rule(RuleMod::PreventAllDamageToThis));
+        }
+        "prevent all combat damage that would be dealt to ~" => {
+            return fixed(StaticEffect::Rule(RuleMod::PreventAllCombatDamageToThis));
+        }
         // CR 506.5, 508.1c, 509.1b.
         "~ can't attack alone" => {
             return fixed(StaticEffect::Rule(RuleMod::Alone {
@@ -13771,6 +13788,31 @@ fn static_line(line: &str) -> Option<Ability> {
                 power: crate::ir::BasePt::CardsInYour(z),
                 toughness: crate::ir::BasePt::CardsInYour(z),
             });
+        }
+        // "… creature cards in your graveyard" (Revenant) or "in all
+        // graveyards" (Mortivore; CR 604.3).
+        let yard = rest
+            .strip_suffix(" cards in your graveyard")
+            .map(|h| (h, PlayerRel::You))
+            .or_else(|| {
+                rest.strip_suffix(" cards in all graveyards")
+                    .map(|h| (h, PlayerRel::Any))
+            });
+        if let Some((head, owner)) = yard {
+            let mut p = Cur::new(head);
+            if let Some((mut f, false)) = filter(&mut p)
+                && p.done()
+                && f.zone.is_none()
+                && f.controller == PlayerRel::Any
+            {
+                f.zone = Some(ZoneName::Graveyard);
+                f.owner = owner;
+                return fixed(StaticEffect::SetBasePt {
+                    affected: this,
+                    power: crate::ir::BasePt::Count(f.clone()),
+                    toughness: crate::ir::BasePt::Count(f),
+                });
+            }
         }
         let mut c = Cur::new(rest);
         let (f, true) = filter(&mut c)? else {
@@ -15624,6 +15666,45 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn graveyard_counts_hand_sizes_and_self_prevention() {
+        // CR 604.3: "the number of creature cards in your graveyard" counts
+        // that zone; "in all graveyards" every player's.
+        let p = one(
+            "Revenant's power and toughness are each equal to the number of creature cards in your graveyard.",
+            "Revenant",
+            false,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(json.contains(r#""zone":"graveyard""#) && json.contains(r#""owner":"you""#));
+        let p = one(
+            "Terravore's power and toughness are each equal to the number of land cards in all graveyards.",
+            "Terravore",
+            false,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(json.contains(r#""zone":"graveyard""#) && !json.contains(r#""owner":"you""#));
+        // "that player's hand": the player targeted.
+        let p = one(
+            "Sudden Impact deals damage to target player equal to the number of cards in that player's hand.",
+            "Sudden Impact",
+            true,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(json.contains(r#""cards_in_hand":{"target":0}"#), "{json}");
+        // CR 615.1a: prevention on the permanent itself, combat or all.
+        let p = one(
+            "Prevent all combat damage that would be dealt to Everdawn Champion.",
+            "Everdawn Champion",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Static(s)
+                if s.effect == StaticEffect::Rule(RuleMod::PreventAllCombatDamageToThis)
+        ));
     }
 
     #[test]

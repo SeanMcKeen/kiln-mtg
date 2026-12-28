@@ -1201,6 +1201,9 @@ pub enum RuleMod {
     },
     /// "Prevent all damage that would be dealt to [this]" (CR 615.1a).
     PreventAllDamageToThis,
+    /// "Prevent all combat damage that would be dealt to [this]" (Diamond
+    /// Weapon; CR 615.1a, 510.2).
+    PreventAllCombatDamageToThis,
     /// "~ [saddles Mounts and] crews Vehicles as though its power were N
     /// greater" (CR 702.122a, 702.171a): its power counts N more toward
     /// those costs.

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Cognivore: power and toughness equal to the matching cards in all graveyards (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Cognivore]
+players:
+  - battlefield: [Cognivore]
+    graveyard: [Opt, Island]
+  - graveyard: [Solar Blast]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Cognivore: [2, 2] }

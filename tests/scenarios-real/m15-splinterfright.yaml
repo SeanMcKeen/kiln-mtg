@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Splinterfright: power and toughness equal to the creature cards in your graveyard; an opponent's don't count (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Splinterfright]
+players:
+  - battlefield: [Splinterfright]
+    graveyard: [Grizzly Bears, Memnite, Island]
+  - graveyard: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Splinterfright: [2, 2] }

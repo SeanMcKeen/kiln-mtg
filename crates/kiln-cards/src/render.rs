@@ -1944,6 +1944,9 @@ fn equal_qty(q: &Quantity) -> Option<String> {
         QuantityExpr::CardsInHand(PlayerRef::You) => {
             Some("the number of cards in your hand".into())
         }
+        QuantityExpr::CardsInHand(PlayerRef::Target(_)) => {
+            Some("the number of cards in that player's hand".into())
+        }
         QuantityExpr::CountersOn {
             what: ObjectRef::This,
             counter: CounterKind::PlusOne,
@@ -7693,6 +7696,12 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::BlocksEachCombat) => "~ blocks each combat if able".into(),
         StaticEffect::Rule(RuleMod::MustBeBlocked) => "~ must be blocked if able".into(),
         StaticEffect::Rule(RuleMod::AllAbleBlockIt) => "all creatures able to block ~ do so".into(),
+        StaticEffect::Rule(RuleMod::PreventAllDamageToThis) => {
+            "prevent all damage that would be dealt to ~".into()
+        }
+        StaticEffect::Rule(RuleMod::PreventAllCombatDamageToThis) => {
+            "prevent all combat damage that would be dealt to ~".into()
+        }
         StaticEffect::Rule(RuleMod::Alone { attack, block }) => format!(
             "~ can't {} alone",
             match (attack, block) {
@@ -7744,6 +7753,30 @@ fn static_effect(s: &StaticEffect) -> String {
             "~'s power and toughness are each equal to the number of cards in your {}",
             if *z == ZoneName::Hand { "hand" } else { "graveyard" }
         ),
+        StaticEffect::SetBasePt {
+            affected,
+            power: crate::ir::BasePt::Count(f),
+            toughness: crate::ir::BasePt::Count(g),
+        } if affected.this
+            && f == g
+            && f.zone == Some(ZoneName::Graveyard)
+            && matches!(f.owner, PlayerRel::You | PlayerRel::Any) =>
+        {
+            let bare = ObjectFilter {
+                zone: None,
+                owner: PlayerRel::Any,
+                ..f.clone()
+            };
+            format!(
+                "~'s power and toughness are each equal to the number of {} cards in {}",
+                filter_phrase(&bare, false),
+                if f.owner == PlayerRel::You {
+                    "your graveyard"
+                } else {
+                    "all graveyards"
+                }
+            )
+        }
         StaticEffect::SetBasePt {
             affected,
             power: crate::ir::BasePt::Count(f),

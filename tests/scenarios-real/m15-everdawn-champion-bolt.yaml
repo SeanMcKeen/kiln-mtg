@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Everdawn Champion: noncombat damage isn't prevented (CR 615.1a, 120.3)"
+cr: ["615.1a", "120.3"]
+verifies: [Everdawn Champion]
+players:
+  - battlefield: [Mountain, Everdawn Champion]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Everdawn Champion (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Everdawn Champion, Lightning Bolt] }

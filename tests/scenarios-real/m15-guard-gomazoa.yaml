@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Guard Gomazoa: combat damage dealt to it is prevented (CR 615.1a, 510.2)"
+cr: ["615.1a", "510.2"]
+verifies: [Guard Gomazoa]
+players:
+  - battlefield: [Guard Gomazoa]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - choose: "Hill Giant attacks P1"
+  - pass_all
+  - choose: "Guard Gomazoa blocks Hill Giant (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Guard Gomazoa] }
+  life: { P1: 20 }

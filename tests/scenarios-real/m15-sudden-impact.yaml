@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sudden Impact: damage to target player equal to the cards in that player's hand (CR 608.2h, 120.3)"
+cr: ["608.2h", "120.3"]
+verifies: [Sudden Impact]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Sudden Impact]
+  - hand: [Island, Swamp, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sudden Impact"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 17 }

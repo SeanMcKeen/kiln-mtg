@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Seraph of the Sword: noncombat damage isn't prevented (CR 615.1a, 120.3)"
+cr: ["615.1a", "120.3"]
+verifies: [Seraph of the Sword]
+players:
+  - battlefield: [Mountain, Seraph of the Sword]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Seraph of the Sword (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Seraph of the Sword, Lightning Bolt] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Magnivore: power and toughness equal to the matching cards in all graveyards (CR 604.3)"
+cr: ["604.3", "208.2a"]
+verifies: [Magnivore]
+players:
+  - battlefield: [Magnivore]
+    graveyard: [Bountiful Harvest, Island]
+  - graveyard: [Rain of Salt]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Magnivore: [2, 2] }

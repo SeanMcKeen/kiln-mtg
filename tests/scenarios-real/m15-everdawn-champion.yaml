@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Everdawn Champion: combat damage dealt to it is prevented (CR 615.1a, 510.2)"
+cr: ["615.1a", "510.2"]
+verifies: [Everdawn Champion]
+players:
+  - battlefield: [Everdawn Champion]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Everdawn Champion attacks P2"
+  - pass_all
+  - choose: "Hill Giant blocks Everdawn Champion (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Everdawn Champion] }

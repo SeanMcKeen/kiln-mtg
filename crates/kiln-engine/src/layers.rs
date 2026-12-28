@@ -503,6 +503,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::Alone { .. }
                     | kiln_cards::ir::RuleMod::AttackTax { .. }
                     | kiln_cards::ir::RuleMod::PreventAllDamageToThis
+                    | kiln_cards::ir::RuleMod::PreventAllCombatDamageToThis
                     | kiln_cards::ir::RuleMod::CrewPowerBonus { .. }
                     | kiln_cards::ir::RuleMod::MayExertAsAttacks { .. }
                     | kiln_cards::ir::RuleMod::ControlEnchanted
@@ -1691,6 +1692,43 @@ impl Game {
             {
                 let this = l.source.map(|(s, _)| s);
                 let count = |f: &ObjectFilter| {
+                    // "… the number of creature cards in your graveyard"
+                    // (Revenant, CR 604.3): cards in that zone, by their
+                    // printed characteristics.
+                    if let Some(
+                        z @ (kiln_cards::ir::ZoneName::Graveyard | kiln_cards::ir::ZoneName::Hand),
+                    ) = f.zone
+                    {
+                        let cards = ObjectFilter {
+                            zone: None,
+                            owner: kiln_cards::ir::PlayerRel::Any,
+                            ..f.clone()
+                        };
+                        let n = self
+                            .players
+                            .iter()
+                            .filter(|p| self.player_rel(f.owner, l.controller, p.id))
+                            .flat_map(|p| {
+                                if z == kiln_cards::ir::ZoneName::Hand {
+                                    p.hand.iter()
+                                } else {
+                                    p.graveyard.iter()
+                                }
+                            })
+                            .filter(|&&card| {
+                                self.obj(card).is_some_and(|o| {
+                                    crate::triggers::card_matches(
+                                        self,
+                                        self.def(o.def),
+                                        o.owner,
+                                        &cards,
+                                        l.controller,
+                                    )
+                                })
+                            })
+                            .count();
+                        return i32::try_from(n).unwrap_or(i32::MAX);
+                    }
                     let n = board
                         .ids
                         .iter()
