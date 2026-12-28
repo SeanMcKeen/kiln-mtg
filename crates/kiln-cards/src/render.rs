@@ -4816,6 +4816,12 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             "return {} to the battlefield under its owner's control",
             objects(what, t)
         ),
+        // False Demise: the card the enchanted creature became.
+        Effect::Move {
+            what: ObjectSet::One(ObjectRef::Remembered(n)),
+            to: Destination::Battlefield,
+            under_owners: false,
+        } if n == "became" => "return that card to the battlefield under your control".into(),
         Effect::MoveWithCounters {
             what,
             to: Destination::Battlefield,
@@ -5588,6 +5594,13 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             to: Destination::BottomOfLibrary,
             under_owners: false,
         } => {
+            // "When ~ dies, put it on the bottom of its owner's library"
+            // (Murderous Rider; CR 400.3).
+            if matches!(what, ObjectSet::One(ObjectRef::This | ObjectRef::Triggering))
+                || matches!(what, ObjectSet::One(ObjectRef::Remembered(n)) if n == "became")
+            {
+                return "put it on the bottom of its owner's library".into();
+            }
             // A target that may be anyone's goes to its owner's library.
             let theirs = matches!(what, ObjectSet::One(ObjectRef::Target(i))
                 if matches!(t.get(usize::from(*i)).map(|s| &s.what),

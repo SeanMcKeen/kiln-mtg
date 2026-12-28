@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Necroskitter: whenever a creature an opponent controls with a -1/-1 counter on it dies, you may return that card under your control (CR 603.10a, 400.7)"
+cr: ["603.10a", "400.7", "700.4"]
+verifies: [Necroskitter]
+players:
+  - battlefield: [Necroskitter, Swamp, Swamp, Test Wastes]
+    hand: [Murder]
+  - battlefield: [{ card: Hill Giant, counters: { "-1/-1": 1 } }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Murder"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [], P1.battlefield: [Necroskitter, Swamp, Swamp, Test Wastes, Hill Giant] }
+  counters: { Hill Giant: {} }

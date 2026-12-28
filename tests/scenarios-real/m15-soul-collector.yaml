@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Soul Collector: whenever a creature dealt damage by it this turn dies, return that card under your control (CR 120.1, 400.7)"
+cr: ["120.1", "400.7", "700.4"]
+verifies: [Soul Collector]
+players:
+  - battlefield: [Soul Collector]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P1"
+  - pass_all
+  - choose: "Soul Collector blocks Grizzly Bears (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [], P1.battlefield: [Soul Collector, Grizzly Bears] }

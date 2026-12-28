@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Minion's Return: when enchanted creature dies, return that card to the battlefield under your control (CR 303.4, 400.7, 603.10a)"
+cr: ["303.4", "400.7", "603.10a", "700.4"]
+verifies: ["Minion's Return"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Minion's Return", Murder]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Minion's Return"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Murder"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [], P1.graveyard: ["Minion's Return", "Murder"], P1.battlefield: [Swamp, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Hill Giant] }

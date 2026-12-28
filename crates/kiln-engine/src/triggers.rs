@@ -976,6 +976,12 @@ impl Game {
                 if f.dealt_damage_by_this && !self.damaged_by.contains(&(source, *old)) {
                     return None;
                 }
+                // "When enchanted/equipped creature dies": the one this was
+                // attached to as it left. The attachment outlives the host's
+                // move until SBAs clear it, so this looks back (CR 603.10a).
+                if f.attached && !self.is_attached_to(Some(source), *old) {
+                    return None;
+                }
                 if matches!(trigger, Trigger::Exiled(_)) && *to != ZoneId::Exile {
                     return None;
                 }

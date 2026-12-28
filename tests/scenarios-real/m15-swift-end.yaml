@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Swift End: destroy target creature or planeswalker, you lose 2 life, then the card goes on an adventure (CR 715.4)"
+cr: ["715.3", "715.4", "701.8a"]
+verifies: [Murderous Rider // Swift End]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Murderous Rider]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Murderous Rider"
+  - choose: "Cast Swift End"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], exile: [Murderous Rider], P1.hand: [] }
+  life: { P1: 18 }

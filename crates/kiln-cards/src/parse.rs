@@ -7973,6 +7973,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "when enchanted creature dies, return that card to the battlefield
+    // under your control" (False Demise): the card it became (CR 400.7).
+    if ctx.trigger
+        && ctx.about_other
+        && ctx.targets.is_empty()
+        && c.lit("return that card to the battlefield under your control")
+    {
+        return Some(Effect::Move {
+            what: ObjectSet::One(ObjectRef::Remembered("became".into())),
+            to: Destination::Battlefield,
+            under_owners: false,
+        });
+    }
     // "each player returns all black and all red creature cards from their
     // graveyard to the battlefield" (Balthor): one move of every such card
     // in every graveyard, each under its owner's control (CR 101.4).
@@ -12722,6 +12735,20 @@ fn triggered(line: &str) -> Option<Ability> {
                     effect = serde_json::from_str(&fixed).unwrap_or(effect);
                 }
             }
+            // "whenever a creature you control dies, put it on the bottom of
+            // its owner's library" (The Cauldron of Eternity): the card it
+            // became in the graveyard (CR 400.7).
+            if matches!(&trigger, Trigger::Dies(f) if !f.this) {
+                let json = serde_json::to_string(&effect).unwrap_or_default();
+                let it = r#"{"move":{"what":{"one":"triggering"},"to":"#;
+                let fixed = json.replace(
+                    it,
+                    r#"{"move":{"what":{"one":{"remembered":"became"}},"to":"#,
+                );
+                if fixed != json {
+                    effect = serde_json::from_str(&fixed).unwrap_or(effect);
+                }
+            }
             // "whenever a creature an opponent controls dies, exile it"
             // (Patron of the Vein): the card it became in the graveyard
             // (CR 400.7e).
@@ -15892,6 +15919,31 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn dying_creature_moves_follow_the_card() {
+        // CR 400.7: the card the creature became in the graveyard.
+        let became = || ObjectSet::One(ObjectRef::Remembered("became".into()));
+        let p = one(
+            "Whenever a creature you control dies, put it on the bottom of its owner's library.",
+            "The Cauldron of Eternity",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Triggered(t) if t.effect == Effect::Move { what: became(), to: Destination::BottomOfLibrary, under_owners: false }
+        ));
+        let p = one(
+            "When enchanted creature dies, return that card to the battlefield under your control.",
+            "False Demise",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Triggered(t) if matches!(&t.trigger, Trigger::Dies(f) if f.attached)
+                && t.effect == Effect::Move { what: became(), to: Destination::Battlefield, under_owners: false }
+        ));
     }
 
     #[test]

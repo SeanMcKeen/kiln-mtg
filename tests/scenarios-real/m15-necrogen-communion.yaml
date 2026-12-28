@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Necrogen Communion: when enchanted creature dies, return that card to the battlefield under your control (CR 303.4, 400.7)"
+cr: ["303.4", "400.7", "700.4"]
+verifies: [Necrogen Communion]
+players:
+  - battlefield: [Swamp, Test Wastes, Viscera Seer, Grizzly Bears]
+    hand: [Necrogen Communion]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Necrogen Communion"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Activate Viscera Seer ability 1"
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Test Wastes, Viscera Seer, Grizzly Bears], P1.graveyard: [Necrogen Communion] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Skullclamp: unattached, it does not trigger when some other creature dies (CR 301.5, 603.10a)"
+cr: ["301.5", "603.10a", "700.4"]
+verifies: [Skullclamp]
+players:
+  - battlefield: [Skullclamp, Grizzly Bears, Viscera Seer]
+    library: [Swamp, Island, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viscera Seer ability 1"
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Stop"
+expect:
+  zones: { P1.hand: [], P1.graveyard: [Grizzly Bears] }

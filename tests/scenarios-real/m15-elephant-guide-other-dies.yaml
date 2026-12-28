@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Elephant Guide: only the enchanted creature dying triggers it, not another creature (CR 303.4, 603.10a)"
+cr: ["303.4", "603.10a", "700.4"]
+verifies: [Elephant Guide]
+players:
+  - battlefield: [Grizzly Bears, Memnite, Viscera Seer, Forest, Test Wastes, Test Wastes]
+    hand: [Elephant Guide]
+    library: [Swamp, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elephant Guide"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Viscera Seer ability 1"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+  - choose: "Stop"
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Elephant Guide, Viscera Seer, Forest, Test Wastes, Test Wastes] }
+  pt: { Grizzly Bears: [5, 5] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "The Cauldron of Eternity: {2}{B}, {T}, pay 2 life: return target creature card from your graveyard to the battlefield (CR 602.5d, 119.4)"
+cr: ["602.5d", "119.4"]
+verifies: [The Cauldron of Eternity]
+players:
+  - battlefield: [The Cauldron of Eternity, Swamp, Test Wastes, Test Wastes]
+    graveyard: [Hill Giant]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate The Cauldron of Eternity ability 2"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [], P1.battlefield: [The Cauldron of Eternity, Swamp, Test Wastes, Test Wastes, Hill Giant] }
+  life: { P1: 18 }

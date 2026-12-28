@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Unhallowed Pact: when enchanted creature dies, return that card to the battlefield under your control (CR 303.4, 400.7, 603.10a)"
+cr: ["303.4", "400.7", "603.10a", "700.4"]
+verifies: [Unhallowed Pact]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Unhallowed Pact", Murder]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unhallowed Pact"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Murder"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [], P2.graveyard: [], P1.graveyard: ["Unhallowed Pact", "Murder"], P1.battlefield: [Swamp, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Hill Giant] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "The Cauldron of Eternity: whenever a creature you control dies, put it on the bottom of its owner's library (CR 700.4, 401.4)"
+cr: ["700.4", "401.4"]
+verifies: [The Cauldron of Eternity]
+players:
+  - battlefield: [The Cauldron of Eternity, Grizzly Bears, Viscera Seer]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Viscera Seer ability 1"
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [] }
+  library_top: { P1: [Swamp, Grizzly Bears] }
