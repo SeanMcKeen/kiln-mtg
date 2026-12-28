@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Phoenix of Ash: escape, cast it from the graveyard exiling 3 other cards (CR 702.138a); it escapes with a +1/+1 counter, and with haste and flying it hits past Hill Giant"
+cr: ["702.138a", "702.138c"]
+verifies: ["Phoenix of Ash"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+    graveyard: ["Phoenix of Ash", Memnite, Ornithopter, Sol Ring, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Phoenix of Ash"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Phoenix of Ash"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Phoenix of Ash attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring], P1.graveyard: [Island] }
+  counters: { Phoenix of Ash: { "+1/+1": 1 } }
+  life: { P2: 17 }

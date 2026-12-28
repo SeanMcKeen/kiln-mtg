@@ -259,7 +259,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Vanishing(_)
                 | kiln_cards::ir::Keyword::Cycling(_)
                 // CR 702.53a: an activated ability added in CardDef::new.
-                | kiln_cards::ir::Keyword::Transmute(_),
+                | kiln_cards::ir::Keyword::Transmute(_)
+                // CR 702.138a: an alternative cost from the graveyard (cast.rs).
+                | kiln_cards::ir::Keyword::Escape(_),
             ) => {}
             // CR 702.16: targeting, blocking and damage (Auras and Equipment in M5).
             Ability::Keyword(kiln_cards::ir::Keyword::Protection(_)) => {}
@@ -1118,6 +1120,7 @@ fn replacement(r: &kiln_cards::ir::ReplacementAbility) -> Check {
                     r.condition,
                     None | Some(
                         kiln_cards::ir::Condition::Kicked
+                            | kiln_cards::ir::Condition::Escaped
                             | kiln_cards::ir::Condition::OpponentDealtDamageThisTurn
                             | kiln_cards::ir::Condition::YouAttackedThisTurn
                             // Riot, unleash: the "as this enters" choice.
@@ -1407,6 +1410,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::ThisUnpaired
         | Condition::CastFromGraveyard
         | Condition::Evoked
+        | Condition::Escaped
         | Condition::TargetMatches { .. }
         | Condition::TargetsLegal(_)
         | Condition::RememberedMatches { .. } => Ok(()),

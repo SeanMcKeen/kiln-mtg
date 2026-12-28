@@ -1,0 +1,29 @@
+scenario: kiln-scenario/1
+name: "Sentinel's Eyes: escape, cast it from the graveyard exiling 2 other cards (CR 702.138a); enchanted creature gets +1/+1 and has vigilance"
+cr: ["702.138a", "702.138c"]
+verifies: ["Sentinel's Eyes"]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    graveyard: ["Sentinel's Eyes", Memnite, Ornithopter, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sentinel's Eyes"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - check: { decision: { player: P1, options_exclude: ["Exile Sentinel's Eyes"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 3] } }
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter], P1.graveyard: [Sol Ring] }
+  life: { P2: 17 }
+  tapped: { Grizzly Bears: false }

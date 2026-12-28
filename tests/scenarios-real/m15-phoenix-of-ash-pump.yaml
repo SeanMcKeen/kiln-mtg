@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Phoenix of Ash: {2}{R}: it gets +2/+0 until end of turn (CR 602.2, 613.4c)"
+cr: ["602.2", "613.4c"]
+verifies: [Phoenix of Ash]
+players:
+  - battlefield: [Phoenix of Ash, Mountain, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Phoenix of Ash ability 3"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Phoenix of Ash: [4, 2] }

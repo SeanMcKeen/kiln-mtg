@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Escape Velocity: escape it onto a creature cast this turn: +1/+0 and haste, so it attacks (CR 702.138a, 702.10b)"
+cr: ["702.138a", "702.10b"]
+verifies: [Escape Velocity]
+players:
+  - battlefield: [Forest, Test Wastes, Mountain, Test Wastes]
+    hand: [Grizzly Bears]
+    graveyard: [Escape Velocity, Memnite, Ornithopter, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Cast Escape Velocity"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 2] } }
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { exile: [Memnite, Ornithopter], P1.graveyard: [Sol Ring] }

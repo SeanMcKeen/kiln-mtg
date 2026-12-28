@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Glimpse of Freedom: escape, cast it from the graveyard exiling 5 other cards (CR 702.138a); draw a card"
+cr: ["702.138a", "702.138c"]
+verifies: ["Glimpse of Freedom"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    graveyard: ["Glimpse of Freedom", Memnite, Ornithopter, Sol Ring, Island, Plains, Swamp]
+    library: [Craw Wurm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glimpse of Freedom"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Glimpse of Freedom"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - choose: "Exile Island"
+  - choose: "Exile Plains"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring, Island, Plains], P1.hand: [Craw Wurm], P1.graveyard: [Swamp, "Glimpse of Freedom"] }

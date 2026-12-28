@@ -1273,6 +1273,14 @@ impl CardDef {
     }
 
     /// Its flashback cost (CR 702.34a).
+    /// Its escape cost (CR 702.138a), if it has one.
+    pub fn escape_cost(&self) -> Option<&[CostPart]> {
+        self.abilities.iter().find_map(|a| match a {
+            Ability::Keyword(ir::Keyword::Escape(c)) => Some(c.as_slice()),
+            _ => None,
+        })
+    }
+
     pub fn flashback_cost(&self) -> Option<&[CostPart]> {
         self.abilities.iter().find_map(|a| match a {
             Ability::Keyword(ir::Keyword::Flashback(c)) => Some(c.as_slice()),

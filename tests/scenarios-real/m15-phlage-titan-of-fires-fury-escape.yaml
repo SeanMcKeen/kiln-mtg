@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Phlage, Titan of Fire's Fury: escape, cast it from the graveyard exiling 5 other cards (CR 702.138a); it escaped, so it stays"
+cr: ["702.138a", "702.138d"]
+verifies: ["Phlage, Titan of Fire's Fury"]
+players:
+  - battlefield: [Mountain, Mountain, Plains, Plains]
+    graveyard: ["Phlage, Titan of Fire's Fury", Memnite, Ornithopter, Sol Ring, Island, Plains, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Phlage, Titan of Fire's Fury"
+  - choose: "Pay with Mountain, Mountain, Plains, Plains"
+  - check: { decision: { player: P1, options_exclude: ["Exile Phlage, Titan of Fire's Fury"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - choose: "Exile Island"
+  - choose: "Exile Plains"
+  - pass_all
+  - choose: "Put Phlage, Titan of Fire's Fury ability 1 on the stack"
+  - choose: "Target P2"
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring, Island, Plains], P1.battlefield: [Mountain, Mountain, Plains, Plains, "Phlage, Titan of Fire's Fury"], P1.graveyard: [Swamp] }
+  life: { P1: 23, P2: 17 }

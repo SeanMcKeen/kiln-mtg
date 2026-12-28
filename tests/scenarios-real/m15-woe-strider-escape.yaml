@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Woe Strider: escape, cast it from the graveyard exiling 4 other cards (CR 702.138a); it escapes with two counters and its ETB makes a Goat"
+cr: ["702.138a", "702.138c"]
+verifies: ["Woe Strider"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Woe Strider", Memnite, Ornithopter, Sol Ring, Island, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Woe Strider"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Woe Strider"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - choose: "Exile Island"
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring, Island], P1.battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Woe Strider, Goat Token], P1.graveyard: [Plains] }
+  counters: { Woe Strider: { "+1/+1": 2 } }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Phlage, Titan of Fire's Fury: cast from the hand it is sacrificed, but its ETB still deals 3 and gains 3 (CR 702.138d)"
+cr: ["702.138d", "603.3b"]
+verifies: ["Phlage, Titan of Fire's Fury"]
+players:
+  - battlefield: [Mountain, Plains, Test Wastes]
+    hand: ["Phlage, Titan of Fire's Fury"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Phlage, Titan of Fire's Fury"
+  - choose: "Pay with Mountain, Plains, Test Wastes"
+  - pass_all
+  - choose: "Put Phlage, Titan of Fire's Fury ability 1 on the stack"
+  - choose: "Target P2"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: ["Phlage, Titan of Fire's Fury"] }
+  life: { P1: 23, P2: 17 }

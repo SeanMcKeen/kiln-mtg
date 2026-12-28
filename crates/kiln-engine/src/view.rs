@@ -626,6 +626,7 @@ impl Game {
                 CastCost::Retrace => "Retrace (discard a land card)".into(),
                 CastCost::Foretell => "Pay the foretell cost".into(),
                 CastCost::Escape => "Pay the escape cost".into(),
+                CastCost::OwnEscape => "Pay its escape cost".into(),
                 CastCost::Flashback => "Pay the flashback cost".into(),
                 CastCost::Harmonize { tap: None } => "Pay the harmonize cost".into(),
                 CastCost::Harmonize { tap: Some(c) } => {

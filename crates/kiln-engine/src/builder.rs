@@ -431,6 +431,7 @@ impl GameBuilder {
             kept_mana: Vec::new(),
             keep_unspent: Vec::new(),
             escaping: Vec::new(),
+            escaped: Vec::new(),
             linked_casting: Vec::new(),
             pregame_used: Vec::new(),
             flashback: Vec::new(),

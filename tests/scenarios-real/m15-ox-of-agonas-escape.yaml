@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Ox of Agonas: escape, cast it from the graveyard exiling 8 other cards (CR 702.138a); it escapes with a counter, and its ETB discards the hand and draws three"
+cr: ["702.138a", "702.138c"]
+verifies: ["Ox of Agonas"]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Lightning Bolt]
+    graveyard: ["Ox of Agonas", Memnite, Ornithopter, Sol Ring, Island, Plains, Swamp, Mountain, Forest, Hill Giant]
+    library: [Craw Wurm, Grizzly Bears, Llanowar Elves, Savannah Lions]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ox of Agonas"
+  - choose: "Pay with Mountain, Mountain"
+  - check: { decision: { player: P1, options_exclude: ["Exile Ox of Agonas"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - choose: "Exile Island"
+  - choose: "Exile Plains"
+  - choose: "Exile Swamp"
+  - choose: "Exile Mountain"
+  - choose: "Exile Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring, Island, Plains, Swamp, Mountain, Forest], P1.hand: [Craw Wurm, Grizzly Bears, Llanowar Elves], P1.graveyard: [Hill Giant, Lightning Bolt] }
+  counters: { Ox of Agonas: { "+1/+1": 1 } }

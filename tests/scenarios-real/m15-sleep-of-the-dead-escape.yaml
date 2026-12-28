@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Sleep of the Dead: escape, cast it from the graveyard exiling 3 other cards (CR 702.138a); tap target creature, it doesn't untap next untap step"
+cr: ["702.138a", "702.138c"]
+verifies: ["Sleep of the Dead"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    graveyard: ["Sleep of the Dead", Memnite, Ornithopter, Sol Ring, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sleep of the Dead"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Sleep of the Dead"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - pass_all
+  - check: { tapped: { Hill Giant: true } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, tapped: { Hill Giant: true } }
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring], P1.graveyard: [Island, "Sleep of the Dead"] }

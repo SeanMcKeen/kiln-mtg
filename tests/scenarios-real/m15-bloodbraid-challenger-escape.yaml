@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Bloodbraid Challenger: escape, cast it from the graveyard exiling 3 other cards (CR 702.138a); cascade casts Memnite, and with haste it attacks"
+cr: ["702.138a", "702.85a"]
+verifies: ["Bloodbraid Challenger"]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Bloodbraid Challenger", Memnite, Ornithopter, Sol Ring, Island]
+    library: [Forest, Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bloodbraid Challenger"
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Bloodbraid Challenger"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Bloodbraid Challenger attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring], P1.battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Bloodbraid Challenger, Memnite], P1.library: [Ornithopter, Forest], P1.graveyard: [Island] }
+  life: { P2: 16 }

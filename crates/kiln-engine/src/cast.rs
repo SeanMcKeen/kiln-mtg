@@ -524,6 +524,8 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         // CR 702.138a: the mana cost plus the escape grant's extra cost
         // (added by the game, which knows the grant).
         CastCost::Escape => symbols.extend(def.mana_cost.as_ref()?.symbols().iter().cloned()),
+        // CR 702.138a: rather than its mana cost.
+        CastCost::OwnEscape => add(def.escape_cost()?, &mut symbols),
         // Life equal to its mana value (X is 0, CR 107.3b), rather than its mana cost.
         CastCost::LifeInsteadOfMana => add(
             &[CostPart::PayLife(Quantity::Fixed(i64::from(
@@ -1009,6 +1011,10 @@ impl Game {
         let own_graveyard = self
             .obj(ctx.source)
             .is_some_and(|o| o.zone == ZoneId::Graveyard(p) || o.zone == ZoneId::Stack);
+        // CR 702.138a: its own escape, from its owner's graveyard.
+        if from_graveyard && own_graveyard && def.escape_cost().is_some() {
+            candidates.push(CastCost::OwnEscape);
+        }
         if from_graveyard
             && own_graveyard
             && (def.flashback_cost().is_some() || self.granted_flashback.contains(&ctx.source))
@@ -3816,6 +3822,8 @@ impl Game {
                     || self.exile_permission(id).is_some_and(|(who, _)| who == p)
                     || self.linked_cast_cost(id, p).is_some()
                     || self.escape_cost(id, p).is_some()
+                    || (o.zone == ZoneId::Graveyard(p)
+                        && self.obj_def(id).is_some_and(|d| d.escape_cost().is_some()))
                     || (self.top_card_visible(p) == Some(id)
                         && self.top_play_modes(p, id) != (false, false));
                 if !from_hand && !from_command && !permitted {

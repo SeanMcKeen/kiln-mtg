@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Sweet Oblivion: escape, cast it from the graveyard exiling 4 other cards (CR 702.138a); target player mills four"
+cr: ["702.138a", "702.138c"]
+verifies: ["Sweet Oblivion"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Sweet Oblivion", Memnite, Ornithopter, Sol Ring, Island, Plains]
+  - battlefield: []
+    library: [Craw Wurm, Grizzly Bears, Llanowar Elves, Savannah Lions, Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sweet Oblivion"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Sweet Oblivion"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - choose: "Exile Island"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring, Island], P2.graveyard: [Craw Wurm, Grizzly Bears, Llanowar Elves, Savannah Lions], P2.library: [Memnite], P1.graveyard: [Plains, "Sweet Oblivion"] }

@@ -289,6 +289,8 @@ pub enum CastCost {
     Foretell,
     /// The escape cost from the graveyard (CR 702.138a).
     Escape,
+    /// The card's own escape cost, from its owner's graveyard (CR 702.138a).
+    OwnEscape,
     /// Life equal to its mana value rather than its mana cost (Bolas's Citadel).
     LifeInsteadOfMana,
     /// The flashback cost, from its owner's graveyard (CR 702.34a).

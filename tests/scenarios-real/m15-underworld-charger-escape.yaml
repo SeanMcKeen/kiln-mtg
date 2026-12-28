@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Underworld Charger: escape, cast it from the graveyard exiling 3 other cards (CR 702.138a); it escapes with two +1/+1 counters"
+cr: ["702.138a", "702.138c"]
+verifies: ["Underworld Charger"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Underworld Charger", Memnite, Ornithopter, Sol Ring, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Underworld Charger"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Underworld Charger"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring], P1.graveyard: [Island] }
+  counters: { Underworld Charger: { "+1/+1": 2 } }
+  pt: { Underworld Charger: [5, 5] }

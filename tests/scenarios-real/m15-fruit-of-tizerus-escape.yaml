@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Fruit of Tizerus: escape, cast it from the graveyard exiling 3 other cards (CR 702.138a); target player loses 2 life"
+cr: ["702.138a", "702.138c"]
+verifies: ["Fruit of Tizerus"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Fruit of Tizerus", Memnite, Ornithopter, Sol Ring, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fruit of Tizerus"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Fruit of Tizerus"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring], P1.graveyard: [Island, "Fruit of Tizerus"] }
+  life: { P2: 18 }

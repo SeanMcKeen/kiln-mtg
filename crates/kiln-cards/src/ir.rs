@@ -331,6 +331,9 @@ pub enum Keyword {
     /// card, reveal it, put it into your hand, then shuffle. Activate only
     /// as a sorcery."
     Transmute(Vec<CostPart>),
+    /// "Escape—[cost]" (CR 702.138a): "You may cast this card from your
+    /// graveyard by paying [cost] rather than paying its mana cost."
+    Escape(Vec<CostPart>),
     /// Echo [cost] (CR 702.30a).
     Echo(Vec<CostPart>),
     /// Delve (CR 702.66a): exiling a card from your graveyard pays {1}.
@@ -3822,6 +3825,9 @@ pub enum Condition {
     CastFromGraveyard,
     /// "if its evoke cost was paid" (CR 702.74a).
     Evoked,
+    /// "~ escapes with …", "unless it escaped": this permanent was a spell
+    /// cast with escape (CR 702.138c-d).
+    Escaped,
     /// "if you cast it": this permanent entered as a resolving spell its
     /// controller cast (The One Ring; CR 601.2, 608.3).
     WasCast,

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Loathsome Chimera: with only two other cards in the graveyard it can't escape (CR 702.138a, 601.2h)"
+cr: ["702.138a", "601.2h"]
+verifies: [Loathsome Chimera]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Loathsome Chimera, Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Loathsome Chimera"] } }

@@ -2952,7 +2952,9 @@ fn loyalty_cost(s: &str) -> Option<i32> {
 }
 
 /// "exile a card from your graveyard", "exile two cards from your graveyard".
-fn graveyard_exile_cost(c: &mut Cur) -> Option<(u32, Option<ObjectFilter>)> {
+/// "exile N [other] [filter] cards from your graveyard": the count, whether
+/// the cards are other than this one, and the filter.
+fn graveyard_exile_cost(c: &mut Cur) -> Option<(u32, bool, Option<ObjectFilter>)> {
     let mut p = *c;
     if !p.lit("exile ") {
         return None;
@@ -2960,11 +2962,16 @@ fn graveyard_exile_cost(c: &mut Cur) -> Option<(u32, Option<ObjectFilter>)> {
     let n = u32::try_from(p.number()?).ok()?;
     if p.lit(" cards from your graveyard") || p.lit(" card from your graveyard") {
         *c = p;
-        return Some((n, None));
+        return Some((n, false, None));
+    }
+    // "exile three other cards from your graveyard" (escape, CR 702.138a).
+    if p.lit(" other cards from your graveyard") || p.lit(" other card from your graveyard") {
+        *c = p;
+        return Some((n, true, None));
     }
     // "exile a creature card from your graveyard" (CR 601.2h).
     p.lit(" ");
-    let (f, _) = filter(&mut p)?;
+    let (mut f, _) = filter(&mut p)?;
     if !(p.lit(" cards from your graveyard")
         || p.lit(" card from your graveyard")
         || p.lit(" from your graveyard"))
@@ -2972,7 +2979,8 @@ fn graveyard_exile_cost(c: &mut Cur) -> Option<(u32, Option<ObjectFilter>)> {
         return None;
     }
     *c = p;
-    Some((n, Some(f)))
+    let other = std::mem::take(&mut f.other);
+    Some((n, other, (f != ObjectFilter::default()).then_some(f)))
 }
 
 fn cost_list(s: &str) -> Option<Vec<CostPart>> {
@@ -3006,10 +3014,10 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
                 },
                 remember: "exiled_self".into(),
             }
-        } else if let Some((count, filter)) = graveyard_exile_cost(&mut c) {
+        } else if let Some((count, other, filter)) = graveyard_exile_cost(&mut c) {
             CostPart::ExileFromGraveyard {
                 count,
-                other: false,
+                other,
                 filter,
             }
         } else if c.s.starts_with("pay {e}") {
@@ -8344,6 +8352,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 effect: Box::new(e),
             });
         }
+        // "sacrifice it unless it escaped" (Ox of Agonas; CR 702.138d).
+        let mut probe = *c;
+        if probe.lit(" unless it escaped") {
+            *c = probe;
+            return Some(Effect::If {
+                condition: Condition::Not(Box::new(Condition::Escaped)),
+                then: Box::new(e),
+                otherwise: None,
+            });
+        }
         // "… unless you return a non-Lair land you control to its owner's
         // hand" (Darigaaz's Caldera; CR 118.12).
         let mut probe = *c;
@@ -10583,7 +10601,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 32] = [
+    const COSTED: [(&str, CostKw); 33] = [
         ("sneak ", Keyword::Sneak),
         ("escalate ", Keyword::Escalate),
         ("entwine ", Keyword::Entwine),
@@ -10616,6 +10634,8 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("reconfigure ", Keyword::Reconfigure),
         ("cycling ", Keyword::Cycling),
         ("transmute ", Keyword::Transmute),
+        // "escape—{1}{b}{b}, exile three other cards from your graveyard".
+        ("escape ", Keyword::Escape),
     ];
     for (w, k) in COSTED {
         let mut probe = *c;
@@ -13381,6 +13401,14 @@ fn static_line(line: &str) -> Option<Ability> {
         && r.condition.is_none()
     {
         r.condition = Some(Condition::Kicked);
+        return Some(Ability::Replacement(r));
+    }
+    // "~ escapes with a +1/+1 counter on it" (CR 702.138c, 614.1c).
+    if let Some(rest) = l.strip_prefix("~ escapes with ")
+        && let Some(Ability::Replacement(mut r)) = static_line(&format!("~ enters with {rest}"))
+        && r.condition.is_none()
+    {
+        r.condition = Some(Condition::Escaped);
         return Some(Ability::Replacement(r));
     }
     // "each other creature you control of the chosen type enters with an

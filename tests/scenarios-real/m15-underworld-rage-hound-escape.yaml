@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Underworld Rage-Hound: escape, cast it from the graveyard exiling 3 other cards (CR 702.138a); it escapes with a +1/+1 counter"
+cr: ["702.138a", "702.138c"]
+verifies: ["Underworld Rage-Hound"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Underworld Rage-Hound", Memnite, Ornithopter, Sol Ring, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Underworld Rage-Hound"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Underworld Rage-Hound"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring], P1.graveyard: [Island] }
+  counters: { Underworld Rage-Hound: { "+1/+1": 1 } }

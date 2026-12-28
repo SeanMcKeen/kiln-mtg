@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Uro, Titan of Nature's Wrath: cast from the hand it is sacrificed; its ETB gains 3, draws, and may put a land onto the battlefield (CR 702.138d)"
+cr: ["702.138d", "305.4"]
+verifies: ["Uro, Titan of Nature's Wrath"]
+players:
+  - battlefield: [Forest, Island, Test Wastes]
+    hand: ["Uro, Titan of Nature's Wrath", Plains]
+    library: [Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Uro, Titan of Nature's Wrath"
+  - choose: "Pay with Forest, Island, Test Wastes"
+  - pass_all
+  - choose: "Put Uro, Titan of Nature's Wrath ability 1 on the stack"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: ["Uro, Titan of Nature's Wrath"], P1.hand: [Memnite], P1.battlefield: [Forest, Island, Test Wastes, Plains] }
+  life: { P1: 23 }

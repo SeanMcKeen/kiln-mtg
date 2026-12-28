@@ -543,6 +543,8 @@ pub struct Game {
     /// Spells being cast from a graveyard with escape and the extra cost
     /// their escape grant adds (CR 702.138a; Underworld Breach).
     pub(crate) escaping: Vec<(ObjectId, Vec<ir::CostPart>)>,
+    /// Permanents that escaped (CR 702.138c).
+    pub(crate) escaped: Vec<ObjectId>,
     /// Spells being cast through a linked-exile permission, with the extra
     /// cost it adds (Dawnhand Dissident; CR 601.2f).
     pub(crate) linked_casting: Vec<(ObjectId, Vec<ir::CostPart>)>,
@@ -792,6 +794,7 @@ impl Game {
             kept_mana: Vec::new(),
             keep_unspent: Vec::new(),
             escaping: Vec::new(),
+            escaped: Vec::new(),
             linked_casting: Vec::new(),
             pregame_used: Vec::new(),
             flashback: Vec::new(),
@@ -1424,6 +1427,9 @@ impl Game {
         }
         if !self.kept_mana.is_empty() {
             self.kept_mana.hash(&mut h);
+        }
+        if !self.escaped.is_empty() {
+            self.escaped.hash(&mut h);
         }
         if !self.escaping.is_empty() {
             self.escaping.hash(&mut h);
@@ -2150,6 +2156,9 @@ impl Game {
         }
         if !self.linked_casting.is_empty() {
             self.linked_casting.retain(|(x, _)| *x != id);
+        }
+        if !self.escaped.is_empty() {
+            self.escaped.retain(|x| *x != id);
         }
         if !self.escaping.is_empty() {
             self.escaping.retain(|(x, _)| *x != id);
@@ -4604,6 +4613,7 @@ impl Game {
             }
             let flashback = self.obj_def(id).is_some_and(|d| {
                 d.flashback_cost().is_some()
+                    || d.escape_cost().is_some()
                     || d.harmonize_cost().is_some()
                     || d.has_retrace()
                     // CR 702.127a: a split card's aftermath half.
@@ -4914,6 +4924,12 @@ impl Game {
                                 && match &r.condition {
                                     None => true,
                                     Some(ir::Condition::Kicked) => kicked_spell,
+                                    // CR 702.138c: "escapes with" a spell cast with escape.
+                                    Some(ir::Condition::Escaped) => matches!(
+                                        item.cost,
+                                        crate::decision::CastCost::Escape
+                                            | crate::decision::CastCost::OwnEscape
+                                    ),
                                     Some(ir::Condition::OpponentDealtDamageThisTurn) => {
                                         self.opponent_damaged(item.controller)
                                     }
@@ -4947,6 +4963,11 @@ impl Game {
                         .filter(|x| x.0 == item.object)
                         .map(|x| x.1)
                         .min();
+                    // CR 702.138c: a permanent "escaped" if its spell was cast with escape.
+                    let escaped = matches!(
+                        item.cost,
+                        crate::decision::CastCost::Escape | crate::decision::CastCost::OwnEscape
+                    );
                     let evoked = match item.cost {
                         crate::decision::CastCost::Alternative(i) => def
                             .spell()
@@ -4961,6 +4982,9 @@ impl Game {
                             }
                             if kicked && !g.kicked.contains(&new) {
                                 g.kicked.push(new);
+                            }
+                            if escaped && !g.copies.contains(&item.object) {
+                                g.escaped.push(new);
                             }
                             if instant_cast && !g.instant_cast.contains(&new) {
                                 g.instant_cast.push(new);

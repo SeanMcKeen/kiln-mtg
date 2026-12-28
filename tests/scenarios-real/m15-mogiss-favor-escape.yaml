@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Mogis's Favor: escape, cast it from the graveyard exiling 2 other cards (CR 702.138a); enchanted creature gets +2/-1"
+cr: ["702.138a", "702.138c"]
+verifies: ["Mogis's Favor"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    graveyard: ["Mogis's Favor", Memnite, Ornithopter, Sol Ring]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mogis's Favor"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Mogis's Favor"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter], P1.graveyard: [Sol Ring] }
+  pt: { Grizzly Bears: [4, 1] }

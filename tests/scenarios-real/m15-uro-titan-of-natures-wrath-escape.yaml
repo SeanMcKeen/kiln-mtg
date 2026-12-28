@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Uro, Titan of Nature's Wrath: escape, cast it from the graveyard exiling 5 other cards (CR 702.138a); it escaped, so it stays"
+cr: ["702.138a", "702.138d"]
+verifies: ["Uro, Titan of Nature's Wrath"]
+players:
+  - battlefield: [Forest, Forest, Island, Island]
+    hand: [Plains]
+    graveyard: ["Uro, Titan of Nature's Wrath", Memnite, Ornithopter, Sol Ring, Island, Plains, Swamp]
+    library: [Craw Wurm, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Uro, Titan of Nature's Wrath"
+  - choose: "Pay with Forest, Forest, Island, Island"
+  - check: { decision: { player: P1, options_exclude: ["Exile Uro, Titan of Nature's Wrath"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - choose: "Exile Island"
+  - choose: "Exile Plains"
+  - pass_all
+  - choose: "Put Uro, Titan of Nature's Wrath ability 1 on the stack"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring, Island, Plains], P1.battlefield: [Forest, Forest, Island, Island, Plains, "Uro, Titan of Nature's Wrath"], P1.hand: [Craw Wurm], P1.graveyard: [Swamp] }
+  life: { P1: 23 }

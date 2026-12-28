@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Satyr's Cunning: escape, cast it from the graveyard exiling 2 other cards (CR 702.138a); create a 1/1 Satyr"
+cr: ["702.138a", "702.138c"]
+verifies: ["Satyr's Cunning"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    graveyard: ["Satyr's Cunning", Memnite, Ornithopter, Sol Ring]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Satyr's Cunning"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Satyr's Cunning"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter], P1.graveyard: [Sol Ring, "Satyr's Cunning"] }
+  pt: { Satyr Token: [1, 1] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Phlage, Titan of Fire's Fury: whenever it attacks, it deals 3 damage to any target and you gain 3 life (CR 508.1m)"
+cr: ["508.1m", "603.2"]
+verifies: ["Phlage, Titan of Fire's Fury"]
+players:
+  - battlefield: ["Phlage, Titan of Fire's Fury"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Phlage, Titan of Fire's Fury attacks P2"
+  - choose: "Target P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 11 }

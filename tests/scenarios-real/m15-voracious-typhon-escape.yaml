@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Voracious Typhon: escape, cast it from the graveyard exiling 4 other cards (CR 702.138a); it escapes with three +1/+1 counters"
+cr: ["702.138a", "702.138c"]
+verifies: ["Voracious Typhon"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: ["Voracious Typhon", Memnite, Ornithopter, Sol Ring, Island, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Voracious Typhon"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - check: { decision: { player: P1, options_exclude: ["Exile Voracious Typhon"] } }
+  - choose: "Exile Memnite"
+  - choose: "Exile Ornithopter"
+  - choose: "Exile Sol Ring"
+  - choose: "Exile Island"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter, Sol Ring, Island], P1.graveyard: [Plains] }
+  pt: { Voracious Typhon: [7, 7] }

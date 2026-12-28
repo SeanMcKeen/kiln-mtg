@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Underworld Rage-Hound: it attacks each combat if able, so not attacking isn't offered (CR 508.1d)"
+cr: ["508.1d", "506.4"]
+verifies: [Underworld Rage-Hound]
+players:
+  - battlefield: [Underworld Rage-Hound]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, options: ["Underworld Rage-Hound attacks P2"] } }

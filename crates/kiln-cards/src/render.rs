@@ -1293,11 +1293,16 @@ fn ability(a: &Ability) -> String {
                 if f.this =>
             {
                 format!(
-                    "{}~ enters with {} {} {} on it{}",
+                    "{}~ {} with {} {} {} on it{}",
                     if r.condition == Some(Condition::Kicked) {
                         "if ~ was kicked, "
                     } else {
                         ""
+                    },
+                    if r.condition == Some(Condition::Escaped) {
+                        "escapes"
+                    } else {
+                        "enters"
                     },
                     qty(amount),
                     counter_word(counter),
@@ -1568,6 +1573,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Prowess => "prowess".into(),
         Keyword::Cycling(c) => format!("cycling {}", costs(c)),
         Keyword::Transmute(c) => format!("transmute {}", costs(c)),
+        Keyword::Escape(c) => format!("escape—{}", costs(c)),
         Keyword::Reconfigure(c) => format!("reconfigure {}", costs(c)),
         Keyword::Enchant(TargetKind::Player(PlayerRel::Opponent)) => "enchant opponent".into(),
         Keyword::Enchant(TargetKind::Player(_)) => "enchant player".into(),
@@ -1630,6 +1636,20 @@ fn costs(c: &[CostPart]) -> String {
                 filter,
             } => format!(
                 "exile {} {}{} from your graveyard",
+                qty(&Quantity::Fixed(i64::from(*count))),
+                filter.as_ref().map_or(String::new(), |f| format!(
+                    "{} ",
+                    filter_phrase(f, false).replace(" permanent", "")
+                )),
+                if *count == 1 { "card" } else { "cards" }
+            ),
+            // "exile three other cards from your graveyard" (escape).
+            CostPart::ExileFromGraveyard {
+                count,
+                other: true,
+                filter,
+            } => format!(
+                "exile {} other {}{} from your graveyard",
                 qty(&Quantity::Fixed(i64::from(*count))),
                 filter.as_ref().map_or(String::new(), |f| format!(
                     "{} ",
@@ -4883,6 +4903,12 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             "counter {}; exile it with {counters} time counters, and it gains suspend",
             objects(what, t)
         ),
+        // "sacrifice ~ unless it escaped" (CR 702.138d).
+        Effect::If {
+            condition: Condition::Not(c),
+            then,
+            otherwise: None,
+        } if **c == Condition::Escaped => format!("{} unless it escaped", effect(then, t)),
         Effect::Unless {
             payer,
             cost,
