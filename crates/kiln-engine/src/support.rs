@@ -1220,6 +1220,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::Activates { .. }
         | T::DealsCombatDamageToPlayer(_)
         | T::DealsCombatDamageToPlayerOrPlaneswalker(_)
+        | T::DealsCombatDamageToCreature(_)
         | T::PutIntoGraveyardFromAnywhere(_) => Ok(()),
     }
 }

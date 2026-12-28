@@ -6466,6 +6466,9 @@ fn trigger_raw(tr: &Trigger) -> String {
         Trigger::DealsCombatDamageToPlayer(f) if f.this => {
             "whenever ~ deals combat damage to a player".into()
         }
+        Trigger::DealsCombatDamageToCreature(f) if f.this => {
+            "whenever ~ deals combat damage to a creature".into()
+        }
         Trigger::DealsCombatDamageToPlayerOrPlaneswalker(f) if f.this => {
             "whenever ~ deals combat damage to a player or planeswalker".into()
         }

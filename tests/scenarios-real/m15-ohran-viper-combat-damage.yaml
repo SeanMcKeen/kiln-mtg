@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ohran Viper: combat damage to a creature destroys it at end of combat (CR 510.2, 701.8a)"
+cr: ["510.2", "701.8a"]
+verifies: ["Ohran Viper"]
+players:
+  - battlefield: ["Ohran Viper"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Ohran Viper attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Ohran Viper (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

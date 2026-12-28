@@ -1140,6 +1140,34 @@ impl Game {
                     amount: Some(*amount),
                 })
             }
+            // "Whenever ~ deals combat damage to a creature" (CR 510.2): that
+            // creature is the triggering object.
+            (
+                Trigger::DealsCombatDamageToCreature(f),
+                Event::Damage {
+                    source: from,
+                    target: crate::state::Target::Object(hit),
+                    amount,
+                    combat: true,
+                },
+            ) if *amount > 0
+                && self.is_creature(*hit)
+                && (if f.this {
+                    *from == source
+                } else {
+                    self.matches_filter(*from, f, you, Some(source))
+                }) =>
+            {
+                Some(TriggerInfo {
+                    became: None,
+                    object: Some(*hit),
+                    player: None,
+                    lki: None,
+                    mana: None,
+                    stack_ability: None,
+                    amount: Some(*amount),
+                })
+            }
             // "Whenever ~ deals damage" (CR 120.3): any damage event from it.
             (
                 Trigger::DealsDamage(f),

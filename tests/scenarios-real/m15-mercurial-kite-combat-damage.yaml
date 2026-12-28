@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mercurial Kite: combat damage to a creature taps it, and it doesn't untap next untap step (CR 510.2, 502.3)"
+cr: ["510.2", "502.3"]
+verifies: ["Mercurial Kite"]
+players:
+  - battlefield: ["Mercurial Kite"]
+  - { battlefield: [Air Elemental] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Mercurial Kite attacks P2"
+  - pass_all
+  - { player: P2, choose: "Air Elemental blocks Mercurial Kite (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, tapped: { Air Elemental: true } }

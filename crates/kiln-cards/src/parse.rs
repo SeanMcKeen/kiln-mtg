@@ -1110,6 +1110,27 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             l = replace_word(&l, short, "~");
         }
     }
+    // "tap that creature and it doesn't untap during its controller's next
+    // untap step" (Kashi-Tribe Warriors) is two sentences; so is "destroy
+    // that creature. the creature can't be regenerated" (Mephitic Ooze).
+    for (from, to) in [
+        (
+            "tap that creature and it doesn't untap during",
+            "tap that creature. it doesn't untap during",
+        ),
+        (
+            "tap that creature. that creature doesn't untap during",
+            "tap that creature. it doesn't untap during",
+        ),
+        (
+            "destroy that creature. the creature can't be regenerated",
+            "destroy that creature. it can't be regenerated",
+        ),
+    ] {
+        if l.contains(from) {
+            l = l.replace(from, to);
+        }
+    }
     for this in [
         "this creature",
         "this artifact",
@@ -9460,14 +9481,18 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         ),
     ] {
         let mut probe = *c;
+        let who = match ctx.last() {
+            Some(t) => Some(ObjectRef::Target(t)),
+            // "tap that creature. it doesn't untap …" (Kashi-Tribe Warriors).
+            None if ctx.about_other => Some(ObjectRef::Triggering),
+            None => None,
+        };
         if probe.lit(subject)
             && probe.lit(tail)
-            && let Some(t) = ctx.last()
+            && let Some(who) = who
         {
             *c = probe;
-            return Some(Effect::DoesntUntapNext(ObjectSet::One(ObjectRef::Target(
-                t,
-            ))));
+            return Some(Effect::DoesntUntapNext(ObjectSet::One(who)));
         }
     }
     if c.lit("~ doesn't untap during your next untap step") {
@@ -11466,6 +11491,8 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         Trigger::DealsCombatDamageToPlayerOrPlaneswalker(this)
     } else if c.lit("~ deals combat damage to a player") {
         Trigger::DealsCombatDamageToPlayer(this)
+    } else if c.lit("~ deals combat damage to a creature") {
+        Trigger::DealsCombatDamageToCreature(this)
     } else if c.lit("~ leaves the battlefield") {
         Trigger::LeavesBattlefield(this)
     } else if c.lit("the beginning of combat on your turn") {
@@ -11816,6 +11843,9 @@ fn trigger_about_other(t: &Trigger) -> bool {
         | Trigger::DealsCombatDamageToPlayer(f)
         | Trigger::DealsCombatDamageToPlayerOrPlaneswalker(f)
         | Trigger::Sacrifices { what: f, .. } => !f.this,
+        // "whenever ~ deals combat damage to a creature, tap that creature":
+        // the creature dealt damage.
+        Trigger::DealsCombatDamageToCreature(_) => true,
         _ => false,
     }
 }

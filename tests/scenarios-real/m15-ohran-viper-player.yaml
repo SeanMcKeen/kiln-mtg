@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ohran Viper: combat damage to a player, you may draw a card (CR 510.2)"
+cr: ["510.2", "121.1"]
+verifies: [Ohran Viper]
+players:
+  - battlefield: [Ohran Viper]
+    library: [Memnite, Ornithopter]
+  - { battlefield: [] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Ohran Viper attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 19 }

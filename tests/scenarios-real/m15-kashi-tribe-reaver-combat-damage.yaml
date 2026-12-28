@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Kashi-Tribe Reaver: combat damage to a creature taps it, and it doesn't untap next untap step (CR 510.2, 502.3)"
+cr: ["510.2", "502.3"]
+verifies: ["Kashi-Tribe Reaver"]
+players:
+  - battlefield: ["Kashi-Tribe Reaver"]
+  - { battlefield: [Craw Wurm] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Kashi-Tribe Reaver attacks P2"
+  - pass_all
+  - { player: P2, choose: "Craw Wurm blocks Kashi-Tribe Reaver (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, tapped: { Craw Wurm: true } }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Orochi Ranger: combat damage to a creature taps it, and it doesn't untap next untap step (CR 510.2, 502.3)"
+cr: ["510.2", "502.3"]
+verifies: ["Orochi Ranger"]
+players:
+  - battlefield: ["Orochi Ranger"]
+  - { battlefield: [Hill Giant] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Orochi Ranger attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Orochi Ranger (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep, tapped: { Hill Giant: true } }

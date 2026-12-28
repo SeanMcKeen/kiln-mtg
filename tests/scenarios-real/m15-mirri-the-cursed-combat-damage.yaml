@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mirri the Cursed: combat damage to a creature puts a +1/+1 counter on it (CR 510.2)"
+cr: ["510.2", "122.1"]
+verifies: [Mirri the Cursed]
+players:
+  - battlefield: [Mirri the Cursed]
+  - { battlefield: [Ornithopter] }
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Mirri the Cursed attacks P2"
+  - pass_all
+  - { player: P2, choose: "Ornithopter blocks Mirri the Cursed (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Mirri the Cursed: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Ornithopter] }
