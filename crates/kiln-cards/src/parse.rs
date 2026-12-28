@@ -2252,6 +2252,8 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
             f.attacking_or_blocking = true;
         } else if c.word("attacking") {
             f.attacking = true;
+        } else if c.word("blocking") {
+            f.blocking = true;
         } else if c.word("tapped") {
             f.tapped = Some(true);
         } else if c.word("untapped") {
@@ -9996,11 +9998,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
-    // "<objects> get(s) +N/+M [and gain(s) <keyword>] until end of turn"
+    // "<objects> get(s) +N/+M [and gain(s) <keyword>] until end of turn";
+    // "up to two target creatures each get +2/+2" (Nahiri's Stoneblades).
     let mark = ctx.targets.len();
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx)
-        && (probe.lit(" gets ") || probe.lit(" get "))
+        && (probe.lit(" gets ") || probe.lit(" get ") || probe.lit(" each get "))
         && let Some((power, toughness)) = if probe.lit("+x/+0") {
             Some((Quantity::Expr(QuantityExpr::X), Quantity::Fixed(0)))
         } else if probe.lit("+x/+x") {
@@ -15731,6 +15734,26 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn blocking_targets_and_each_get_pumps() {
+        // CR 509.1g: "target blocking creature" is a combat-state filter.
+        let p = one(
+            "Target blocking creature gets +7/+7 until end of turn.",
+            "Righteousness",
+            true,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(json.contains(r#""blocking":true"#), "{json}");
+        // CR 115.1: "up to two target creatures each get +2/+0".
+        let p = one(
+            "Up to two target creatures each get +2/+0 until end of turn.",
+            "Nahiri's Stoneblades",
+            true,
+        );
+        let json = serde_json::to_string(&p.abilities).expect("abilities serialize");
+        assert!(json.contains(r#""up_to":2"#), "{json}");
     }
 
     #[test]

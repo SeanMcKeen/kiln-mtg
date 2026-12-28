@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Press the Advantage: Up to two target creatures each get the bonus (CR 115.1, 611.2c)"
+cr: ["115.1", "611.2c"]
+verifies: [Press the Advantage]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Memnite, Ornithopter]
+    hand: ["Press the Advantage"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Press the Advantage"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3], Ornithopter: [2, 4] }

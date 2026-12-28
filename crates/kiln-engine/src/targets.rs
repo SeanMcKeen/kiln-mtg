@@ -92,6 +92,11 @@ impl Game {
         {
             return false;
         }
+        // "blocking creature" (CR 509.1g: it stays blocking until it leaves
+        // combat).
+        if f.blocking && self.combat.as_ref().is_none_or(|c| !c.is_blocking(id)) {
+            return false;
+        }
         // CR 509.1h: unblocked only once blockers have been declared.
         if f.unblocked
             && (!matches!(

@@ -1116,6 +1116,21 @@ impl Game {
             if !targets_ok && !overload {
                 continue;
             }
+            // CR 702.146a, 601.2c: cast with disturb, the spell is its back
+            // face, so an Aura back face needs something to enchant (Spectral
+            // Binding with no creature on the battlefield).
+            if c == CastCost::Disturb
+                && !def.back.is_some_and(|b| {
+                    let back = self.def(b);
+                    self.spell_targets_ok(back, p, Some(ctx.source))
+                        && back
+                            .enchant
+                            .as_ref()
+                            .is_none_or(|spec| self.slot_ok(spec, p, None, back))
+                })
+            {
+                continue;
+            }
             // CR 702.103b: cast for its bestow cost, it's an Aura spell; its
             // cost is judged as that (Food Chain's mana can't pay for it).
             if let CastCost::Alternative(i) = c

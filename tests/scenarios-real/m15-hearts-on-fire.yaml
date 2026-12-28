@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hearts on Fire: One or two target creatures each get the bonus (CR 115.1, 611.2c)"
+cr: ["115.1", "611.2c"]
+verifies: [Hearts on Fire]
+players:
+  - battlefield: [Mountain, Test Wastes, Memnite, Ornithopter]
+    hand: ["Hearts on Fire"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hearts on Fire"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 2], Ornithopter: [2, 3] }

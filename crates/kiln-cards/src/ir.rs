@@ -3570,6 +3570,9 @@ pub struct ObjectFilter {
     /// "attacking creatures" (CR 506.4).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub attacking: bool,
+    /// "target blocking creature" (CR 506.4, 509.1g).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub blocking: bool,
     /// "unblocked attacking creature" (CR 509.1h): attacking, after blockers
     /// were declared, with none blocking it.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

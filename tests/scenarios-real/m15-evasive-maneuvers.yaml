@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Evasive Maneuvers: target blocking creature you control gets +2/+2; draw a card (CR 509.1g)"
+cr: ["509.1g", "611.2c"]
+verifies: [Evasive Maneuvers]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: ["Evasive Maneuvers"]
+    library: [Island]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - choose: "Hill Giant attacks P1"
+  - pass_all
+  - choose: "Grizzly Bears blocks Hill Giant (P2)"
+  - choose: "Pass"
+  - choose: "Cast Evasive Maneuvers"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  zones: { P1.hand: [Island] }

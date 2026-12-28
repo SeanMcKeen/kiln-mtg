@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Second Breakfast: up to two target creatures each get +2/+1; create a Food (CR 115.1, 111.10b)"
+cr: ["115.1", "111.10b"]
+verifies: [Second Breakfast]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Memnite, Ornithopter]
+    hand: [Second Breakfast]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Second Breakfast"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 2], Ornithopter: [2, 3] }
+  zones: { P1.battlefield: [Plains, Test Wastes, Test Wastes, Memnite, Ornithopter, Food] }

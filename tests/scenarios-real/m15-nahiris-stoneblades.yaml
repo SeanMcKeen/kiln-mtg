@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Nahiri's Stoneblades: Up to two target creatures each get the bonus (CR 115.1, 611.2c)"
+cr: ["115.1", "611.2c"]
+verifies: ["Nahiri's Stoneblades"]
+players:
+  - battlefield: [Mountain, Test Wastes, Memnite, Ornithopter]
+    hand: ["Nahiri's Stoneblades"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nahiri's Stoneblades"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 1], Ornithopter: [2, 2] }

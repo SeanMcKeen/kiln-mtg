@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dauntless Onslaught: Up to two target creatures each get the bonus (CR 115.1, 611.2c)"
+cr: ["115.1", "611.2c"]
+verifies: [Dauntless Onslaught]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Memnite, Ornithopter]
+    hand: ["Dauntless Onslaught"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dauntless Onslaught"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3], Ornithopter: [2, 4] }

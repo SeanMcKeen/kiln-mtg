@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Rally: blocking creatures get +1/+1 (CR 509.1g)"
+cr: ["509.1g", "611.2c"]
+verifies: [Rally]
+players:
+  - battlefield: [Plains, Plains, Grizzly Bears]
+    hand: ["Rally"]
+    library: [Island]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - choose: "Hill Giant attacks P1"
+  - pass_all
+  - choose: "Grizzly Bears blocks Hill Giant (P2)"
+  - choose: "Pass"
+  - choose: "Cast Rally"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

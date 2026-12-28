@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Dissension in the Ranks: target blocking creature fights another target blocking creature (CR 509.1g, 701.14a)"
+cr: ["509.1g", "701.14a"]
+verifies: [Dissension in the Ranks]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears, Memnite]
+    hand: [Dissension in the Ranks]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - choose: "Hill Giant attacks P1"
+  - pass_all
+  - choose: "Grizzly Bears blocks Hill Giant (P2)"
+  - choose: "Memnite blocks Hill Giant (P2)"
+  - choose: "Pass"
+  - choose: "Cast Dissension in the Ranks"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite, Dissension in the Ranks] }

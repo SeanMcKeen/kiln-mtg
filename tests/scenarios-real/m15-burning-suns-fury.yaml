@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Burning Sun's Fury: Up to two target creatures each get the bonus (CR 115.1, 611.2c)"
+cr: ["115.1", "611.2c"]
+verifies: ["Burning Sun's Fury"]
+players:
+  - battlefield: [Mountain, Test Wastes, Memnite, Ornithopter]
+    hand: ["Burning Sun's Fury"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Burning Sun's Fury"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 1], Ornithopter: [2, 2] }

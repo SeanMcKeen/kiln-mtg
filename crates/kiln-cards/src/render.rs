@@ -2098,6 +2098,9 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.attacking {
         words.push("attacking".into());
     }
+    if f.blocking {
+        words.push("blocking".into());
+    }
     if f.attacking_or_blocking {
         words.push("attacking or blocking".into());
     }

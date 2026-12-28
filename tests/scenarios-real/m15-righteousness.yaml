@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Righteousness: a blocking creature gets a bonus (CR 509.1g)"
+cr: ["509.1g", "611.2c"]
+verifies: [Righteousness]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: ["Righteousness"]
+    library: [Island]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - choose: "Hill Giant attacks P1"
+  - pass_all
+  - choose: "Grizzly Bears blocks Hill Giant (P2)"
+  - choose: "Pass"
+  - choose: "Cast Righteousness"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [9, 9] }
