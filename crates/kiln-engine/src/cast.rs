@@ -520,6 +520,7 @@ fn cost_shape(def: &CardDef, ability: Option<u8>, cost: CastCost) -> Option<Cost
         CastCost::WithoutPaying => {}
         CastCost::Dash => add(def.dash_cost()?, &mut symbols),
         CastCost::Converted => add(def.mtmte_cost()?, &mut symbols),
+        CastCost::Disturb => add(def.disturb_cost()?, &mut symbols),
         // The granted cost is added by the game (it depends on the battlefield).
         CastCost::Prowl => {}
         CastCost::Warp => add(def.warp_cost()?, &mut symbols),
@@ -1052,6 +1053,10 @@ impl Game {
             && (def.flashback_cost().is_some() || self.granted_flashback.contains(&ctx.source))
         {
             candidates.push(CastCost::Flashback);
+        }
+        // CR 702.146a: disturb, transformed from its owner's graveyard.
+        if from_graveyard && own_graveyard && def.disturb_cost().is_some() && def.back.is_some() {
+            candidates.push(CastCost::Disturb);
         }
         // CR 702.81a: retrace, from its owner's graveyard.
         if from_graveyard
@@ -2198,6 +2203,7 @@ impl Game {
                     }
                     self.apply_bestow(t.spell);
                     self.apply_face_down(t.spell);
+                    self.apply_converted(t.spell);
                     return self.advance(t, CastStage::Splice);
                 }
                 self.tasks.push(Task::Cast(t));
@@ -3478,7 +3484,8 @@ impl Game {
         else {
             return;
         };
-        if item.cost != CastCost::Converted {
+        let disturb = item.cost == CastCost::Disturb;
+        if item.cost != CastCost::Converted && !disturb {
             return;
         }
         let Some(back) = self.def(item.source_def).back else {
@@ -3486,6 +3493,12 @@ impl Game {
         };
         if let Some(o) = self.objects.get_mut(spell) {
             o.def = back;
+        }
+        // CR 712.11a, 712.11c: cast transformed, the spell is only its back
+        // face, so its targets (an Aura's) are the back face's; its disturb
+        // cost stays readable there (CardDef::disturb).
+        if disturb && let Some(x) = self.item_mut(spell) {
+            x.source_def = back;
         }
         self.bump_layers();
     }

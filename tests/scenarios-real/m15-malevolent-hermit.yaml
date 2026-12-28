@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Malevolent Hermit: disturb {2}{U}: cast transformed from the graveyard as Benevolent Geist, a 2/2 flier (CR 702.146a-b)"
+cr: ["702.146a", "702.146b", "712.11a"]
+verifies: ["Malevolent Hermit"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    graveyard: [Malevolent Hermit]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Malevolent Hermit"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Test Wastes, Test Wastes, "Benevolent Geist"], P1.graveyard: [] }

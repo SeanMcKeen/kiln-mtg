@@ -131,6 +131,10 @@ pub enum Keyword {
     /// More Than Meets the Eye [cost] (CR 702.162a): you may cast this card
     /// converted (back face up) by paying [cost] rather than its mana cost.
     MoreThanMeetsTheEye(Vec<CostPart>),
+    /// Disturb [cost] (CR 702.146a): you may cast this card transformed
+    /// (back face up) from your graveyard by paying [cost] rather than its
+    /// mana cost.
+    Disturb(Vec<CostPart>),
     /// Living metal (CR 702.161a): during your turn, this permanent is an
     /// artifact creature in addition to its other types.
     LivingMetal,

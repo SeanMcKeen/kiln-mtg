@@ -4660,6 +4660,8 @@ impl Game {
                 d.flashback_cost().is_some()
                     || d.escape_cost().is_some()
                     || d.harmonize_cost().is_some()
+                    // CR 702.146a: disturb.
+                    || d.disturb_cost().is_some()
                     || d.has_retrace()
                     // CR 702.127a: a split card's aftermath half.
                     || d.split.is_some_and(|h| h.iter().any(|x| self.def(*x).aftermath))

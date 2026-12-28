@@ -504,6 +504,10 @@ pub struct CardDef {
     /// Before pooling: the back face's definition.
     #[serde(skip)]
     pub back_face: Option<Box<CardDef>>,
+    /// On a back face: the front face's disturb cost, paid for the spell
+    /// cast transformed (CR 702.146a), set by the pool.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub disturb: Option<Vec<CostPart>>,
     /// A split card's two halves, set by the pool on the whole card
     /// (CR 709). Each half's `front` is the whole card.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1186,6 +1190,7 @@ impl CardDef {
             bestow_of: None,
             card_name: None,
             back_face: None,
+            disturb: None,
             split: None,
             split_faces: Vec::new(),
             fused: None,
@@ -1334,6 +1339,18 @@ impl CardDef {
             Ability::Keyword(ir::Keyword::Blitz(c)) => Some(c.as_slice()),
             _ => None,
         })
+    }
+
+    /// Its disturb cost (CR 702.146a): the front face's keyword, or on the
+    /// back face the copy the pool gave it.
+    pub fn disturb_cost(&self) -> Option<&[CostPart]> {
+        self.abilities
+            .iter()
+            .find_map(|a| match a {
+                Ability::Keyword(ir::Keyword::Disturb(c)) => Some(c.as_slice()),
+                _ => None,
+            })
+            .or(self.disturb.as_deref())
     }
 
     /// Its More Than Meets the Eye cost (CR 702.162a).
@@ -4924,6 +4941,9 @@ impl CardPool {
         // CR 712.2: the back face is its own definition, linked both ways.
         if let Some(mut back) = back_face.map(|b| *b) {
             back.front = Some(id);
+            back.disturb = self.defs[id.0 as usize]
+                .disturb_cost()
+                .map(<[CostPart]>::to_vec);
             let bid = self.push(back);
             self.defs[id.0 as usize].back = Some(bid);
         }

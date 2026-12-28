@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lunarch Veteran: disturb {1}{W}: cast transformed from the graveyard as Luminous Phantom, a 1/1 flier (CR 702.146a-b)"
+cr: ["702.146a", "702.146b", "712.11a"]
+verifies: ["Lunarch Veteran"]
+players:
+  - battlefield: [Plains, Test Wastes]
+    graveyard: [Lunarch Veteran]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lunarch Veteran"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, "Luminous Phantom"], P1.graveyard: [] }

@@ -152,6 +152,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(kiln_cards::ir::Keyword::Dash(c)) => cast_cost(c)?,
             // CR 702.162a: cast converted; offered only with a back face (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::MoreThanMeetsTheEye(c)) => cast_cost(c)?,
+            // CR 702.146a: cast transformed from the graveyard; offered only
+            // with a back face (cast.rs).
+            Ability::Keyword(kiln_cards::ir::Keyword::Disturb(c)) => cast_cost(c)?,
             // CR 702.185a: an alternative cost from the hand.
             Ability::Keyword(kiln_cards::ir::Keyword::Warp(c)) => cast_cost(c)?,
             Ability::Keyword(kiln_cards::ir::Keyword::Blitz(c)) => cast_cost(c)?,

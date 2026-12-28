@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kindly Ancestor: disturb {1}{W}: cast transformed as Ancestor's Embrace, an Aura: enchanted creature has lifelink (CR 702.146a, 303.4a)"
+cr: ["702.146a", "712.11c", "303.4a"]
+verifies: ["Kindly Ancestor"]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    graveyard: [Kindly Ancestor]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kindly Ancestor"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Memnite, "Ancestor's Embrace"], P1.graveyard: [] }

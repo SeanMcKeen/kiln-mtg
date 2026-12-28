@@ -270,6 +270,9 @@ pub enum CastCost {
     Dash,
     /// Converted, for its More Than Meets the Eye cost (CR 702.162a).
     Converted,
+    /// Transformed from its owner's graveyard, for its disturb cost (CR
+    /// 702.146a).
+    Disturb,
     /// A prowl cost a permanent grants (CR 702.76a).
     Prowl,
     /// The warp cost, from its owner's hand (CR 702.185a).

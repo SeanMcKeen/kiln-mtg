@@ -1449,6 +1449,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::HexproofFrom(c) => format!("hexproof from {c}"),
         Keyword::Dash(c) => format!("dash {}", costs(c)),
         Keyword::MoreThanMeetsTheEye(c) => format!("more than meets the eye {}", costs(c)),
+        Keyword::Disturb(c) => format!("disturb {}", costs(c)),
         Keyword::LivingMetal => "living metal".into(),
         Keyword::Warp(c) => format!("warp {}", costs(c)),
         Keyword::Blitz(c) => format!("blitz {}", costs(c)),

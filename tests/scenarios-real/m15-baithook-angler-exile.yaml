@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Baithook Angler: its disturbed back face would go to the graveyard from anywhere, so it is exiled instead (CR 614.1a, 702.146a)"
+cr: ["614.1a", "702.146a"]
+verifies: [Baithook Angler]
+players:
+  - battlefield: [Island, Test Wastes, Mountain]
+    hand: [Lightning Bolt]
+    graveyard: [Baithook Angler]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Baithook Angler"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Hook-Haunt Drifter (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { exile: [Baithook Angler], P1.graveyard: [Lightning Bolt] }

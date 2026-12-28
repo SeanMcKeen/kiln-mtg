@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Overwhelmed Archivist: disturb {3}{U}: cast transformed from the graveyard as Archive Haunt, a 2/1 flier (CR 702.146a-b)"
+cr: ["702.146a", "702.146b", "712.11a"]
+verifies: ["Overwhelmed Archivist"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Overwhelmed Archivist]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Overwhelmed Archivist"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, "Archive Haunt"], P1.graveyard: [] }

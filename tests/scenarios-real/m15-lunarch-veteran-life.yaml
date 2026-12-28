@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lunarch Veteran: whenever another creature you control enters, you gain 1 life (CR 603.6a)"
+cr: ["603.6a", "119.3"]
+verifies: [Lunarch Veteran]
+players:
+  - battlefield: [Lunarch Veteran]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Baithook Angler: disturb {1}{U}: cast transformed from the graveyard as Hook-Haunt Drifter, a 1/2 flier (CR 702.146a-b)"
+cr: ["702.146a", "702.146b", "712.11a"]
+verifies: ["Baithook Angler"]
+players:
+  - battlefield: [Island, Test Wastes]
+    graveyard: [Baithook Angler]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Baithook Angler"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Test Wastes, "Hook-Haunt Drifter"], P1.graveyard: [] }

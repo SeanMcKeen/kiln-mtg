@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lantern Bearer: disturb {2}{U}: cast transformed as Lanterns' Lift, an Aura: enchanted creature gets +1/+1 and has flying (CR 702.146a, 303.4a)"
+cr: ["702.146a", "712.11c", "303.4a"]
+verifies: ["Lantern Bearer"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Memnite]
+    graveyard: [Lantern Bearer]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lantern Bearer"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }
