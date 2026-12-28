@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Oath of the Ancient Wood: whenever it or another enchantment you control enters, you may put a +1/+1 counter on target creature (CR 603.2)"
+cr: ["603.2", "122.1a"]
+verifies: [Oath of the Ancient Wood]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite]
+    hand: [Oath of the Ancient Wood]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Oath of the Ancient Wood"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P1)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

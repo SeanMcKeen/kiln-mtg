@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Incubation Sac: enters with three oil counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Incubation Sac]
+players:
+  - battlefield: [Forest]
+    hand: [Incubation Sac]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Incubation Sac"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  counters: { Incubation Sac: { oil: 3 } }

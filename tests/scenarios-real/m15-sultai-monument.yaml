@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sultai Monument: when it enters, search for a basic Swamp, Forest, or Island card, put it into your hand (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Sultai Monument]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Sultai Monument]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sultai Monument"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Find Island"
+expect:
+  zones: { P1.hand: [Island] }

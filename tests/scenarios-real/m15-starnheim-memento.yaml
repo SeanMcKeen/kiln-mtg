@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Starnheim Memento: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Starnheim Memento]
+players:
+  - battlefield: ["Starnheim Memento"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Starnheim Memento for {W}"
+expect:
+  pool: { P1: "{W}" }

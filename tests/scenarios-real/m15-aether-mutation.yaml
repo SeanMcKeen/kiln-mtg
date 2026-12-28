@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Aether Mutation: return target creature to its owner's hand; create X 1/1 Saprolings, X its mana value (CR 608.2h)"
+cr: ["608.2h", "400.7"]
+verifies: [Aether Mutation]
+players:
+  - battlefield: [Forest, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Aether Mutation]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aether Mutation"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P1.battlefield: [Forest, Island, Test Wastes, Test Wastes, Test Wastes, Saproling Token, Saproling Token] }

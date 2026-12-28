@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Tooth of Ramos: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Tooth of Ramos]
+players:
+  - battlefield: ["Tooth of Ramos"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Tooth of Ramos for {W}"
+expect:
+  pool: { P1: "{W}" }

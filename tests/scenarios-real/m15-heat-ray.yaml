@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Heat Ray: X damage to target creature (CR 107.3a)"
+cr: ["107.3a", "120.3"]
+verifies: [Heat Ray]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Heat Ray]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Heat Ray"
+  - choose: "Choose 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

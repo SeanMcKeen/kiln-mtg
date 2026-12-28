@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Restock: return two target cards from your graveyard to your hand; exile Restock (CR 400.7)"
+cr: ["400.7", "406.1"]
+verifies: [Restock]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Restock]
+    graveyard: [Grizzly Bears, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Restock"
+  - choose: "Target Grizzly Bears"
+  - choose: "Target Island"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Island], exile: [Restock] }

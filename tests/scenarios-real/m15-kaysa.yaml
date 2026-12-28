@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Kaysa: green creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "105.2"]
+verifies: [Kaysa]
+players:
+  - battlefield: [Kaysa, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Kaysa: [3, 4], Grizzly Bears: [3, 3] }

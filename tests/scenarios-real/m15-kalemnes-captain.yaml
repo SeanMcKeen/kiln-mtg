@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kalemne's Captain: {5}{W}{W}: monstrosity 3 (CR 701.37a)"
+cr: ["701.37a", "602.2"]
+verifies: ["Kalemne's Captain"]
+players:
+  - battlefield: ["Kalemne's Captain", Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kalemne's Captain ability 2"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { "Kalemne's Captain": { "+1/+1": 3 } }

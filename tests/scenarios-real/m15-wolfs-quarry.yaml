@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Wolf's Quarry: create three 1/1 Boars (CR 111.1)"
+cr: ["111.1"]
+verifies: ["Wolf's Quarry"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Wolf's Quarry"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wolf's Quarry"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Boar Token, Boar Token, Boar Token] }

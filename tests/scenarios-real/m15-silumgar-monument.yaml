@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Silumgar Monument: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Silumgar Monument]
+players:
+  - battlefield: ["Silumgar Monument"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Silumgar Monument for mana"
+  - choose: "Add {U}"
+expect:
+  pool: { P1: "{U}" }

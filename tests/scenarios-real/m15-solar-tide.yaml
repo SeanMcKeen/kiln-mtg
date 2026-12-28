@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Solar Tide: choose one (entwine): destroy all creatures with power 2 or less (CR 700.2, 702.42a)"
+cr: ["700.2", "702.42a"]
+verifies: [Solar Tide]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Solar Tide]
+  - battlefield: [Grizzly Bears, Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Solar Tide"
+  - choose: "Mode 1"
+  - choose: "No more modes"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.battlefield: [Serra Angel] }

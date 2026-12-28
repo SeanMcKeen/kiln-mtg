@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Arcane Spyglass: {2}, {T}, sacrifice a land: draw a card and put a charge counter on it (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Arcane Spyglass]
+players:
+  - battlefield: [Arcane Spyglass, Test Wastes, Test Wastes, Island]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Arcane Spyglass ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - choose: "Sacrifice Island (P1)"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp], P1.graveyard: [Island] }
+  counters: { Arcane Spyglass: { charge: 1 } }

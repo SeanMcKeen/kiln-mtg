@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ritual of Restoration: return target artifact card from your graveyard to your hand (CR 400.7)"
+cr: ["400.7"]
+verifies: [Ritual of Restoration]
+players:
+  - battlefield: [Plains]
+    hand: [Ritual of Restoration]
+    graveyard: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ritual of Restoration"
+  - choose: "Target Memnite"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

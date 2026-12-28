@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Scarab Feast: exile up to three target cards from a single graveyard (CR 115.1, 406.1)"
+cr: ["115.1", "406.1"]
+verifies: [Scarab Feast]
+players:
+  - battlefield: [Swamp]
+    hand: [Scarab Feast]
+  - graveyard: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scarab Feast"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }

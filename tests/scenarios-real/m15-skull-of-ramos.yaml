@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Skull of Ramos: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Skull of Ramos]
+players:
+  - battlefield: ["Skull of Ramos"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Skull of Ramos for {B}"
+expect:
+  pool: { P1: "{B}" }

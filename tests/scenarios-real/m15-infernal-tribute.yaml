@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Infernal Tribute: {2}, sacrifice a nontoken permanent: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Infernal Tribute]
+players:
+  - battlefield: [Infernal Tribute, Test Wastes, Test Wastes, Memnite]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Infernal Tribute ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Memnite] }

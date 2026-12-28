@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Argent Mutation: target permanent becomes an artifact in addition to its other types; draw a card (CR 205.1b)"
+cr: ["205.1b", "121.1"]
+verifies: [Argent Mutation]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Argent Mutation]
+    library: [Swamp]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Argent Mutation"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }

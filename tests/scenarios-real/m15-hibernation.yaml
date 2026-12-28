@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hibernation: return all green permanents to their owners' hands (CR 400.7)"
+cr: ["400.7", "105.2"]
+verifies: [Hibernation]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Hibernation]
+  - battlefield: [Grizzly Bears, Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hibernation"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears], P2.battlefield: [Memnite] }

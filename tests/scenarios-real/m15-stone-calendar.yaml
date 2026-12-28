@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Stone Calendar: spells you cast cost {1} less to cast (CR 601.2f)"
+cr: ["601.2f", "118.7"]
+verifies: [Stone Calendar]
+players:
+  - battlefield: [Stone Calendar, Forest]
+    hand: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }

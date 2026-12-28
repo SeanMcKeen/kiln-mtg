@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Alley Evasion: choose one: target creature you control gets +1/+2 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [Alley Evasion]
+players:
+  - battlefield: [Plains, Memnite]
+    hand: [Alley Evasion]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Alley Evasion"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 3] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Agent 13, Sharon Carter: whenever a creature you control attacks alone, investigate (CR 508.1m, 701.16a)"
+cr: ["508.1m", "701.16a"]
+verifies: ["Agent 13, Sharon Carter"]
+players:
+  - battlefield: ["Agent 13, Sharon Carter"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Agent 13, Sharon Carter attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Agent 13, Sharon Carter", Clue] }
+  life: { P2: 17 }

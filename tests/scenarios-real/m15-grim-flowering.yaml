@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grim Flowering: draw a card for each creature card in your graveyard (CR 608.2h)"
+cr: ["608.2h", "121.1"]
+verifies: [Grim Flowering]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Grim Flowering]
+    graveyard: [Memnite, Grizzly Bears]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grim Flowering"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp] }

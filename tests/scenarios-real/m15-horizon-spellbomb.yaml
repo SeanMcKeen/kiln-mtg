@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Horizon Spellbomb: {2}, {T}, sacrifice it: search for a basic land card, put it into your hand (CR 602.2, 701.23a)"
+cr: ["602.2", "701.23a"]
+verifies: [Horizon Spellbomb]
+players:
+  - battlefield: [Horizon Spellbomb, Test Wastes, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Horizon Spellbomb ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Find Island"
+expect:
+  zones: { P1.hand: [Island] }

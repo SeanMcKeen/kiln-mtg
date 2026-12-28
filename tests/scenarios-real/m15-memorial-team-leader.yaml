@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Memorial Team Leader: during your turn, other creatures you control get +1/+0 (CR 613.4c)"
+cr: ["613.4c", "611.3a"]
+verifies: [Memorial Team Leader]
+players:
+  - battlefield: [Memorial Team Leader, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Grizzly Bears: [3, 2], Memorial Team Leader: [4, 3] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "You're Ambushed on the Road: choose one: return target creature you control to its owner's hand (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: ["You're Ambushed on the Road"]
+players:
+  - battlefield: [Plains, Memnite]
+    hand: ["You're Ambushed on the Road"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast You're Ambushed on the Road"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

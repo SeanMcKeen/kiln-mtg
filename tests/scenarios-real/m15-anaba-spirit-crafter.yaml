@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Anaba Spirit Crafter: Minotaur creatures get +1/+0 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Anaba Spirit Crafter]
+players:
+  - battlefield: [Anaba Spirit Crafter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Anaba Spirit Crafter: [2, 3] }
