@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Bullwhip: {2}, {T}: 1 damage to target creature, and it attacks this turn if able (CR 508.1d)"
+cr: ["508.1d"]
+verifies: [Bullwhip]
+players:
+  - battlefield: [Bullwhip, Test Wastes, Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bullwhip ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Grizzly Bears doesn't attack"] } }

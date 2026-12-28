@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Heckling Fiends: {2}{R}: target creature attacks this turn if able (CR 508.1d)"
+cr: ["508.1d"]
+verifies: [Heckling Fiends]
+players:
+  - battlefield: [Heckling Fiends, Mountain, Test Wastes, Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Heckling Fiends ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Heckling Fiends doesn't attack"
+  - check: { decision: { player: P1, options_exclude: ["Grizzly Bears doesn't attack"] } }

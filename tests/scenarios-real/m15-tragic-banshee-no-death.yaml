@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tragic Banshee: no creature died this turn, -1/-1 (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Tragic Banshee]
+players:
+  - hand: [Lightning Bolt, "Tragic Banshee"]
+    battlefield: ["Mountain", "Swamp", "Test Wastes", "Test Wastes", "Test Wastes", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tragic Banshee"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  pt: { Hill Giant: [2, 2] }

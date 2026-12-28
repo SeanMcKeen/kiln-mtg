@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Emissary of the Sleepless: no creature died this turn, no Spirit (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Emissary of the Sleepless]
+players:
+  - hand: [Lightning Bolt, "Emissary of the Sleepless"]
+    battlefield: ["Mountain", "Plains", "Test Wastes", "Test Wastes", "Test Wastes", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Emissary of the Sleepless"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Emissary of the Sleepless] }

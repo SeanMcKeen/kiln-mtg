@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Dreaded Bat-Cloud: costs {3} less after a creature died this turn (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Dreaded Bat-Cloud]
+players:
+  - hand: [Lightning Bolt, "Dreaded Bat-Cloud"]
+    battlefield: ["Mountain", "Swamp", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Dreaded Bat-Cloud"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Swamp, Test Wastes, Dreaded Bat-Cloud] }

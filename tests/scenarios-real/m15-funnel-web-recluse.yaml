@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Funnel-Web Recluse: a creature died this turn, investigate (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Funnel-Web Recluse]
+players:
+  - hand: [Lightning Bolt, "Funnel-Web Recluse"]
+    battlefield: ["Mountain", "Forest", "Test Wastes", "Test Wastes", "Test Wastes", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Funnel-Web Recluse"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Funnel-Web Recluse, Clue] }

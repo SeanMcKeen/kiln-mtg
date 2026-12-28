@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Twinblade Assassins: at the beginning of your end step, if a creature died this turn, draw a card (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Twinblade Assassins]
+players:
+  - hand: [Lightning Bolt, "Twinblade Assassins"]
+    battlefield: ["Mountain", "Swamp", "Forest", "Test Wastes", "Test Wastes", "Test Wastes"]
+    library: [Memnite]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Twinblade Assassins"
+  - choose: "Pay with Swamp, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

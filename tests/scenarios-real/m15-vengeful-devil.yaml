@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Vengeful Devil: {T}: 1 damage to any target, only if a creature died this turn (CR 602.5b, 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Vengeful Devil]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain, Vengeful Devil]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Activate Vengeful Devil ability 2"] } }
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Activate Vengeful Devil ability 2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Liquify: counters target spell with mana value 3 or less and exiles it (CR 701.6a, 614.1a)"
+cr: ["701.6a", "614.1a"]
+verifies: [Liquify]
+players:
+  - hand: ["Liquify"]
+    battlefield: [Island, Test Wastes, Test Wastes]
+  - hand: [Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Liquify"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P2.graveyard: [], P2.battlefield: [Forest, Forest] }

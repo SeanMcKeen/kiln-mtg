@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "No More Lies: counters target spell unless its controller pays {3} (it can't) and exiles it (CR 701.6a, 614.1a)"
+cr: ["701.6a", "614.1a"]
+verifies: [No More Lies]
+players:
+  - hand: ["No More Lies"]
+    battlefield: [Plains, Island]
+  - hand: [Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: Cast Grizzly Bears }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast No More Lies"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Plains, Island"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P2.graveyard: [], P2.battlefield: [Forest, Forest] }

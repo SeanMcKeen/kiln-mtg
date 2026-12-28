@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Old Flitterfang: at the beginning of each end step, if a creature died this turn, a Food (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Old Flitterfang]
+players:
+  - hand: [Lightning Bolt, "Old Flitterfang"]
+    battlefield: ["Mountain", "Swamp", "Test Wastes", "Test Wastes", "Test Wastes", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Old Flitterfang"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Old Flitterfang, Food] }

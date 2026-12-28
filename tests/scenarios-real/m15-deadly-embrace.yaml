@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Deadly Embrace: destroy target creature, then draw a card for each creature that died this turn (CR 700.4, 608.2c)"
+cr: ["700.4", "603.4"]
+verifies: [Deadly Embrace]
+players:
+  - hand: [Lightning Bolt, Deadly Embrace]
+    battlefield: [Mountain, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Island]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Deadly Embrace"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P2.graveyard: [Grizzly Bears, Hill Giant] }

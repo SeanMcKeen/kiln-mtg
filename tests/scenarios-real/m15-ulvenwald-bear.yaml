@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Ulvenwald Bear: a creature died this turn, two +1/+1 counters on target creature (CR 700.4)"
+cr: ["700.4", "603.4"]
+verifies: [Ulvenwald Bear]
+players:
+  - hand: [Lightning Bolt, "Ulvenwald Bear"]
+    battlefield: ["Mountain", "Forest", "Test Wastes", "Test Wastes"]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Ulvenwald Bear"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  counters: { Hill Giant: { "+1/+1": 2 } }
