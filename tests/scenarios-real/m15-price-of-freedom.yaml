@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Price of Freedom: destroy target artifact or land an opponent controls; its controller may search for a basic land (CR 701.8a)"
+cr: ["701.8a", "701.23a"]
+verifies: [Price of Freedom]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Price of Freedom]
+  - battlefield: [Liquimetal Coating]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Price of Freedom"
+  - choose: "Target Liquimetal Coating (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - { player: P2, choose: "Yes" }
+  - { player: P2, choose: Find Island }
+expect:
+  zones: { P2.graveyard: [Liquimetal Coating], P2.battlefield: [Island] }

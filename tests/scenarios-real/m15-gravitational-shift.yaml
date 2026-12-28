@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Gravitational Shift: creatures with flying get +2/+0; creatures without flying get -2/-0 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Gravitational Shift]
+players:
+  - battlefield: [Gravitational Shift, Serra Angel]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Serra Angel: [6, 4], Grizzly Bears: [0, 2] }

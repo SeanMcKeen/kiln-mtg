@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Linden, the Steadfast Queen: whenever a white creature you control attacks, you gain 1 life (CR 508.1m)"
+cr: ["508.1m", "119.3"]
+verifies: ["Linden, the Steadfast Queen"]
+players:
+  - battlefield: ["Linden, the Steadfast Queen"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Linden, the Steadfast Queen attacks P2"
+  - pass_all
+expect:
+  life: { P1: 21 }

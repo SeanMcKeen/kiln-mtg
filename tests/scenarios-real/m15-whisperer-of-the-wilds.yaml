@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Whisperer of the Wilds: {T}: add {G}; ferocious: {G}{G} with a power-4 creature (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Whisperer of the Wilds]
+players:
+  - battlefield: [Whisperer of the Wilds, Craw Wurm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Whisperer of the Wilds for {G}{G}"
+expect:
+  pool: { P1: "{G}{G}" }

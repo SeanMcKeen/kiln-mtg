@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "You Find the Villains' Lair: choose one: draw two cards, then discard two cards (CR 700.2)"
+cr: ["700.2", "701.9a"]
+verifies: ["You Find the Villains' Lair"]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: ["You Find the Villains' Lair", Memnite]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast You Find the Villains' Lair"
+  - choose: "Mode 2"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+  - choose: "Discard Memnite"
+  - choose: "Discard Island"
+expect:
+  zones: { P1.hand: [Swamp], P1.graveyard: [Memnite, Island, "You Find the Villains' Lair"] }

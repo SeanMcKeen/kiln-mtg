@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Slimefoot, the Stowaway: {4}: create a 1/1 Saproling; a Saproling dying drains each opponent for 1 (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: ["Slimefoot, the Stowaway"]
+players:
+  - battlefield: ["Slimefoot, the Stowaway", Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Slimefoot, the Stowaway ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Saproling Token: [1, 1] }

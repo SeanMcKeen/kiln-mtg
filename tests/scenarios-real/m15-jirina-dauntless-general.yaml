@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Jirina, Dauntless General: when Jirina enters, exile target player's graveyard (CR 406.3)"
+cr: ["406.3", "603.2"]
+verifies: ["Jirina, Dauntless General"]
+players:
+  - battlefield: [Plains, Swamp]
+    hand: ["Jirina, Dauntless General"]
+  - graveyard: [Grizzly Bears, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jirina, Dauntless General"
+  - choose: "Pay with Plains, Swamp"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears, Island], P2.graveyard: [] }

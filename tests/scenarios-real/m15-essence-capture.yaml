@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Essence Capture: counter target creature spell; put a +1/+1 counter on up to one target creature you control (CR 701.6a)"
+cr: ["701.6a", "122.1"]
+verifies: [Essence Capture]
+players:
+  - battlefield: [Island, Island, Memnite]
+    hand: [Essence Capture]
+  - battlefield: [Forest, Test Wastes]
+    hand: [Grizzly Bears]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass: 1
+  - choose: "Cast Essence Capture"
+  - choose: "Target Grizzly Bears"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  counters: { Memnite: { "+1/+1": 1 } }

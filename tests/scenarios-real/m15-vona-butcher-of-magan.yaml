@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vona, Butcher of Magan: {T}, pay 7 life: destroy target nonland permanent (CR 119.4, 701.8a)"
+cr: ["119.4", "701.8a"]
+verifies: ["Vona, Butcher of Magan"]
+players:
+  - battlefield: ["Vona, Butcher of Magan"]
+  - battlefield: [Liquimetal Coating]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vona, Butcher of Magan ability 3"
+  - choose: "Target Liquimetal Coating (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Liquimetal Coating] }
+  life: { P1: 13 }

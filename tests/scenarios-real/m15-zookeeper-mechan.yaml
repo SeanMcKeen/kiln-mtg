@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Zookeeper Mechan: {T}: add {R} (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Zookeeper Mechan]
+players:
+  - battlefield: [Zookeeper Mechan]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Zookeeper Mechan for {R}"
+expect:
+  pool: { P1: "{R}" }

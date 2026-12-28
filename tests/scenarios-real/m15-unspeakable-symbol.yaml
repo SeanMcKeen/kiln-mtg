@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Unspeakable Symbol: pay 3 life: put a +1/+1 counter on target creature (CR 119.4)"
+cr: ["119.4", "122.1"]
+verifies: [Unspeakable Symbol]
+players:
+  - battlefield: [Unspeakable Symbol, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Unspeakable Symbol ability 1"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  life: { P1: 17 }

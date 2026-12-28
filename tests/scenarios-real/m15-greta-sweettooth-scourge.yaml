@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Greta, Sweettooth Scourge: when Greta enters, create a Food (CR 603.2)"
+cr: ["603.2", "111.10b"]
+verifies: ["Greta, Sweettooth Scourge"]
+players:
+  - battlefield: [Swamp, Forest, Test Wastes]
+    hand: ["Greta, Sweettooth Scourge"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Greta, Sweettooth Scourge"
+  - choose: "Pay with Swamp, Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Forest, Test Wastes, "Greta, Sweettooth Scourge", Food] }

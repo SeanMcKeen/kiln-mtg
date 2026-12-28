@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Agent Venom: whenever another nontoken creature you control dies, you draw a card and lose 1 life (CR 603.6c)"
+cr: ["603.6c", "121.1"]
+verifies: [Agent Venom]
+players:
+  - battlefield: [Agent Venom, Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P1: 19 }

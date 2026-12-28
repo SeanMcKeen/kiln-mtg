@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Garruk Wildspeaker: +1: untap two target lands (CR 606.4, 701.26b)"
+cr: ["606.4", "701.26b"]
+verifies: [Garruk Wildspeaker]
+players:
+  - battlefield: [{ card: Garruk Wildspeaker, counters: { loyalty: 3 } }, { card: Forest, tapped: true }, { card: Island, tapped: true }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Garruk Wildspeaker ability 1"
+  - choose: "Target Forest (P1)"
+  - choose: "Target Island (P1)"
+  - pass_all
+expect:
+  tapped: { Forest: false, Island: false }
+  counters: { Garruk Wildspeaker: { loyalty: 4 } }

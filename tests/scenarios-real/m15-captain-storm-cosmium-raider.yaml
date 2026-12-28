@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Captain Storm, Cosmium Raider: whenever an artifact you control enters, put a +1/+1 counter on target Pirate you control (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: ["Captain Storm, Cosmium Raider"]
+players:
+  - battlefield: ["Captain Storm, Cosmium Raider"]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - choose: "Target Captain Storm, Cosmium Raider (P1)"
+  - pass_all
+expect:
+  counters: { "Captain Storm, Cosmium Raider": { "+1/+1": 1 } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bond of Discipline: tap all creatures your opponents control; your creatures gain lifelink (CR 701.26a)"
+cr: ["701.26a", "702.15b"]
+verifies: [Bond of Discipline]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Bond of Discipline]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bond of Discipline"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true, Grizzly Bears: true, Memnite: false }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Garruk Wildspeaker: -1: create a 3/3 green Beast (CR 606.4)"
+cr: ["606.4", "111.1"]
+verifies: [Garruk Wildspeaker]
+players:
+  - battlefield: [{ card: Garruk Wildspeaker, counters: { loyalty: 3 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Garruk Wildspeaker ability 2"
+  - pass_all
+expect:
+  pt: { Beast Token: [3, 3] }
+  counters: { Garruk Wildspeaker: { loyalty: 2 } }

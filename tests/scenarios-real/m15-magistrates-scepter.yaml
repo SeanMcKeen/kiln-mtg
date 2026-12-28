@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Magistrate's Scepter: {4}, {T}: put a charge counter on it (CR 122.1)"
+cr: ["122.1", "602.2"]
+verifies: ["Magistrate's Scepter"]
+players:
+  - battlefield: ["Magistrate's Scepter", Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Magistrate's Scepter ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { "Magistrate's Scepter": { charge: 1 } }

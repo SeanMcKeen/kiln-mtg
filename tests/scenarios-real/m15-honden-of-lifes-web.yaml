@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Honden of Life's Web: at the beginning of your upkeep, create a 1/1 Spirit for each Shrine you control (CR 503.1a)"
+cr: ["503.1a", "111.1"]
+verifies: ["Honden of Life's Web"]
+players:
+  - battlefield: ["Honden of Life's Web"]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  pt: { Spirit Token: [1, 1] }

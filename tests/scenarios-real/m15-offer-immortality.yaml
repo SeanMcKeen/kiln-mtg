@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Offer Immortality: target creature gains deathtouch and indestructible until end of turn (CR 702.12b)"
+cr: ["702.12b", "704.5g"]
+verifies: [Offer Immortality]
+players:
+  - battlefield: [Grizzly Bears, Swamp, Mountain, Test Wastes]
+    hand: [Offer Immortality, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Offer Immortality"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Mountain, Test Wastes] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Staff of Nin: {T}: 1 damage to any target; at the beginning of your upkeep, draw a card (CR 120.3)"
+cr: ["120.3", "602.2"]
+verifies: [Staff of Nin]
+players:
+  - battlefield: [Staff of Nin]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Staff of Nin ability 2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

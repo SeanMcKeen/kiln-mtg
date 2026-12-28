@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Astrid Peth: whenever Astrid Peth enters or attacks, create a Food (CR 603.2, 111.10b)"
+cr: ["603.2", "111.10b"]
+verifies: [Astrid Peth]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Astrid Peth]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Astrid Peth"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Astrid Peth, Food] }

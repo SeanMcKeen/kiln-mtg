@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spectacular Tactics: choose one: destroy target creature with power 4 or greater (CR 700.2)"
+cr: ["700.2", "701.8a"]
+verifies: [Spectacular Tactics]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Spectacular Tactics]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spectacular Tactics"
+  - choose: "Mode 2"
+  - check: { decision: { player: P1, kind: choose_target, options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

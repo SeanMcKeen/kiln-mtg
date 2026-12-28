@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Honden of Cleansing Fire: at the beginning of your upkeep, gain 2 life for each Shrine you control (CR 503.1a)"
+cr: ["503.1a", "119.3"]
+verifies: [Honden of Cleansing Fire]
+players:
+  - battlefield: [Honden of Cleansing Fire]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

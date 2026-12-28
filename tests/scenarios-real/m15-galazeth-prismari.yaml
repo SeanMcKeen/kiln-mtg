@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Galazeth Prismari: when it enters, create a Treasure (CR 603.2, 111.10a)"
+cr: ["603.2", "111.10a"]
+verifies: [Galazeth Prismari]
+players:
+  - battlefield: [Island, Mountain, Test Wastes, Test Wastes]
+    hand: ["Galazeth Prismari"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Galazeth Prismari"
+  - choose: "Pay with Island, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Mountain, Test Wastes, Test Wastes, "Galazeth Prismari", Treasure] }

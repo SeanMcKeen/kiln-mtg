@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hall of Tagsin: {4}, {T}: create a tapped Powerstone (CR 111.10)"
+cr: ["111.10", "602.2"]
+verifies: [Hall of Tagsin]
+players:
+  - battlefield: [Hall of Tagsin, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hall of Tagsin ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Hall of Tagsin, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Powerstone] }
+  tapped: { Powerstone: true }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Opposition: tap an untapped creature you control: tap target artifact, creature, or land (CR 602.2)"
+cr: ["602.2", "701.26a"]
+verifies: [Opposition]
+players:
+  - battlefield: [Opposition, Memnite]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Opposition ability 1"
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true, Memnite: true }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dark Tutelage: at the beginning of your upkeep, reveal the top card, put it into your hand, lose life equal to its mana value (CR 503.1a)"
+cr: ["503.1a", "202.3"]
+verifies: [Dark Tutelage]
+players:
+  - battlefield: [Dark Tutelage]
+    library: [Grizzly Bears, Island]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }
+  life: { P1: 18 }

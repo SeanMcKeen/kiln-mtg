@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Elemental Eruption: create a 4/4 red Dragon Elemental with flying and prowess (CR 111.1)"
+cr: ["111.1", "702.40a"]
+verifies: [Elemental Eruption]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Elemental Eruption]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elemental Eruption"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Dragon Elemental Token: [4, 4] }

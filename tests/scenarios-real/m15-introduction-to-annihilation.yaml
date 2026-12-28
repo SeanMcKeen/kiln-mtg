@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Introduction to Annihilation: exile target nonland permanent; its controller draws a card (CR 406.3)"
+cr: ["406.3", "121.1"]
+verifies: [Introduction to Annihilation]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Introduction to Annihilation]
+  - battlefield: [Serra Angel]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Introduction to Annihilation"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel], P2.hand: [Island] }
