@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Bitter Downfall: costs {3} less if it targets a creature that was dealt damage this turn; its controller loses 2 life (CR 120.1, 115.1)"
+cr: ["120.1", "115.1"]
+verifies: [Bitter Downfall]
+players:
+  - battlefield: [Mountain, Mountain, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shock, "Bitter Downfall"]
+    library: [Island]
+  - battlefield: [Hill Giant, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Bitter Downfall"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P2.battlefield: [Grizzly Bears] }
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Brash Taunter: {2}{R}, {T}: it fights another target creature; the damage it is dealt goes to target opponent (CR 701.14a)"
+cr: ["701.14a", "120.3"]
+verifies: [Brash Taunter]
+players:
+  - battlefield: [Brash Taunter, Mountain, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Brash Taunter ability 3"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.battlefield: [Brash Taunter, Mountain, Test Wastes, Test Wastes] }

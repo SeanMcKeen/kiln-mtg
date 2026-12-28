@@ -5167,7 +5167,9 @@ impl CardPool {
             serde_json::to_string(a).is_ok_and(|j| j.contains("\"you_attacked_this_turn\""))
         });
         self.tracks_damaged_by |= def.abilities.iter().any(|a| {
-            serde_json::to_string(a).is_ok_and(|j| j.contains("\"dealt_damage_by_this\""))
+            serde_json::to_string(a).is_ok_and(|j| {
+                j.contains("\"dealt_damage_by_this\"") || j.contains("\"dealt_damage_this_turn\"")
+            })
         });
         self.has_ascend |= def
             .abilities

@@ -94,6 +94,10 @@ impl Game {
         }
         // "blocking creature" (CR 509.1g: it stays blocking until it leaves
         // combat).
+        // CR 120.1: any source dealt it damage this turn.
+        if f.dealt_damage_this_turn && !self.damaged_by.iter().any(|(_, d)| *d == id) {
+            return false;
+        }
         if f.blocking && self.combat.as_ref().is_none_or(|c| !c.is_blocking(id)) {
             return false;
         }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Swift Demise: 1 damage to target creature, then destroy each creature you don't control that was dealt damage this turn (CR 120.1, 115.1)"
+cr: ["120.1", "115.1"]
+verifies: [Swift Demise]
+players:
+  - battlefield: [Mountain, Mountain, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shock, "Swift Demise"]
+    library: [Island]
+  - battlefield: [Hill Giant, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Swift Demise"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears, Hill Giant], P2.battlefield: [] }

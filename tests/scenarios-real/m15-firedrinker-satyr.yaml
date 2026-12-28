@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Firedrinker Satyr: whenever it is dealt damage, it deals that much damage to you (CR 120.3, 603.2)"
+cr: ["120.3", "603.2", "608.2h"]
+verifies: [Firedrinker Satyr]
+players:
+  - battlefield: ["Firedrinker Satyr", Mountain]
+    hand: [Shock]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target Firedrinker Satyr (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }

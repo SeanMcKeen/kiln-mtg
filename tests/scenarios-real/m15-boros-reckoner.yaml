@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Boros Reckoner: whenever it is dealt damage, it deals that much damage to any target (CR 120.3, 603.2)"
+cr: ["120.3", "603.2", "608.2h"]
+verifies: [Boros Reckoner]
+players:
+  - battlefield: ["Boros Reckoner", Mountain]
+    hand: [Shock]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target Boros Reckoner (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

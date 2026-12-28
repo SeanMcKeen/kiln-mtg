@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Crushing Pain: 6 damage to target creature that was dealt damage this turn (CR 120.1, 115.1)"
+cr: ["120.1", "115.1"]
+verifies: [Crushing Pain]
+players:
+  - battlefield: [Mountain, Mountain, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Shock, "Crushing Pain"]
+    library: [Island]
+  - battlefield: [Hill Giant, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Crushing Pain"
+  - check: { decision: { player: P1, options_include: ["Target Hill Giant (P2)"], options_exclude: ["Target Grizzly Bears (P2)"] } }
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P2.battlefield: [Grizzly Bears] }

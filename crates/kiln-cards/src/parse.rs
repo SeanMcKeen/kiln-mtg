@@ -2540,6 +2540,10 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
         f.owner = PlayerRel::You;
         *c = probe;
     }
+    // "target creature that was dealt damage this turn" (CR 120.1).
+    if c.lit(" that was dealt damage this turn") {
+        f.dealt_damage_this_turn = true;
+    }
     // "of the chosen type": the creature type this chose as it entered, or
     // chose while resolving ("of that type").
     // "of the chosen color" (Heraldic Banner; CR 105.2).
@@ -8240,6 +8244,27 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             }),
         });
     }
+    // "whenever equipped creature is dealt damage, it deals that much damage
+    // to any target" (Blazing Sunsteel): the triggering creature is the
+    // source (CR 120.3).
+    if ctx.trigger
+        && ctx.about_other
+        && ctx.targets.is_empty()
+        && let Some(rest) = c.s.strip_prefix("it deals that much damage to ")
+    {
+        let text = format!("~ deals that much damage to {rest}");
+        let mut inner = Cur::new(&text);
+        if let Some(Effect::DealDamage { to, amount }) = clause(&mut inner, ctx) {
+            let used = text.len() - inner.s.len() - "~ deals that much damage to ".len();
+            c.s = &rest[used..];
+            return Some(Effect::DealDamageFrom {
+                from: ObjectRef::Triggering,
+                to,
+                amount,
+            });
+        }
+        return None;
+    }
     if c.lit("~ deals ") || (ctx.targets.is_empty() && c.lit("it deals ")) {
         // "~ deals damage to target creature equal to the number of lands
         // you control" (Rumbling Rockslide; CR 120.3).
@@ -8268,6 +8293,10 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             // "~ deals X damage" (CR 107.3).
             let q = if c.word("x") {
                 Quantity::Expr(QuantityExpr::X)
+            } else if ctx.trigger && c.lit("that much") {
+                // "whenever ~ is dealt damage, it deals that much damage"
+                // (Brash Taunter): the triggering amount.
+                Quantity::Expr(QuantityExpr::TriggeringAmount)
             } else {
                 Quantity::Fixed(c.number()?)
             };
@@ -15919,6 +15948,33 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn dealt_damage_this_turn_and_that_much_damage() {
+        // CR 120.1: any source dealt it damage this turn.
+        let p = one(
+            "Destroy target creature that was dealt damage this turn.",
+            "Fatal Blow",
+            true,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Spell(s) if matches!(&s.targets[0].what, TargetKind::Object(f) if f.dealt_damage_this_turn)
+        ));
+        // CR 120.3: the triggering amount, dealt by the damaged creature.
+        let p = one(
+            "Whenever this creature is dealt damage, it deals that much damage to you.",
+            "Jackal Pup",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Triggered(t) if t.effect == Effect::DealDamage {
+                to: Recipient::Player(PlayerRef::You),
+                amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
+            }
+        ));
     }
 
     #[test]

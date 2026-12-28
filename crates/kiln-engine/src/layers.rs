@@ -946,24 +946,50 @@ impl Game {
         }
         // Layers in order; 7c also holds counters (CR 613.4c).
         for layer in [4u8, 5, 6, 72, 73, 74] {
-            let mut done: SmallVec<[usize; 8]> = SmallVec::new();
+            // The effects with a part in this layer, in timestamp order, and
+            // which of them have applied. Many "until end of turn" effects
+            // (a pump activated again and again) made rebuilding the whole
+            // candidate list for every pick cubic in the number of effects.
+            let in_layer: Vec<usize> = (0..live.len())
+                .filter(|&i| live[i].parts.iter().any(|p| layer_of(*p) == Some(layer)))
+                .collect();
+            let mut done = vec![false; in_layer.len()];
+            let mut first = 0;
             loop {
-                let cands: SmallVec<[usize; 8]> = (0..live.len())
-                    .filter(|i| !done.contains(i))
-                    .filter(|&i| live[i].parts.iter().any(|p| layer_of(*p) == Some(layer)))
-                    .filter(|&i| live[i].set.is_some() || self.exists(&board, &live[i]))
-                    .collect();
-                if cands.is_empty() {
-                    break;
+                while first < in_layer.len() && done[first] {
+                    first += 1;
                 }
-                let pick = self.next_to_apply(&board, &live, &cands, layer);
+                let ready = |k: usize| {
+                    let i = in_layer[k];
+                    !done[k] && (live[i].set.is_some() || self.exists(&board, &live[i]))
+                };
+                let k = if matches!(layer, 4 | 6) {
+                    // CR 613.8: dependencies can reorder these layers.
+                    let cands: SmallVec<[usize; 8]> = (first..in_layer.len())
+                        .filter(|&k| ready(k))
+                        .map(|k| in_layer[k])
+                        .collect();
+                    if cands.is_empty() {
+                        break;
+                    }
+                    let pick = self.next_to_apply(&board, &live, &cands, layer);
+                    in_layer.binary_search(&pick).unwrap_or(first)
+                } else {
+                    // Elsewhere the earliest applicable one goes next (CR
+                    // 613.7), as `next_to_apply` would choose.
+                    match (first..in_layer.len()).find(|&k| ready(k)) {
+                        Some(k) => k,
+                        None => break,
+                    }
+                };
+                let pick = in_layer[k];
                 let set = match live[pick].set.clone() {
                     Some(s) => s,
                     None => self.affected_set(&board, &live[pick], layer),
                 };
                 self.apply_parts(&mut board, &live[pick], layer, &set);
                 live[pick].set = Some(set);
-                done.push(pick);
+                done[k] = true;
             }
             // CR 208.4: base power is what layers 1-7b made it.
             if layer == 72 {

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Jackal Pup: whenever it is dealt damage, it deals that much damage to you, even after it died (CR 608.2h) (CR 120.3, 603.2)"
+cr: ["120.3", "603.2", "608.2h"]
+verifies: [Jackal Pup]
+players:
+  - battlefield: ["Jackal Pup", Mountain]
+    hand: [Shock]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target Jackal Pup (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18 }
+  zones: { P1.graveyard: [Jackal Pup, Shock] }

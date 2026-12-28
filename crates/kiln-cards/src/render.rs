@@ -2251,6 +2251,9 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.owner == PlayerRel::You && f.zone.is_none() && f.controller == PlayerRel::Any {
         words.push("you own".into());
     }
+    if f.dealt_damage_this_turn {
+        words.push("that was dealt damage this turn".into());
+    }
     if f.controller_triggering {
         words.push("that player controls".into());
     }

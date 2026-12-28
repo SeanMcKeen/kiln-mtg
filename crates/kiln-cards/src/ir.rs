@@ -3349,6 +3349,10 @@ pub struct ObjectFilter {
     /// "a creature dealt damage by ~ this turn" (Sengir Vampire; CR 120.1).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub dealt_damage_by_this: bool,
+    /// "target creature that was dealt damage this turn" (Fatal Blow;
+    /// CR 120.1): any source dealt it damage this turn.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dealt_damage_this_turn: bool,
     /// "that convoked ~": tapped to pay for this spell's convoke (CR 702.51a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub convoked: bool,

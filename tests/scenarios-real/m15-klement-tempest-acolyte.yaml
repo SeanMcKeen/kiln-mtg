@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Klement, Tempest Acolyte: whenever it is dealt damage, it deals that much damage to any target (CR 120.3, 603.2)"
+cr: ["120.3", "603.2", "608.2h"]
+verifies: ["Klement, Tempest Acolyte"]
+players:
+  - battlefield: ["Klement, Tempest Acolyte", Mountain]
+    hand: [Shock]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target Klement, Tempest Acolyte (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

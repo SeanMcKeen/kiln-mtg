@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Firedrinker Satyr: {1}{R}: +1/+0 until end of turn and it deals 1 damage to you (CR 120.3)"
+cr: ["120.3", "602.2"]
+verifies: [Firedrinker Satyr]
+players:
+  - battlefield: [Firedrinker Satyr, Mountain, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Firedrinker Satyr ability 2"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 19 }
+  pt: { Firedrinker Satyr: [3, 1] }
