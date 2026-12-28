@@ -10387,10 +10387,25 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
     } else if p.lit("that spell's ")
         && let Some(o) = ctx
             .last()
+            // A spell target ("counter target spell … that spell's mana
+            // value"); a creature target is not "that spell" (Livaan:
+            // "target creature gets +X/+0, where X is that spell's mana
+            // value" is the triggering spell's).
+            .filter(|&t| {
+                matches!(
+                    ctx.targets.get(usize::from(t)).map(|s| &s.what),
+                    Some(
+                        TargetKind::Spell(_)
+                            | TargetKind::SpellOrAbility(_)
+                            | TargetKind::SpellOrPermanent(_)
+                    )
+                )
+            })
             .map(ObjectRef::Target)
             // "whenever you cast a colorless spell, … where x is that
             // spell's mana value" (Skittering Cicada): the triggering spell.
             .or_else(|| ctx.trigger.then_some(ObjectRef::Triggering))
+            .or_else(|| ctx.last().map(ObjectRef::Target))
     {
         stat(&mut p, o)?
     } else if ctx.about_either && ctx.last().is_none() && p.lit("that creature's ") {
@@ -15641,6 +15656,19 @@ mod tests {
                 "{name}: {json}"
             );
         }
+    }
+
+    #[test]
+    fn that_spells_mana_value_after_a_creature_target_is_the_cast_spell() {
+        // CR 601.2i: "that spell" is the spell whose casting triggered it,
+        // not the creature the ability targets.
+        let p = one(
+            "Whenever you cast a noncreature spell, target creature gets +X/+0 until end of turn, where X is that spell's mana value.",
+            "Livaan, Cultist of Tiamat",
+            false,
+        );
+        let json = serde_json::to_string(&p.abilities).unwrap_or_default();
+        assert!(json.contains(r#"{"mana_value_of":"triggering"}"#), "{json}");
     }
 
     #[test]

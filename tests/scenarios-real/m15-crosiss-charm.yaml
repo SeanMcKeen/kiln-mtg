@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crosis's Charm: choose one: return target permanent to its owner's hand (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: ["Crosis's Charm"]
+players:
+  - battlefield: [Island, Swamp, Mountain]
+    hand: ["Crosis's Charm"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crosis's Charm"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Swamp, Mountain"
+  - pass_all
+expect:
+  zones: { P2.hand: [Serra Angel] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Gelectrode: {T}: 1 damage to any target (CR 602.2, 120.3)"
+cr: ["602.2", "120.3"]
+verifies: [Gelectrode]
+players:
+  - battlefield: [Gelectrode]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gelectrode ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

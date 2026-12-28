@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Elvish Archivist: whenever one or more artifacts you control enter, put two +1/+1 counters on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Elvish Archivist]
+players:
+  - battlefield: [Elvish Archivist]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Elvish Archivist: { "+1/+1": 2 } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Memnarch, the Warden: when it enters, create two 1/1 Myr (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Memnarch, the Warden"]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Memnarch, the Warden"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnarch, the Warden"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, "Memnarch, the Warden", Myr Token, Myr Token] }

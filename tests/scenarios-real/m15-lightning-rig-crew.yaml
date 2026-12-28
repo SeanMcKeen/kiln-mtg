@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Lightning-Rig Crew: {T}: 1 damage to each opponent (CR 602.2, 120.3)"
+cr: ["602.2", "120.3"]
+verifies: [Lightning-Rig Crew]
+players:
+  - battlefield: [Lightning-Rig Crew]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lightning-Rig Crew ability 1"
+  - pass_all
+expect:
+  life: { P2: 19 }

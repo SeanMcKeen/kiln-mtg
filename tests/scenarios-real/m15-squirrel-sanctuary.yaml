@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Squirrel Sanctuary: when it enters, create a 1/1 Squirrel (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Squirrel Sanctuary]
+players:
+  - battlefield: [Forest]
+    hand: [Squirrel Sanctuary]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Squirrel Sanctuary"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Squirrel Token: [1, 1] }

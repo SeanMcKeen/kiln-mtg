@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ognis, the Dragon's Lash: whenever a creature you control with haste attacks, create a tapped Treasure (CR 508.1m)"
+cr: ["508.1m", "111.10a"]
+verifies: ["Ognis, the Dragon's Lash"]
+players:
+  - battlefield: ["Ognis, the Dragon's Lash"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Ognis, the Dragon's Lash attacks P2"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Ognis, the Dragon's Lash", Treasure] }
+  tapped: { Treasure: true }

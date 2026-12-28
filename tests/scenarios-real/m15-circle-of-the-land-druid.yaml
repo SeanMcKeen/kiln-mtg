@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Circle of the Land Druid: when it enters, you may mill four cards (CR 701.17a)"
+cr: ["701.17a", "603.2"]
+verifies: [Circle of the Land Druid]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Circle of the Land Druid]
+    library: [Island, Swamp, Forest, Plains, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Circle of the Land Druid"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.library: [Mountain] }

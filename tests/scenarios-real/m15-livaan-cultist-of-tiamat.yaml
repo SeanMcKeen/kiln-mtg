@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Livaan, Cultist of Tiamat: whenever you cast a noncreature spell, target creature gets +X/+0, X its mana value (CR 601.2i)"
+cr: ["601.2i", "611.2c"]
+verifies: ["Livaan, Cultist of Tiamat"]
+players:
+  - battlefield: ["Livaan, Cultist of Tiamat", Island]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island"
+  - choose: "Target Livaan, Cultist of Tiamat (P1)"
+  - pass_all
+expect:
+  pt: { "Livaan, Cultist of Tiamat": [2, 3] }

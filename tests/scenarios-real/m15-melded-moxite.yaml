@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Melded Moxite: when it enters, you may discard a card; if you do, draw two cards (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Melded Moxite]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Melded Moxite, Island]
+    library: [Memnite, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Melded Moxite"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite, Swamp], P1.graveyard: [Island] }

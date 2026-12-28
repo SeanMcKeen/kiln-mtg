@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Improvised Arsenal: equipped creature gets +1/+0 for each artifact you control (CR 301.5a, 613.4c)"
+cr: ["301.5a", "613.4c"]
+verifies: [Improvised Arsenal]
+players:
+  - battlefield: [Improvised Arsenal, Grizzly Bears, Memnite, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Improvised Arsenal ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

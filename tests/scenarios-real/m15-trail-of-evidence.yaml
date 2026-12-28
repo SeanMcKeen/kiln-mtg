@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Trail of Evidence: whenever you cast an instant or sorcery spell, investigate (CR 701.16a)"
+cr: ["701.16a", "601.2i"]
+verifies: [Trail of Evidence]
+players:
+  - battlefield: [Trail of Evidence, Island]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Trail of Evidence, Island, Clue] }

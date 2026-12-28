@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sutina, Speaker of the Tajuru: when it enters, search for a basic land card, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: ["Sutina, Speaker of the Tajuru"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: ["Sutina, Speaker of the Tajuru"]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sutina, Speaker of the Tajuru"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Find Island"
+expect:
+  tapped: { Island: true }

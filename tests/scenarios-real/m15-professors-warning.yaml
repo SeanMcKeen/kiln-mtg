@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Professor's Warning: choose one: put a +1/+1 counter on target creature (CR 700.2)"
+cr: ["700.2", "122.1"]
+verifies: ["Professor's Warning"]
+players:
+  - battlefield: [Swamp, Memnite]
+    hand: ["Professor's Warning"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Professor's Warning"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

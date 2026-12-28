@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dormant Volcano: when it enters, sacrifice it unless you return an untapped Mountain you control to its owner's hand (CR 603.2)"
+cr: ["603.2", "118.12"]
+verifies: [Dormant Volcano]
+players:
+  - battlefield: [Mountain]
+    hand: [Dormant Volcano]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Dormant Volcano"
+  - pass_all
+  - choose: "Pay"
+expect:
+  zones: { P1.hand: [Mountain], P1.battlefield: [Dormant Volcano] }

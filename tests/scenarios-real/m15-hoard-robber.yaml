@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hoard Robber: whenever it deals combat damage to a player, create a Treasure (CR 510.3a)"
+cr: ["510.3a", "111.10a"]
+verifies: [Hoard Robber]
+players:
+  - battlefield: [Hoard Robber]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Hoard Robber attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Hoard Robber, Treasure] }
+  life: { P2: 19 }

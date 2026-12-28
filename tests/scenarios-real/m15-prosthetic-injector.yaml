@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Prosthetic Injector: equipped creature gets +0/+2 and has toxic 1 (CR 301.5a, 702.164a)"
+cr: ["301.5a", "702.164a"]
+verifies: [Prosthetic Injector]
+players:
+  - battlefield: [Prosthetic Injector, Grizzly Bears, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Prosthetic Injector ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 4] }

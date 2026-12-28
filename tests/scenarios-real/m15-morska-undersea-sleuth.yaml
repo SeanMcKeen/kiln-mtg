@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Morska, Undersea Sleuth: at the beginning of your upkeep, investigate (CR 701.16a)"
+cr: ["701.16a", "503.1a"]
+verifies: ["Morska, Undersea Sleuth"]
+players:
+  - battlefield: ["Morska, Undersea Sleuth"]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Morska, Undersea Sleuth", Clue] }

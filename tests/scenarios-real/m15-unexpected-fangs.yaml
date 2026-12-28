@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Unexpected Fangs: put a +1/+1 counter and a lifelink counter on target creature (CR 122.1b)"
+cr: ["122.1b", "122.1"]
+verifies: [Unexpected Fangs]
+players:
+  - battlefield: [Swamp, Test Wastes, Memnite]
+    hand: [Unexpected Fangs]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unexpected Fangs"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1, lifelink: 1 } }

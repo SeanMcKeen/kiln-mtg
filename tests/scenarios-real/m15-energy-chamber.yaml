@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Energy Chamber: at the beginning of your upkeep, choose one: put a +1/+1 counter on target artifact creature (CR 700.2, 503.1a)"
+cr: ["700.2", "503.1a"]
+verifies: [Energy Chamber]
+players:
+  - battlefield: [Energy Chamber, Memnite]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

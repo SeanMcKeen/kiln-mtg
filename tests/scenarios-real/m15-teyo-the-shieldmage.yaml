@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Teyo, the Shieldmage: -2: create a 0/3 Wall with defender (CR 606.4)"
+cr: ["606.4", "111.1"]
+verifies: ["Teyo, the Shieldmage"]
+players:
+  - battlefield: [{ card: "Teyo, the Shieldmage", counters: { loyalty: 5 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Teyo, the Shieldmage ability 2"
+  - pass_all
+expect:
+  pt: { Wall Token: [0, 3] }
+  counters: { "Teyo, the Shieldmage": { loyalty: 3 } }

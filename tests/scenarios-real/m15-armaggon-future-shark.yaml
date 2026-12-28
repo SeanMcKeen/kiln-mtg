@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Armaggon, Future Shark: when it enters, destroy up to three target creatures (CR 115.1, 701.8a)"
+cr: ["115.1", "701.8a"]
+verifies: ["Armaggon, Future Shark"]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Armaggon, Future Shark"]
+  - battlefield: [Memnite, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Armaggon, Future Shark"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "No more targets"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Grizzly Bears] }

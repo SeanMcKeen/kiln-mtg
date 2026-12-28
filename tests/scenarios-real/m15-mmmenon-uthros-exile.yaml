@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mm'menon, Uthros Exile: whenever an artifact you control enters, put a +1/+1 counter on target creature (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: ["Mm'menon, Uthros Exile"]
+players:
+  - battlefield: ["Mm'menon, Uthros Exile"]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

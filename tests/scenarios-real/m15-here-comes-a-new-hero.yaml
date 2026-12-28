@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Here Comes a New Hero!: target player draws X cards; create a token copy of up to one target creature with mana value X or less (CR 707.2)"
+cr: ["707.2", "121.1"]
+verifies: [Here Comes a New Hero!]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Here Comes a New Hero!]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Here Comes a New Hero!"
+  - choose: "Choose 1"
+  - choose: "Target P1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Memnite, Memnite] }

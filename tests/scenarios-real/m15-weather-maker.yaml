@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Weather Maker: landfall: put a charge counter on it (CR 207.2c)"
+cr: ["207.2c", "122.1"]
+verifies: [Weather Maker]
+players:
+  - battlefield: [Weather Maker]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+expect:
+  counters: { Weather Maker: { charge: 1 } }

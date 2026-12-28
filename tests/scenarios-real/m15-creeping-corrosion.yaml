@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Creeping Corrosion: destroy all artifacts (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Creeping Corrosion]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes]
+    hand: [Creeping Corrosion]
+  - battlefield: [Memnite, Liquimetal Coating, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Creeping Corrosion"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Liquimetal Coating], P2.battlefield: [Grizzly Bears] }

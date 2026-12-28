@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Trapjaw Tyrant: enrage: exile target creature an opponent controls until it leaves the battlefield (CR 610.3)"
+cr: ["610.3", "120.3"]
+verifies: [Trapjaw Tyrant]
+players:
+  - battlefield: [Trapjaw Tyrant, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Trapjaw Tyrant (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }

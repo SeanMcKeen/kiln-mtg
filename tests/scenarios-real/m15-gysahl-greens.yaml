@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gysahl Greens: create a 2/2 Bird (CR 111.1)"
+cr: ["111.1"]
+verifies: [Gysahl Greens]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Gysahl Greens]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gysahl Greens"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Bird Token: [2, 2] }

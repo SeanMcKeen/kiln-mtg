@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Plea for Guidance: search for up to two enchantment cards, put them into your hand (CR 701.23a)"
+cr: ["701.23a", "701.20a"]
+verifies: [Plea for Guidance]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Plea for Guidance]
+    library: [Day of Destiny, Bedlam, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Plea for Guidance"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Day of Destiny"
+  - choose: "Find Bedlam"
+expect:
+  zones: { P1.hand: [Day of Destiny, Bedlam] }

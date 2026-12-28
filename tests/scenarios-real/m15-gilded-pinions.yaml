@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gilded Pinions: when it enters, create a Treasure token (CR 603.2, 111.10a)"
+cr: ["603.2", "111.10a"]
+verifies: [Gilded Pinions]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Gilded Pinions]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gilded Pinions"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Gilded Pinions, Treasure] }

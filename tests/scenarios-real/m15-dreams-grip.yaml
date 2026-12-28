@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dream's Grip: choose one: tap target permanent (CR 700.2, 701.26a)"
+cr: ["700.2", "701.26a"]
+verifies: ["Dream's Grip"]
+players:
+  - battlefield: [Island]
+    hand: ["Dream's Grip"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dream's Grip"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Cradle of the Accursed: {3}, {T}, sacrifice it: create a 2/2 Zombie (CR 602.2, 111.1)"
+cr: ["602.2", "111.1"]
+verifies: [Cradle of the Accursed]
+players:
+  - battlefield: [Cradle of the Accursed, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cradle of the Accursed ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Zombie Token: [2, 2] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Traitorous Greed: gain control of target creature until end of turn, untap it, haste; add two mana of any one color (CR 613.1b, 106.4)"
+cr: ["613.1b", "106.4"]
+verifies: [Traitorous Greed]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Traitorous Greed]
+  - battlefield: [{ card: Serra Angel, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Traitorous Greed"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Add {G}{G}"
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Serra Angel] }
+  pool: { P1: "{G}{G}" }

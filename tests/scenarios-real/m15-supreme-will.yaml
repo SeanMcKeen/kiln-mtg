@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Supreme Will: choose one: look at the top four, put one into your hand and the rest on the bottom in any order (CR 700.2, 401.4)"
+cr: ["700.2", "401.4"]
+verifies: [Supreme Will]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Supreme Will]
+    library: [Memnite, Island, Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Supreme Will"
+  - choose: "Mode 2"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Take Swamp"
+  - choose: "Put on bottom Memnite"
+  - choose: "Put on bottom Island"
+expect:
+  zones: { P1.hand: [Swamp] }
+  library_top: { P1: [Plains] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Drider: whenever it deals combat damage to a player, create a 2/1 Spider with reach and menace (CR 510.3a)"
+cr: ["510.3a", "111.1"]
+verifies: [Drider]
+players:
+  - battlefield: [Drider]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Drider attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Spider Token: [2, 1] }
+  life: { P2: 16 }

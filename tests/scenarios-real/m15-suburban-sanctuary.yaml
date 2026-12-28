@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Suburban Sanctuary: {4}, {T}: surveil 1 (CR 701.25a)"
+cr: ["701.25a", "602.2"]
+verifies: [Suburban Sanctuary]
+players:
+  - battlefield: [Suburban Sanctuary, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Suburban Sanctuary ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Island"
+expect:
+  zones: { P1.graveyard: [Island] }

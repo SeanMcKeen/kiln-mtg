@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Haunted Library: whenever a creature an opponent controls dies, you may pay {1}; if you do, create a 1/1 Spirit (CR 603.6c)"
+cr: ["603.6c", "118.12"]
+verifies: [Haunted Library]
+players:
+  - battlefield: [Haunted Library, Mountain, Test Wastes]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Spirit Token: [1, 1] }

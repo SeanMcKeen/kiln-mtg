@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Totentanz, Swarm Piper: whenever it or another nontoken creature you control dies, create a 1/1 Rat (CR 603.6c)"
+cr: ["603.6c", "111.1"]
+verifies: ["Totentanz, Swarm Piper"]
+players:
+  - battlefield: ["Totentanz, Swarm Piper", Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Rat Token: [1, 1] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Spider-Gwen, Free Spirit: whenever it becomes tapped, you may discard a card; if you do, draw a card (CR 603.2)"
+cr: ["603.2", "508.1f"]
+verifies: ["Spider-Gwen, Free Spirit"]
+players:
+  - battlefield: ["Spider-Gwen, Free Spirit"]
+    hand: [Island]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Spider-Gwen, Free Spirit attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Swamp], P1.graveyard: [Island] }

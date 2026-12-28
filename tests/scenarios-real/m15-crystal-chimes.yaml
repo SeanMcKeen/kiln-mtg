@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crystal Chimes: {3}, {T}, sacrifice it: return all enchantment cards from your graveyard to your hand (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: [Crystal Chimes]
+players:
+  - battlefield: [Crystal Chimes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Day of Destiny, Bedlam, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Crystal Chimes ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Day of Destiny, Bedlam], P1.graveyard: [Memnite, Crystal Chimes] }
