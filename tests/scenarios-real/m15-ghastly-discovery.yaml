@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Ghastly Discovery: conspire: tap two untapped creatures that share a color with it to copy it (CR 702.78a)"
+cr: ["702.78a", "707.10"]
+verifies: [Ghastly Discovery]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Coral Merfolk, Storm Crow]
+    hand: ["Ghastly Discovery"]
+    library: [Swamp, Forest, Plains, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ghastly Discovery"
+  - choose: "Conspire"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Discard Swamp"
+  - pass_all
+  - choose: "Discard Plains"
+expect:
+  zones: { P1.hand: [Forest, Mountain], P1.graveyard: [Swamp, Plains, Ghastly Discovery] }

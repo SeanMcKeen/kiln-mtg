@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Rally the Galadhrim: conspire: tap two untapped creatures that share a color with it to copy it (CR 702.78a)"
+cr: ["702.78a", "707.10"]
+verifies: [Rally the Galadhrim]
+players:
+  - battlefield: [Forest, Island, Test Wastes, Test Wastes, Grizzly Bears, Llanowar Elves]
+    hand: ["Rally the Galadhrim"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rally the Galadhrim"
+  - choose: "Conspire"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Keep target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Island, Test Wastes, Test Wastes, Grizzly Bears, Llanowar Elves, Grizzly Bears, Grizzly Bears] }

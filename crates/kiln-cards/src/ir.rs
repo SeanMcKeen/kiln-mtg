@@ -401,6 +401,10 @@ pub enum Keyword {
     /// Casualty N (CR 702.153a): as an additional cost, you may sacrifice a
     /// creature with power N or greater; when you do, copy the spell.
     Casualty(u32),
+    /// Conspire (CR 702.78a): as an additional cost, you may tap two
+    /// untapped creatures you control that each share a color with the
+    /// spell; when you do, copy it.
+    Conspire,
     /// Undying (CR 702.93a): "When this permanent is put into a graveyard from
     /// the battlefield, if it had no +1/+1 counters on it, return it to the
     /// battlefield under its owner's control with a +1/+1 counter on it."
@@ -3365,6 +3369,10 @@ pub struct ObjectFilter {
     /// CR 120.1): any source dealt it damage this turn.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub dealt_damage_this_turn: bool,
+    /// "that each share a color with it" (conspire; CR 105.2, 702.78a): shares
+    /// a color with the source.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub shares_color_with_this: bool,
     /// "that convoked ~": tapped to pay for this spell's convoke (CR 702.51a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub convoked: bool,

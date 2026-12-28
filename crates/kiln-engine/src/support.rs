@@ -144,6 +144,9 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(kiln_cards::ir::Keyword::Casualty(n)) => {
                 cast_cost(&crate::cast::casualty_cost(*n))?;
             }
+            Ability::Keyword(kiln_cards::ir::Keyword::Conspire) => {
+                cast_cost(&crate::cast::conspire_cost())?;
+            }
             // CR 702.166a, 702.174a: optional choices as it's cast (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Bargain | kiln_cards::ir::Keyword::Gift) => {}
             // CR 702.11d: checked while choosing targets.

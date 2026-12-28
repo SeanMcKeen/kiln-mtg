@@ -726,10 +726,13 @@ impl CardDef {
         }
         // CR 702.153a: casualty's "when you cast this spell, if a casualty
         // cost was paid for it, copy it".
-        if abilities
-            .iter()
-            .any(|a| matches!(a, Ability::Keyword(ir::Keyword::Casualty(_))))
-        {
+        // CR 702.78a: conspire's "when you conspire, copy it" is the same.
+        if abilities.iter().any(|a| {
+            matches!(
+                a,
+                Ability::Keyword(ir::Keyword::Casualty(_) | ir::Keyword::Conspire)
+            )
+        }) {
             abilities.push(casualty_copy());
         }
         // CR 702.24a: cumulative upkeep is a triggered ability.

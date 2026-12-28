@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Mine Excavation: conspire: tap two untapped creatures that share a color with it to copy it (CR 702.78a)"
+cr: ["702.78a", "707.10"]
+verifies: [Mine Excavation]
+players:
+  - battlefield: [Plains, Test Wastes, Savannah Lions, Elite Vanguard]
+    hand: ["Mine Excavation"]
+    graveyard: [Sol Ring, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mine Excavation"
+  - choose: "Conspire"
+  - choose: "Target Sol Ring"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "New target Ornithopter"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Sol Ring, Ornithopter], P1.graveyard: [Mine Excavation] }

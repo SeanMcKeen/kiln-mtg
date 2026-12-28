@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Memory Sluice: conspire: tap two untapped creatures that share a color with it to copy it (CR 702.78a)"
+cr: ["702.78a", "707.10"]
+verifies: [Memory Sluice]
+players:
+  - battlefield: [Swamp, Viscera Seer, Necroskitter]
+    hand: ["Memory Sluice"]
+  - battlefield: []
+    library: [Island, Island, Island, Island, Island, Island, Island, Island, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memory Sluice"
+  - choose: "Conspire"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Keep target P2"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.library: [Island] }

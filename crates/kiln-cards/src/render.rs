@@ -1478,6 +1478,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Ward(c) => format!("ward {}", costs(c)),
         Keyword::CumulativeUpkeep(c) => format!("cumulative upkeep {}", costs(c)),
         Keyword::Storm => "storm".into(),
+        Keyword::Conspire => "conspire".into(),
         Keyword::SplitSecond => "split second".into(),
         Keyword::Bargain => "bargain".into(),
         Keyword::Gift => "gift".into(),

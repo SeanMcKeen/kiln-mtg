@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Disturbing Plot: conspire: tap two untapped creatures that share a color with it to copy it (CR 702.78a)"
+cr: ["702.78a", "707.10"]
+verifies: [Disturbing Plot]
+players:
+  - battlefield: [Swamp, Test Wastes, Viscera Seer, Necroskitter]
+    hand: ["Disturbing Plot"]
+    graveyard: [Hill Giant, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Disturbing Plot"
+  - choose: "Conspire"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "New target Grizzly Bears"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant, Grizzly Bears], P1.graveyard: [Disturbing Plot] }

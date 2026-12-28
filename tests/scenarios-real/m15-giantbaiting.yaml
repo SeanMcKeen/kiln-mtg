@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Giantbaiting: conspire: tap two untapped creatures that share a color with it to copy it (CR 702.78a)"
+cr: ["702.78a", "707.10"]
+verifies: [Giantbaiting]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Jackal Pup, Mogg Maniac]
+    hand: ["Giantbaiting"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Giantbaiting"
+  - choose: "Conspire"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Jackal Pup, Mogg Maniac, Giant Warrior Token, Giant Warrior Token] }

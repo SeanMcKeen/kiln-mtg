@@ -59,6 +59,14 @@ impl Game {
         if (f.this && this != Some(id)) || (f.other && this == Some(id)) {
             return false;
         }
+        // "that each share a color with it" (conspire; CR 105.2).
+        if f.shares_color_with_this
+            && !this
+                .and_then(|s| self.chars(s))
+                .is_some_and(|s| s.colors().iter().any(|x| c.colors().contains(x)))
+        {
+            return false;
+        }
         // "a creature dealt damage by ~ this turn" (CR 120.1).
         if f.dealt_damage_by_this && !this.is_some_and(|s| self.damaged_by.contains(&(s, id))) {
             return false;

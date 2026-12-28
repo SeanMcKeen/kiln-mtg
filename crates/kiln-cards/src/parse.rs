@@ -11131,7 +11131,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    static PLAIN: [(&str, Keyword); 36] = [
+    static PLAIN: [(&str, Keyword); 37] = [
         ("exalted", Keyword::Exalted),
         ("ingest", Keyword::Ingest),
         ("sunburst", Keyword::Sunburst),
@@ -11161,6 +11161,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("skulk", Keyword::Skulk),
         ("split second", Keyword::SplitSecond),
         ("storm", Keyword::Storm),
+        ("conspire", Keyword::Conspire),
         ("bargain", Keyword::Bargain),
         ("convoke", Keyword::Convoke),
         ("devoid", Keyword::Devoid),
@@ -15969,6 +15970,17 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn conspire_keyword() {
+        // CR 702.78a.
+        let p = one(
+            "Burn Trail deals 3 damage to any target.\nConspire",
+            "Burn Trail",
+            true,
+        );
+        assert!(p.abilities.contains(&Ability::Keyword(Keyword::Conspire)));
     }
 
     #[test]

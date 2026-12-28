@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Burn Trail: conspire: tap two untapped creatures that share a color with it to copy it (CR 702.78a)"
+cr: ["702.78a", "707.10"]
+verifies: [Burn Trail]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Jackal Pup, Mogg Maniac, Grizzly Bears]
+    hand: ["Burn Trail"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Burn Trail"
+  - choose: "Conspire"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Keep target P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
+  tapped: { Jackal Pup: true, Mogg Maniac: true, Grizzly Bears: false }

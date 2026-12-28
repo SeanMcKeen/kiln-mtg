@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Gleeful Sabotage: conspire: tap two untapped creatures that share a color with it to copy it (CR 702.78a)"
+cr: ["702.78a", "707.10"]
+verifies: [Gleeful Sabotage]
+players:
+  - battlefield: [Forest, Test Wastes, Grizzly Bears, Llanowar Elves]
+    hand: ["Gleeful Sabotage"]
+  - battlefield: [Sol Ring, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gleeful Sabotage"
+  - choose: "Conspire"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "New target Ornithopter (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter, Sol Ring] }

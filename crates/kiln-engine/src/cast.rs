@@ -270,8 +270,23 @@ fn kicker_cost(def: &CardDef) -> Option<Vec<CostPart>> {
         ) => Some(c.clone()),
         // CR 702.153a: casualty's optional sacrifice, too.
         Ability::Keyword(kiln_cards::ir::Keyword::Casualty(n)) => Some(casualty_cost(*n)),
+        // CR 702.78a: conspire's optional tapping, too.
+        Ability::Keyword(kiln_cards::ir::Keyword::Conspire) => Some(conspire_cost()),
         _ => None,
     })
+}
+
+/// "Tap two untapped creatures you control that each share a color with
+/// it" (conspire, CR 702.78a).
+pub(crate) fn conspire_cost() -> Vec<CostPart> {
+    vec![CostPart::TapUntapped {
+        what: kiln_cards::ir::ObjectFilter {
+            types: vec!["creature".into()],
+            shares_color_with_this: true,
+            ..kiln_cards::ir::ObjectFilter::default()
+        },
+        count: 2,
+    }]
 }
 
 /// "Sacrifice a creature with power N or greater" (casualty N, CR 702.153a).
@@ -2295,6 +2310,9 @@ impl Game {
                     .abilities
                     .iter()
                     .any(|a| matches!(a, Ability::Keyword(kiln_cards::ir::Keyword::Casualty(_))));
+                let conspire = def
+                    .abilities
+                    .contains(&Ability::Keyword(kiln_cards::ir::Keyword::Conspire));
                 self.tasks.push(Task::Cast(t));
                 self.decide(
                     t.caster,
@@ -2302,7 +2320,13 @@ impl Game {
                         source: t.spell,
                         kind: crate::decision::OptionalKind::Kicker,
                     },
-                    if casualty { "702.153a" } else { "702.33a" },
+                    if casualty {
+                        "702.153a"
+                    } else if conspire {
+                        "702.78a"
+                    } else {
+                        "702.33a"
+                    },
                 );
             }
             // CR 702.157a, 601.2b: squad is paid any number of times; each

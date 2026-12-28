@@ -389,6 +389,16 @@ impl Game {
                     }
                     .into()
                 }
+                // Conspire's optional tapping (CR 702.78a).
+                (OptionalKind::Kicker, i)
+                    if self.obj_def(*source).is_some_and(|d| {
+                        d.abilities.contains(&kiln_cards::ir::Ability::Keyword(
+                            kiln_cards::ir::Keyword::Conspire,
+                        ))
+                    }) =>
+                {
+                    if i == 0 { "Don't conspire" } else { "Conspire" }.into()
+                }
                 (OptionalKind::Kicker, 0) => "Don't kick".into(),
                 (OptionalKind::Kicker, _) => "Kick".into(),
                 (OptionalKind::Multikicker, 0) => "Don't pay multikicker".into(),

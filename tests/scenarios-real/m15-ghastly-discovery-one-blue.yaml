@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ghastly Discovery: conspire is offered only with two creatures that share a color with it (a white one does not) (CR 702.78a)"
+cr: ["702.78a", "707.10"]
+verifies: [Ghastly Discovery]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Coral Merfolk, Wall of Omens]
+    hand: ["Ghastly Discovery"]
+    library: [Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ghastly Discovery"
+  - check: { decision: { player: P1, options_exclude: [Conspire] } }
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Discard Swamp"
+expect:
+  zones: { P1.hand: [Forest] }
+  tapped: { Coral Merfolk: false, Wall of Omens: false }
