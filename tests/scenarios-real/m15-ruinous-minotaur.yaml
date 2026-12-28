@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ruinous Minotaur: deals damage to an opponent, sacrifice a land (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Ruinous Minotaur]
+players:
+  - battlefield: [Ruinous Minotaur, Mountain, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Ruinous Minotaur attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Sacrifice Mountain (P1)"
+expect:
+  life: { P2: 15 }
+  zones: { P1.graveyard: [Mountain], P1.battlefield: [Ruinous Minotaur, Forest] }

@@ -487,7 +487,7 @@ pub struct Attacker {
 }
 
 /// Combat bookkeeping for the current combat phase.
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct Combat {
     pub attackers: Vec<Attacker>,
     /// `(blocker, attacker)` pairs.
@@ -496,6 +496,24 @@ pub struct Combat {
     /// Creatures that had first or double strike as the first-strike damage step began (CR 702.4b).
     pub first_strikers: Vec<ObjectId>,
     pub had_first_strike_step: bool,
+    /// Attackers removed from combat this phase, with the player each was
+    /// attacking: "defending player" still means that player (CR 508.5).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub removed_attackers: Vec<(ObjectId, PlayerId)>,
+}
+
+impl Hash for Combat {
+    fn hash<H: Hasher>(&self, h: &mut H) {
+        self.attackers.hash(h);
+        self.blocks.hash(h);
+        self.declared_attackers.hash(h);
+        self.first_strikers.hash(h);
+        self.had_first_strike_step.hash(h);
+        // Only when set, so states without one hash as before.
+        if !self.removed_attackers.is_empty() {
+            self.removed_attackers.hash(h);
+        }
+    }
 }
 
 impl Combat {
@@ -509,6 +527,9 @@ impl Combat {
 
     /// Removes a permanent from combat (CR 506.4).
     pub fn remove(&mut self, id: ObjectId) {
+        if let Some(a) = self.attacker(id) {
+            self.removed_attackers.push((id, a.defending));
+        }
         self.attackers.retain(|a| a.object != id);
         for a in &mut self.attackers {
             a.blockers.retain(|b| *b != id);

@@ -870,6 +870,22 @@ impl Game {
                 attacker: a,
             });
         }
+        // CR 509.1h, 509.3g: the attackers with no blockers declared became
+        // unblocked creatures ("attacks and isn't blocked" triggers).
+        let unblocked: Vec<ObjectId> = self
+            .combat
+            .as_ref()
+            .map(|c| {
+                c.attackers
+                    .iter()
+                    .filter(|a| !a.blocked)
+                    .map(|a| a.object)
+                    .collect()
+            })
+            .unwrap_or_default();
+        for attacker in unblocked {
+            self.log(Event::Unblocked { attacker });
+        }
     }
 
     pub(crate) fn block_answer(&mut self, mut t: BlockTask, choice: Option<ObjectId>) {

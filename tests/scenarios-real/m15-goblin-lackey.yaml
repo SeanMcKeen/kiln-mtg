@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Goblin Lackey: deals damage to a player, you may put a Goblin permanent card from your hand onto the battlefield (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Goblin Lackey]
+players:
+  - battlefield: [Goblin Lackey]
+    hand: [Goblin Piker]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Goblin Lackey attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 19 }
+  zones: { P1.battlefield: [Goblin Lackey, Goblin Piker] }

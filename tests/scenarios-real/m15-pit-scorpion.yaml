@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Pit Scorpion: deals damage to a player, that player gets a poison counter (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Pit Scorpion]
+players:
+  - battlefield: [Pit Scorpion]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Pit Scorpion attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  poison: { P2: 1 }
+  life: { P2: 19 }

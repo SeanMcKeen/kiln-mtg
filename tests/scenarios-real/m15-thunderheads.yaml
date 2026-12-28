@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thunderheads: replicated once, two Weird tokens (CR 702.56a)"
+cr: ["702.56a", "707.10"]
+verifies: [Thunderheads]
+players:
+  - hand: [Thunderheads]
+    battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thunderheads"
+  - choose: "Replicate"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Weird Token, Weird Token] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Reef Pirates: deals damage to an opponent, that player mills a card (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Reef Pirates]
+players:
+  - battlefield: [Reef Pirates]
+  - library: [Swamp, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Reef Pirates attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Swamp] }

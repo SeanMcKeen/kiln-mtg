@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Surge Mare: pumped, deals damage to an opponent, you may draw then discard (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Surge Mare]
+players:
+  - battlefield: [Surge Mare, Island, Test Wastes]
+    hand: [Swamp]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Surge Mare ability 3"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Surge Mare attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Discard Swamp"
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Memnite], P1.graveyard: [Swamp] }

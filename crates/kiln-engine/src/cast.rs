@@ -321,12 +321,18 @@ fn squad_cost(def: &CardDef) -> Option<&[CostPart]> {
     repeat_cost(def).map(|x| x.0)
 }
 
-/// A spell's cost paid any number of times: squad (CR 702.157a) or
-/// multikicker (`true`, CR 702.33c).
-fn repeat_cost(def: &CardDef) -> Option<(&[CostPart], bool)> {
+/// A spell's cost paid any number of times: squad (CR 702.157a),
+/// multikicker (CR 702.33c) or replicate (CR 702.56a), with its decision.
+fn repeat_cost(def: &CardDef) -> Option<(&[CostPart], crate::decision::OptionalKind)> {
+    use crate::decision::OptionalKind as K;
     def.abilities.iter().find_map(|a| match a {
-        Ability::Keyword(kiln_cards::ir::Keyword::Squad(c)) => Some((c.as_slice(), false)),
-        Ability::Keyword(kiln_cards::ir::Keyword::Multikicker(c)) => Some((c.as_slice(), true)),
+        Ability::Keyword(kiln_cards::ir::Keyword::Squad(c)) => Some((c.as_slice(), K::Squad)),
+        Ability::Keyword(kiln_cards::ir::Keyword::Multikicker(c)) => {
+            Some((c.as_slice(), K::Multikicker))
+        }
+        Ability::Keyword(kiln_cards::ir::Keyword::Replicate(c)) => {
+            Some((c.as_slice(), K::Replicate))
+        }
         _ => None,
     })
 }
@@ -2343,19 +2349,20 @@ impl Game {
                 if !payable {
                     return self.advance(t, CastStage::Buyback);
                 }
-                let multi = repeat_cost(def).is_some_and(|x| x.1);
+                let kind = repeat_cost(def).map_or(crate::decision::OptionalKind::Squad, |x| x.1);
+                let cite = match kind {
+                    crate::decision::OptionalKind::Multikicker => "702.33c",
+                    crate::decision::OptionalKind::Replicate => "702.56a",
+                    _ => "702.157a",
+                };
                 self.tasks.push(Task::Cast(t));
                 self.decide(
                     t.caster,
                     DecisionKind::Optional {
                         source: t.spell,
-                        kind: if multi {
-                            crate::decision::OptionalKind::Multikicker
-                        } else {
-                            crate::decision::OptionalKind::Squad
-                        },
+                        kind,
                     },
-                    if multi { "702.33c" } else { "702.157a" },
+                    cite,
                 );
             }
             // CR 702.27a, 601.2b: offered only if the total cost with it
@@ -3665,15 +3672,17 @@ impl Game {
             }
             DecisionKind::Optional {
                 kind:
-                    crate::decision::OptionalKind::Squad | crate::decision::OptionalKind::Multikicker,
+                    crate::decision::OptionalKind::Squad
+                    | crate::decision::OptionalKind::Multikicker
+                    | crate::decision::OptionalKind::Replicate,
                 ..
             } => {
                 if option == 1 {
                     // CR 702.33d: paying multikicker even once kicks the spell.
-                    if self
-                        .obj(t.spell)
-                        .is_some_and(|o| repeat_cost(self.def(o.def)).is_some_and(|x| x.1))
-                        && !self.kicked.contains(&t.spell)
+                    if self.obj(t.spell).is_some_and(|o| {
+                        repeat_cost(self.def(o.def))
+                            .is_some_and(|x| x.1 == crate::decision::OptionalKind::Multikicker)
+                    }) && !self.kicked.contains(&t.spell)
                     {
                         self.kicked.push(t.spell);
                     }

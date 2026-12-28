@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pistus Strike: destroy target creature with flying, its controller gets a poison counter (CR 122.1f)"
+cr: ["122.1f", "701.8a"]
+verifies: [Pistus Strike]
+players:
+  - hand: [Pistus Strike]
+    battlefield: [Forest, Test Wastes, Test Wastes]
+  - battlefield: [Wind Drake]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pistus Strike"
+  - choose: "Target Wind Drake (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  poison: { P2: 1, P1: 0 }
+  zones: { P2.graveyard: [Wind Drake] }

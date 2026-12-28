@@ -1387,6 +1387,14 @@ impl Game {
                 // creature you control blocks": that blocking creature.
                 ok.then(|| seen(Some(if f.this { *attacker } else { *blocker }), None))
             }
+            (Trigger::AttacksUnblocked(f), Event::Unblocked { attacker }) => {
+                let ok = if f.this {
+                    *attacker == source
+                } else {
+                    self.matches_filter(*attacker, f, you, Some(source))
+                };
+                ok.then(|| seen(Some(*attacker), None))
+            }
             (Trigger::BecomesBlocked(f), Event::BlockerDeclared { attacker, .. }) => {
                 let first = self
                     .combat

@@ -5532,11 +5532,19 @@ impl Game {
                 .map(|(_, p)| *p),
             // CR 506.2: the source attacker's defending player; for a trigger
             // on another attacker ("whenever a creature you control attacks,
-            // defending player loses 1 life"), that attacker's.
+            // defending player loses 1 life"), that attacker's. One removed
+            // from combat (sacrificed, say) keeps the player it was
+            // attacking (CR 508.5).
             PlayerRef::Defending => self.combat.as_ref().and_then(|c| {
-                c.attacker(ctx.source)
-                    .or_else(|| ctx.triggering_object.and_then(|t| c.attacker(t)))
-                    .map(|a| a.defending)
+                let of = |id: ObjectId| {
+                    c.attacker(id).map(|a| a.defending).or_else(|| {
+                        c.removed_attackers
+                            .iter()
+                            .find(|(o, _)| *o == id)
+                            .map(|(_, p)| *p)
+                    })
+                };
+                of(ctx.source).or_else(|| ctx.triggering_object.and_then(of))
             }),
         };
         p.filter(|p| self.in_game(*p))

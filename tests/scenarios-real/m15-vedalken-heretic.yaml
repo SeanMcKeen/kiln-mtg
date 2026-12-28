@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Vedalken Heretic: deals damage to an opponent, you may draw a card (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Vedalken Heretic]
+players:
+  - battlefield: [Vedalken Heretic]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Vedalken Heretic attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Memnite] }

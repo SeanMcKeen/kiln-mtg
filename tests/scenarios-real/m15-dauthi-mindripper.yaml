@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dauthi Mindripper: attacks and isn't blocked, sacrifice it, defending player discards three cards (CR 509.3g, 508.5)"
+cr: ["509.3g", "508.5"]
+verifies: [Dauthi Mindripper]
+players:
+  - battlefield: [Dauthi Mindripper]
+  - hand: [Swamp, Forest, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Dauthi Mindripper attacks P2"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: [Dauthi Mindripper], P2.graveyard: [Swamp, Forest, Island], P2.hand: [] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Pyromatics: replicated once, the copy keeps its target (CR 702.56a)"
+cr: ["702.56a", "707.10"]
+verifies: [Pyromatics]
+players:
+  - hand: [Pyromatics]
+    battlefield: [Mountain, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pyromatics"
+  - choose: "Replicate"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Keep target P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

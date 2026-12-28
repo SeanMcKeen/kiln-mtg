@@ -258,6 +258,11 @@ pub enum Event {
         blocker: ObjectId,
         attacker: ObjectId,
     },
+    /// No creatures were declared as blockers for this attacker: it became
+    /// an unblocked creature (CR 509.1h).
+    Unblocked {
+        attacker: ObjectId,
+    },
     Destroyed {
         object: ObjectId,
     },
@@ -399,6 +404,7 @@ impl Event {
             Event::AttacksDeclared { .. } => "508.3d",
             Event::CombatDamageBatch { .. } => "510.2",
             Event::BlockerDeclared { .. } => "509.1",
+            Event::Unblocked { .. } => "509.1h",
             Event::Destroyed { .. } => "701.8a",
             Event::Revealed { .. } => "701.20a",
             Event::Shuffled { .. } => "701.24a",

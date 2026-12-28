@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Hunting Cheetah: deals damage to an opponent, you may search for a Forest card (CR 120.1, 701.23)"
+cr: ["120.1", "701.23"]
+verifies: [Hunting Cheetah]
+players:
+  - battlefield: [Hunting Cheetah]
+    library: [Swamp, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Hunting Cheetah attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Forest"
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Forest], P1.library: [Swamp] }

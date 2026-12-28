@@ -237,6 +237,9 @@ pub enum Keyword {
     },
     /// Bushido N (CR 702.45a).
     Bushido(u32),
+    /// Frenzy N (CR 702.68a): "whenever this creature attacks and isn't
+    /// blocked, it gets +N/+0 until end of turn".
+    Frenzy(u32),
     /// Graft N (CR 702.58a).
     Graft(u32),
     /// Dredge N (CR 702.52a), from the graveyard.
@@ -375,6 +378,9 @@ pub enum Keyword {
     Squad(Vec<CostPart>),
     /// Multikicker [cost] (CR 702.33c): a kicker cost paid any number of times.
     Multikicker(Vec<CostPart>),
+    /// Replicate [cost] (CR 702.56a): an additional cost paid any number of
+    /// times; when you cast the spell, copy it for each time it was paid.
+    Replicate(Vec<CostPart>),
     /// Escalate [cost] (CR 702.120a): paid for each mode chosen beyond the
     /// first.
     Escalate(Vec<CostPart>),
@@ -836,6 +842,10 @@ pub enum Trigger {
     },
     /// "Whenever [source] deals combat damage to a player".
     DealsCombatDamageToPlayer(ObjectFilter),
+    /// "Whenever [creature] attacks and isn't blocked": it triggers in the
+    /// declare blockers step if no creatures were declared as blockers for
+    /// it (CR 508.3f, 509.3g).
+    AttacksUnblocked(ObjectFilter),
     /// "Whenever a [filter] card is put into [whose] graveyard from anywhere"
     /// (`owner` in the filter names whose; a token isn't a card).
     PutIntoGraveyardFromAnywhere(ObjectFilter),

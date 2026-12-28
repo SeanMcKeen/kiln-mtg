@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Order of Yawgmoth: deals damage to a player, that player discards a card (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Order of Yawgmoth]
+players:
+  - battlefield: [Order of Yawgmoth]
+  - hand: [Swamp, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Order of Yawgmoth attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Discard Swamp" }
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Swamp], P2.hand: [Forest] }

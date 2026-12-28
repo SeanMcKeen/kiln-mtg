@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Train of Thought: not replicated, one card (CR 702.56a)"
+cr: ["702.56a", "707.10"]
+verifies: [Train of Thought]
+players:
+  - hand: [Train of Thought]
+    battlefield: [Island, Island, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Train of Thought"
+  - choose: "Don't replicate"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.library: [Ornithopter] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Mindstab Thrull: attacks and isn't blocked, sacrifice it, defending player discards three cards (CR 509.3g)"
+cr: ["508.3f", "509.3g", "509.1h"]
+verifies: [Mindstab Thrull]
+players:
+  - battlefield: [Mindstab Thrull]
+  - hand: [Swamp, Forest, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Mindstab Thrull attacks P2"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: [Mindstab Thrull], P2.graveyard: [Swamp, Forest, Island], P2.hand: [] }

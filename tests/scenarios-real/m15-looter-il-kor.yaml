@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Looter il-Kor: deals damage to an opponent, draw a card, then discard a card (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Looter il-Kor]
+players:
+  - battlefield: [Looter il-Kor]
+    hand: [Swamp]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Looter il-Kor attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Discard Swamp"
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Memnite], P1.graveyard: [Swamp] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Abyssal Nightstalker: attacks and isn't blocked, defending player discards a card (CR 509.3g)"
+cr: ["508.3f", "509.3g", "509.1h"]
+verifies: [Abyssal Nightstalker]
+players:
+  - battlefield: [Abyssal Nightstalker]
+  - hand: [Swamp, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Abyssal Nightstalker attacks P2"
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Discard Swamp" }
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Swamp], P2.hand: [Forest] }

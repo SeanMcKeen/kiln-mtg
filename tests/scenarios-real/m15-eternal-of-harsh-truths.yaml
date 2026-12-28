@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Eternal of Harsh Truths: attacks and isn't blocked, draw a card (CR 509.3g)"
+cr: ["508.3f", "509.3g", "509.1h"]
+verifies: [Eternal of Harsh Truths]
+players:
+  - battlefield: [Eternal of Harsh Truths]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Eternal of Harsh Truths attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Memnite] }

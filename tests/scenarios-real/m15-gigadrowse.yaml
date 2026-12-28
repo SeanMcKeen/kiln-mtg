@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Gigadrowse: replicated once, the copy taps a new target (CR 702.56a)"
+cr: ["702.56a", "707.10"]
+verifies: [Gigadrowse]
+players:
+  - hand: [Gigadrowse]
+    battlefield: [Island, Island]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gigadrowse"
+  - choose: "Replicate"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - choose: "New target Hill Giant (P2)"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true, Hill Giant: true }

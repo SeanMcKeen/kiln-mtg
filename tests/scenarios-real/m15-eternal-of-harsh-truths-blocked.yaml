@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Eternal of Harsh Truths: blocked, afflict 2 and no card (CR 702.130a, 509.1h)"
+cr: ["702.130a", "509.1h"]
+verifies: [Eternal of Harsh Truths]
+players:
+  - battlefield: [Eternal of Harsh Truths]
+    library: [Memnite]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Eternal of Harsh Truths attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Eternal of Harsh Truths (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [], P1.library: [Memnite] }

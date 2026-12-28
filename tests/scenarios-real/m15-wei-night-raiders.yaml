@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Wei Night Raiders: deals damage to an opponent, that player discards a card (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Wei Night Raiders]
+players:
+  - battlefield: [Wei Night Raiders]
+  - hand: [Swamp, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Wei Night Raiders attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Discard Swamp" }
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Swamp], P2.hand: [Forest] }

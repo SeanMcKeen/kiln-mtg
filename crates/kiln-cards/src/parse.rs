@@ -10374,6 +10374,16 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                     filter: ObjectFilter::default(),
                 },
             })
+        } else if who != PlayerRef::You && probe.lit(" gets ") {
+            // "defending player gets a poison counter" (CR 122.1f).
+            probe.number().and_then(|n| {
+                (probe.lit(" poison counters") || probe.lit(" poison counter")).then(|| {
+                    Effect::GetPoison {
+                        who: who.clone(),
+                        count: Quantity::Fixed(n),
+                    }
+                })
+            })
         } else if probe.lit(" mills cards equal to ") {
             equal_qty(&mut probe, ctx).map(|count| Effect::Mill {
                 who: who.clone(),
@@ -11259,7 +11269,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 37] = [
+    const COSTED: [(&str, CostKw); 38] = [
         ("sneak ", Keyword::Sneak),
         ("escalate ", Keyword::Escalate),
         ("entwine ", Keyword::Entwine),
@@ -11275,6 +11285,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("offspring ", Keyword::Offspring),
         ("squad ", Keyword::Squad),
         ("multikicker ", Keyword::Multikicker),
+        ("replicate ", Keyword::Replicate),
         ("outlast ", Keyword::Outlast),
         ("madness ", Keyword::Madness),
         ("echo ", Keyword::Echo),
@@ -11470,6 +11481,12 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             .number()
             .and_then(|n| u32::try_from(n).ok())
             .map(Keyword::Bushido);
+    }
+    if c.lit("frenzy ") {
+        return c
+            .number()
+            .and_then(|n| u32::try_from(n).ok())
+            .map(Keyword::Frenzy);
     }
     if c.lit("graft ") {
         return c
@@ -12225,6 +12242,20 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         ])
     } else if c.lit("~ becomes blocked") {
         Trigger::BecomesBlocked(this)
+    } else if let Some(to) = if c.lit("~ deals damage to a player") {
+        Some(PlayerRel::Any)
+    } else if c.lit("~ deals damage to an opponent") {
+        Some(PlayerRel::Opponent)
+    } else {
+        None
+    } {
+        // Any damage, combat or not (Abyssal Specter; CR 120.1).
+        Trigger::CombatDamageToPlayer {
+            one_or_more: false,
+            any_damage: true,
+            what: this,
+            to,
+        }
     } else if c.lit("~ deals damage") && c.done() {
         // "whenever ~ deals damage, you gain that much life" (CR 120.3).
         Trigger::DealsDamage(this)
@@ -12273,6 +12304,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         }
     } else if c.lit("~ blocks") {
         Trigger::Blocks(this)
+    } else if c.lit("~ attacks and isn't blocked") {
+        // CR 509.3g.
+        Trigger::AttacksUnblocked(this)
     } else if c.lit("~ attacks") || c.lit("~ attack") {
         // "whenever raph & leo attack": a plural name.
         Trigger::Attacks(this)
@@ -15970,6 +16004,62 @@ mod tests {
         };
         let json = serde_json::to_string(&s.effect).expect("effect serializes");
         assert!(json.contains(r#""not_target":0"#) && !json.contains(r#""other":true"#));
+    }
+
+    #[test]
+    fn attacks_and_isnt_blocked_and_frenzy() {
+        // CR 509.3g, 702.68a.
+        let p = one(
+            "Whenever Crypt Cobra attacks and isn't blocked, defending player gets a poison counter.",
+            "Crypt Cobra",
+            true,
+        );
+        let Some(Ability::Triggered(t)) = p.abilities.first() else {
+            panic!("{p:?}");
+        };
+        assert!(matches!(&t.trigger, Trigger::AttacksUnblocked(f) if f.this));
+        assert_eq!(
+            t.effect,
+            Effect::GetPoison {
+                who: PlayerRef::Defending,
+                count: Quantity::Fixed(1),
+            }
+        );
+        let p = one("Frenzy 2", "Frenzy Sliver", true);
+        assert!(p.abilities.contains(&Ability::Keyword(Keyword::Frenzy(2))));
+    }
+
+    #[test]
+    fn self_deals_damage_to_a_player() {
+        // CR 120.1: any damage, combat or not.
+        let p = one(
+            "Whenever Abyssal Specter deals damage to a player, that player discards a card.",
+            "Abyssal Specter",
+            true,
+        );
+        let Some(Ability::Triggered(t)) = p.abilities.first() else {
+            panic!("{p:?}");
+        };
+        assert!(matches!(
+            &t.trigger,
+            Trigger::CombatDamageToPlayer {
+                any_damage: true,
+                one_or_more: false,
+                to: PlayerRel::Any,
+                what,
+            } if what.this
+        ));
+    }
+
+    #[test]
+    fn replicate_keyword() {
+        // CR 702.56a.
+        let p = one("Replicate {1}{U}\nDraw a card.", "Train of Thought", true);
+        assert!(
+            p.abilities
+                .iter()
+                .any(|a| matches!(a, Ability::Keyword(Keyword::Replicate(c)) if c.len() == 1))
+        );
     }
 
     #[test]

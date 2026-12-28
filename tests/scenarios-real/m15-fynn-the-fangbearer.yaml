@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Fynn, the Fangbearer: a deathtouch creature deals combat damage to a player, two poison counters (CR 510.2)"
+cr: ["510.2", "122.1f"]
+verifies: ["Fynn, the Fangbearer"]
+players:
+  - battlefield: ["Fynn, the Fangbearer"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Fynn, the Fangbearer attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  poison: { P2: 2 }
+  life: { P2: 19 }

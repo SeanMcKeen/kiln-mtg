@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Frenzy Sliver: frenzy 1, +1/+0 when it attacks and isn't blocked (CR 702.68a)"
+cr: ["702.68a", "509.3g"]
+verifies: [Frenzy Sliver]
+players:
+  - battlefield: [Frenzy Sliver]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Frenzy Sliver attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -101,6 +101,7 @@ pub fn is_causal_event(event: &Event) -> bool {
             | Event::AttacksDeclared { .. }
             | Event::CombatDamageBatch { .. }
             | Event::BlockerDeclared { .. }
+            | Event::Unblocked { .. }
             | Event::Replaced { .. }
     )
 }

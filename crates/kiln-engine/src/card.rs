@@ -735,6 +735,13 @@ impl CardDef {
         }) {
             abilities.push(casualty_copy());
         }
+        // CR 702.56a: replicate's copy trigger.
+        if abilities
+            .iter()
+            .any(|a| matches!(a, Ability::Keyword(ir::Keyword::Replicate(_))))
+        {
+            abilities.push(replicate_copy());
+        }
         // CR 702.24a: cumulative upkeep is a triggered ability.
         let upkeeps: Vec<Vec<CostPart>> = abilities
             .iter()
@@ -786,11 +793,12 @@ impl CardDef {
         for n in grafts {
             abilities.extend(graft(n));
         }
-        // CR 702.45a: bushido N; CR 702.25a: flanking.
+        // CR 702.45a: bushido N; CR 702.68a: frenzy N; CR 702.25a: flanking.
         let extra: Vec<Ability> = abilities
             .iter()
             .filter_map(|a| match a {
                 Ability::Keyword(ir::Keyword::Bushido(n)) => Some(bushido(*n)),
+                Ability::Keyword(ir::Keyword::Frenzy(n)) => Some(frenzy(*n)),
                 Ability::Keyword(ir::Keyword::Rampage(n)) => Some(rampage(*n)),
                 Ability::Keyword(ir::Keyword::Myriad) => Some(myriad()),
                 Ability::Keyword(ir::Keyword::Ingest) => Some(ingest()),
@@ -1706,6 +1714,33 @@ fn storm() -> Ability {
 /// CR 702.153a: "When you cast this spell, if a casualty cost was paid for
 /// it, copy it. If the spell has any targets, you may choose new targets for
 /// the copy." (The paid cost is tracked as kicker's is.)
+/// CR 702.56a: "When you cast this spell, if a replicate cost was paid for
+/// it, copy it for each time its replicate cost was paid. If the spell has
+/// any targets, you may choose new targets for any of the copies."
+fn replicate_copy() -> Ability {
+    let paid = ir::Quantity::Expr(ir::QuantityExpr::TimesKicked);
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Cast {
+            by: ir::PlayerRel::You,
+            spell: this_filter(),
+            first_each_turn: false,
+            second_each_turn: false,
+            or_copy: false,
+        },
+        condition: Some(ir::Condition::AtLeast(paid.clone(), ir::Quantity::Fixed(1))),
+        resolves_anyway: false,
+        once_each_turn: false,
+        one_or_more: false,
+        targets: Vec::new(),
+        effect: ir::Effect::CopySpell {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            new_targets: true,
+            count: Some(paid),
+            controller: None,
+        },
+    })
+}
+
 fn casualty_copy() -> Ability {
     Ability::Triggered(ir::TriggeredAbility {
         trigger: ir::Trigger::Cast {
@@ -3051,6 +3086,19 @@ fn dredge(n: u32) -> Ability {
             n,
         )),
     })
+}
+
+/// CR 702.68a: "Whenever this creature attacks and isn't blocked, it gets
+/// +N/+0 until end of turn."
+fn frenzy(n: u32) -> Ability {
+    triggered(
+        ir::Trigger::AttacksUnblocked(this_filter()),
+        ir::Effect::Pump {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            power: Quantity::Fixed(i64::from(n)),
+            toughness: Quantity::Fixed(0),
+        },
+    )
 }
 
 fn bushido(n: u32) -> Ability {

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Thieving Otter: deals damage to an opponent, draw a card (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Thieving Otter]
+players:
+  - battlefield: [Thieving Otter]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Thieving Otter attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.hand: [Memnite] }

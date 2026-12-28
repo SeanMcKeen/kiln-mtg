@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Necrite: attacks and isn't blocked, sacrifice it to destroy target creature defending player controls (CR 509.3g)"
+cr: ["508.3f", "509.3g", "509.1h"]
+verifies: [Necrite]
+players:
+  - battlefield: [Necrite]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Necrite attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears doesn't block" }
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: [Necrite], P2.graveyard: [Grizzly Bears] }

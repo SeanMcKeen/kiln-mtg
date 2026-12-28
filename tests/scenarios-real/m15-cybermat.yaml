@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Cybermat: attacks and isn't blocked, +X/+0 for each attacking artifact creature (CR 509.3g)"
+cr: ["508.3f", "509.3g", "509.1h"]
+verifies: [Cybermat]
+players:
+  - battlefield: [Cybermat]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Cybermat attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

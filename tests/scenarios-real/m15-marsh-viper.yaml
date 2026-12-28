@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Marsh Viper: deals damage to a player, that player gets two poison counters (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Marsh Viper]
+players:
+  - battlefield: [Marsh Viper]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Marsh Viper attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  poison: { P2: 2 }
+  life: { P2: 19 }

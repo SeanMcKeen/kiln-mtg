@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Merchant Ship: attacks and isn't blocked, you gain 2 life (CR 509.3g)"
+cr: ["508.3f", "509.3g", "509.1h"]
+verifies: [Merchant Ship]
+players:
+  - battlefield: [Merchant Ship, Island]
+  - battlefield: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Merchant Ship attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 20 }

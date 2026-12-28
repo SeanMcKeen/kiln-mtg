@@ -334,6 +334,8 @@ pub enum OptionalKind {
     Squad,
     /// Whether to pay a spell's multikicker cost once more (CR 702.33c).
     Multikicker,
+    /// Whether to pay a spell's replicate cost once more (CR 702.56a).
+    Replicate,
     /// Proliferate: whether to give this player more counters (CR 701.34a).
     Proliferate(PlayerId),
     /// Myriad: whether to create a token copy attacking this player (CR

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Niv-Mizzet, Dracogenius: its {U}{R} ping deals damage to a player, you may draw a card (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: ["Niv-Mizzet, Dracogenius"]
+players:
+  - battlefield: ["Niv-Mizzet, Dracogenius", Island, Mountain]
+    library: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Niv-Mizzet, Dracogenius ability 3"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Memnite] }

@@ -125,7 +125,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 kiln_cards::ir::Keyword::Echo(c)
                 | kiln_cards::ir::Keyword::Offspring(c)
                 | kiln_cards::ir::Keyword::Squad(c)
-                | kiln_cards::ir::Keyword::Multikicker(c),
+                | kiln_cards::ir::Keyword::Multikicker(c)
+                | kiln_cards::ir::Keyword::Replicate(c),
             ) => cast_cost(c)?,
             // CR 702.120a: added to the cost for each extra mode (cast.rs).
             Ability::Keyword(kiln_cards::ir::Keyword::Escalate(c)) => cast_cost(c)?,
@@ -214,6 +215,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Cascade
                 | kiln_cards::ir::Keyword::Typecycling { .. }
                 | kiln_cards::ir::Keyword::Bushido(_)
+                | kiln_cards::ir::Keyword::Frenzy(_)
                 | kiln_cards::ir::Keyword::Graft(_)
                 | kiln_cards::ir::Keyword::Dredge(_)
                 | kiln_cards::ir::Keyword::Rampage(_)
@@ -1242,6 +1244,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::BeginningOf { .. }
         | T::Attacks(_)
         | T::AttacksAlone(_)
+        | T::AttacksUnblocked(_)
         | T::Blocks(_)
         | T::BecomesBlocked(_)
         | T::BecomesBlockedBy(_)

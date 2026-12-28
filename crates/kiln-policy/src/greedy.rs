@@ -1216,7 +1216,8 @@ impl Policy for GreedyPolicy {
                 | OptionalKind::Bargain
                 | OptionalKind::Buyback
                 | OptionalKind::Squad
-                | OptionalKind::Multikicker => 1,
+                | OptionalKind::Multikicker
+                | OptionalKind::Replicate => 1,
                 // A gift helps an opponent: promise only when the spell needs it.
                 OptionalKind::Gift => 0,
                 OptionalKind::IfDoes | OptionalKind::PayUnless => Self::pay_tax(view),

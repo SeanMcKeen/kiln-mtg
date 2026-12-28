@@ -287,6 +287,7 @@ pub fn is_key_decision(d: &PendingDecision) -> bool {
                 | OptionalKind::Kicker
                 | OptionalKind::Squad
                 | OptionalKind::Multikicker
+                | OptionalKind::Replicate
                 | OptionalKind::Buyback
                 | OptionalKind::Bargain
                 | OptionalKind::Gift

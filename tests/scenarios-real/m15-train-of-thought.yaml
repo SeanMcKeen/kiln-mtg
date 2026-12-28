@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Train of Thought: replicate twice, three copies draw three cards (CR 702.56a)"
+cr: ["702.56a", "707.10"]
+verifies: [Train of Thought]
+players:
+  - hand: [Train of Thought]
+    battlefield: [Island, Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Wind Drake]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Train of Thought"
+  - choose: "Replicate"
+  - choose: "Replicate"
+  - choose: "Pay with Island, Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Wind Drake], P1.graveyard: [Train of Thought] }

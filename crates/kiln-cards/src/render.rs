@@ -1531,6 +1531,7 @@ fn keyword(k: &Keyword) -> String {
             format!("{kind}cycling {}", costs(cost))
         }
         Keyword::Bushido(n) => format!("bushido {n}"),
+        Keyword::Frenzy(n) => format!("frenzy {n}"),
         Keyword::Graft(n) => format!("graft {n}"),
         Keyword::Dredge(n) => format!("dredge {n}"),
         Keyword::Rampage(n) => format!("rampage {n}"),
@@ -1578,6 +1579,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Offspring(c) => format!("offspring {}", costs(c)),
         Keyword::Squad(c) => format!("squad {}", costs(c)),
         Keyword::Multikicker(c) => format!("multikicker {}", costs(c)),
+        Keyword::Replicate(c) => format!("replicate {}", costs(c)),
         Keyword::Escalate(c) => format!("escalate {}", costs(c)),
         Keyword::Entwine(c) => format!("entwine {}", costs(c)),
         Keyword::Sneak(c) => format!("sneak {}", costs(c)),
@@ -6688,6 +6690,7 @@ fn trigger_raw(tr: &Trigger) -> String {
             format!("whenever {s} {} life", verb(s, "lose"))
         }
         Trigger::BecomesBlocked(f) if f.this => "whenever ~ becomes blocked".into(),
+        Trigger::AttacksUnblocked(f) if f.this => "whenever ~ attacks and isn't blocked".into(),
         Trigger::BecomesBlockedBy(b) if b.types == ["creature"] && b.zone.is_none() => {
             "whenever ~ becomes blocked by a creature".into()
         }

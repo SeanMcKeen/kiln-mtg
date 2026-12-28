@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Suq'Ata Assassin: attacks and isn't blocked, defending player gets a poison counter (CR 509.3g)"
+cr: ["508.3f", "509.3g", "509.1h"]
+verifies: ["Suq'Ata Assassin"]
+players:
+  - battlefield: ["Suq'Ata Assassin"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Suq'Ata Assassin attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  poison: { P2: 1 }
+  life: { P2: 19 }

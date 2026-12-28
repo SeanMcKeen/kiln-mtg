@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Charnelhoard Wurm: deals damage to an opponent, you may return target card from your graveyard (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Charnelhoard Wurm]
+players:
+  - battlefield: [Charnelhoard Wurm]
+    graveyard: [Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Charnelhoard Wurm attacks P2"
+  - pass_all
+  - pass_all
+  - choose: "Target Memnite"
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 14 }
+  zones: { P1.hand: [Memnite], P1.graveyard: [] }

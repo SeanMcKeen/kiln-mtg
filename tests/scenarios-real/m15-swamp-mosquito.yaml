@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Swamp Mosquito: attacks and isn't blocked, defending player gets a poison counter (CR 509.3g)"
+cr: ["508.3f", "509.3g", "509.1h"]
+verifies: [Swamp Mosquito]
+players:
+  - battlefield: [Swamp Mosquito]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Swamp Mosquito attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  poison: { P2: 1 }
+  life: { P2: 20 }

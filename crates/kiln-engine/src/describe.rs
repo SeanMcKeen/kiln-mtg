@@ -230,6 +230,7 @@ impl Game {
             Event::BlockerDeclared { blocker, attacker } => {
                 format!("{} blocks {}", name(blocker)?, name(attacker)?)
             }
+            Event::Unblocked { attacker } => format!("{} isn't blocked", name(attacker)?),
             Event::Destroyed { object } => format!("{} is destroyed", name(object)?),
             Event::Sacrificed { object } => format!("{} is sacrificed", name(object)?),
             Event::Countered { object } => format!("{} is countered", name(object)?),
