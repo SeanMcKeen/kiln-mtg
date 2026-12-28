@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bala Ged Recovery: return target card from your graveyard to your hand (CR 712.8)"
+cr: ["712.8", "115.1"]
+verifies: ["Bala Ged Recovery // Bala Ged Sanctuary"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: ["Bala Ged Recovery // Bala Ged Sanctuary"]
+    graveyard: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bala Ged Recovery"
+  - choose: "Target Memnite"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

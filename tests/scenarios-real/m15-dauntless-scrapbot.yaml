@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dauntless Scrapbot: when it enters, exile each opponent's graveyard and create a Lander token (CR 406.3, 111.10)"
+cr: ["406.3", "101.4"]
+verifies: [Dauntless Scrapbot]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    hand: [Dauntless Scrapbot]
+    graveyard: [Memnite]
+  - graveyard: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dauntless Scrapbot"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite], P2.graveyard: [], exile: [Ornithopter] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Morningtide: exile all graveyards (CR 406.3)"
+cr: ["406.3", "101.4"]
+verifies: [Morningtide]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Morningtide]
+    graveyard: [Memnite]
+  - graveyard: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Morningtide"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Memnite, Ornithopter], P1.graveyard: [Morningtide], P2.graveyard: [] }

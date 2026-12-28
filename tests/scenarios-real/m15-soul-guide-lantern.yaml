@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Soul-Guide Lantern: {T}, sacrifice it: exile each opponent's graveyard (CR 406.3)"
+cr: ["406.3", "101.4"]
+verifies: [Soul-Guide Lantern]
+players:
+  - battlefield: [Soul-Guide Lantern]
+    graveyard: [Memnite]
+  - graveyard: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Soul-Guide Lantern ability 2"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite, Soul-Guide Lantern], P2.graveyard: [], exile: [Ornithopter] }

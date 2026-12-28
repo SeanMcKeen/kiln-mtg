@@ -1076,6 +1076,20 @@ fn layer_static(e: &StaticEffect) -> Check {
             Some(_) if crate::card::is_flag_keyword(keyword) => Ok(()),
             _ => Err(format!("removing {}", keyword_gap(keyword))),
         },
+        // Riot, unleash and bloodthirst are "as this enters" choices and
+        // replacements built into the creature's own definition. A granted
+        // one would have to apply as the creature enters (CR 614.12), which
+        // the engine doesn't do yet (Rhythm of the Wild).
+        StaticEffect::Grant {
+            keyword:
+                keyword @ (kiln_cards::ir::Keyword::Riot
+                | kiln_cards::ir::Keyword::Unleash
+                | kiln_cards::ir::Keyword::Bloodthirst(_)),
+            ..
+        } => Err(format!(
+            "granting {} (an as-enters replacement, CR 614.12)",
+            keyword_gap(keyword)
+        )),
         StaticEffect::Grant { keyword, .. } => match Keywords::of_ir(keyword) {
             Some(bit) if IMPLEMENTED_KEYWORDS.contains(&bit) => Ok(()),
             Some(_) if matches!(keyword, kiln_cards::ir::Keyword::HexproofFrom(_)) => Ok(()),

@@ -4262,6 +4262,25 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        Effect::ForEachPlayer { players, effect: inner }
+            if matches!(
+                &**inner,
+                Effect::Exile {
+                    what: ObjectSet::Zone {
+                        owner: PlayerRef::Each,
+                        zone: crate::ir::ZoneName::Graveyard,
+                    },
+                    face_down: false,
+                    remember: None,
+                }
+            ) && matches!(players, crate::ir::PlayerRel::Any | crate::ir::PlayerRel::Opponent) =>
+        {
+            if *players == crate::ir::PlayerRel::Any {
+                "exile all graveyards".into()
+            } else {
+                "exile each opponent's graveyard".into()
+            }
+        }
         Effect::ForEachPlayer {
             players,
             effect: inner,

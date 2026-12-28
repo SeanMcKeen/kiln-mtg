@@ -1301,6 +1301,18 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             l = l.replace(that, " are put on it instead");
         }
     }
+    // "draw a card for each creature you control with a +1/+1 counter on
+    // it. those creatures gain indestructible until end of turn" (Inspiring
+    // Call): the creatures counted are the ones that gain it (CR 608.2c).
+    // Felidar Retreat: "put a +1/+1 counter on each creature you control.
+    // those creatures gain vigilance until end of turn".
+    if let Some((head, tail)) = l.split_once(". those creatures gain ")
+        && let Some(i) = head.rfind("each creature ")
+        && !head[i..].contains(['.', ','])
+    {
+        let group = &head[i + "each creature ".len()..];
+        l = format!("{head}. each creature {group} gains {tail}");
+    }
     // "~ deals 2 damage to any target and 3 damage to you" (Goblin
     // Artillery): two damage events, in order (CR 120.3, 608.2c).
     if let Some(i) = l.find(" damage to any target and ") {
@@ -8201,6 +8213,26 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if let Some(e) = player_hand_or_life(c, ctx) {
         return Some(e);
+    }
+    // "exile all graveyards" (Scavenger Grounds), "exile each opponent's
+    // graveyard": each player's graveyard in turn (CR 406.3, 101.4).
+    for (text, players) in [
+        ("exile all graveyards", PlayerRel::Any),
+        ("exile each opponent's graveyard", PlayerRel::Opponent),
+    ] {
+        if c.lit(text) {
+            return Some(Effect::ForEachPlayer {
+                players,
+                effect: Box::new(Effect::Exile {
+                    what: ObjectSet::Zone {
+                        owner: PlayerRef::Each,
+                        zone: ZoneName::Graveyard,
+                    },
+                    face_down: false,
+                    remember: None,
+                }),
+            });
+        }
     }
     // "exile target player's graveyard" (CR 406.3).
     if c.lit("exile target player's graveyard")

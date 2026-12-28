@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sentinel Totem: {T}, exile this artifact: exile all graveyards (CR 406.3, 602.2b)"
+cr: ["406.3", "101.4"]
+verifies: [Sentinel Totem]
+players:
+  - battlefield: [Sentinel Totem]
+    graveyard: [Memnite]
+  - graveyard: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sentinel Totem ability 2"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [], P2.graveyard: [], P1.battlefield: [] }

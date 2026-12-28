@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scavenger Grounds: {2}, {T}, sacrifice a Desert: exile all graveyards (CR 406.3)"
+cr: ["406.3", "101.4"]
+verifies: [Scavenger Grounds]
+players:
+  - battlefield: [Scavenger Grounds, Test Wastes, Test Wastes]
+    graveyard: [Memnite]
+  - graveyard: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Scavenger Grounds ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], exile: [Memnite, Scavenger Grounds, Ornithopter] }
