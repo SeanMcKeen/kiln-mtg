@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nyx-Fleece Ram: at the beginning of your upkeep, you gain 1 life (CR 503.1a)"
+cr: ["503.1a", "119.3"]
+verifies: [Nyx-Fleece Ram]
+players:
+  - battlefield: [Nyx-Fleece Ram]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }

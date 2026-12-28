@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nightshade Harvester: whenever a land an opponent controls enters, that player loses 1 life; put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Nightshade Harvester]
+players:
+  - battlefield: [Nightshade Harvester]
+  - hand: [Forest]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  counters: { Nightshade Harvester: { "+1/+1": 1 } }

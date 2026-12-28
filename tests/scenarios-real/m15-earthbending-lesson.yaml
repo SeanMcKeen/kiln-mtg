@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Earthbending Lesson: earthbend 4: target land you control becomes a 0/0 creature with haste and gets four +1/+1 counters (CR 701.66a)"
+cr: ["701.66a", "613.4b"]
+verifies: [Earthbending Lesson]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Earthbending Lesson]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Earthbending Lesson"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Forest: [4, 4] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Liliana Vess: +1: target player discards a card (CR 606.4, 701.9a)"
+cr: ["606.4", "701.9a"]
+verifies: [Liliana Vess]
+players:
+  - battlefield: [{ card: Liliana Vess, counters: { loyalty: 5 } }]
+  - hand: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Liliana Vess ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  counters: { Liliana Vess: { loyalty: 6 } }

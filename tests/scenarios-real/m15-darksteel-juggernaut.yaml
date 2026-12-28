@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Darksteel Juggernaut: power and toughness each equal the number of artifacts you control (CR 604.3, 208.2)"
+cr: ["604.3", "208.2"]
+verifies: [Darksteel Juggernaut]
+players:
+  - battlefield: [Darksteel Juggernaut, Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Darksteel Juggernaut: [3, 3] }

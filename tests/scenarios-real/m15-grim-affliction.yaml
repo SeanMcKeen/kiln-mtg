@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grim Affliction: put a -1/-1 counter on target creature, then proliferate (CR 701.34a)"
+cr: ["701.34a", "122.1"]
+verifies: [Grim Affliction]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Grim Affliction]
+  - battlefield: [Craw Wurm]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grim Affliction"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Craw Wurm (P2)"
+expect:
+  counters: { Craw Wurm: { "-1/-1": 2 } }

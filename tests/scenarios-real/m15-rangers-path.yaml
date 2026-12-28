@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ranger's Path: search your library for up to two Forest cards, put them onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "305.6"]
+verifies: ["Ranger's Path"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Ranger's Path"]
+    library: [Forest, Forest, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ranger's Path"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Forest"
+  - choose: "Find Forest"
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Forest, Forest], P1.library: [Island] }

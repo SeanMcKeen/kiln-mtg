@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Vivid Grove: {T}, remove a charge counter: add one mana of any color (CR 106.4)"
+cr: ["106.4", "605.1a"]
+verifies: [Vivid Grove]
+players:
+  - battlefield: [{ card: Vivid Grove, counters: { charge: 2 } }]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vivid Grove for mana"
+  - choose: "Add {U}"
+expect:
+  counters: { Vivid Grove: { charge: 1 } }
+  pool: { P1: "{U}" }

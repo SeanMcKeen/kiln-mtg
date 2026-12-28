@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Combat Tutorial: target player draws two cards; +1/+1 counter on up to one target creature you control (CR 115.1, 121.1)"
+cr: ["115.1", "121.1"]
+verifies: [Combat Tutorial]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Memnite]
+    hand: [Combat Tutorial]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Combat Tutorial"
+  - choose: "Target P1"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Swamp] }
+  counters: { Memnite: { "+1/+1": 1 } }

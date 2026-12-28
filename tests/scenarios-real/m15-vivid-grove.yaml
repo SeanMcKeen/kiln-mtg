@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Vivid Grove: enters tapped with two charge counters (CR 614.1c, 122.6)"
+cr: ["614.1c", "122.6"]
+verifies: [Vivid Grove]
+players:
+  - hand: [Vivid Grove]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Vivid Grove"
+expect:
+  counters: { Vivid Grove: { charge: 2 } }
+  tapped: { Vivid Grove: true }

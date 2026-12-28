@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Macabre Waltz: return up to two target creature cards from your graveyard to your hand, then discard a card (CR 115.1)"
+cr: ["115.1", "701.9a"]
+verifies: [Macabre Waltz]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Macabre Waltz, Island]
+    graveyard: [Memnite, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Macabre Waltz"
+  - choose: "Target Memnite"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Discard Island"
+expect:
+  zones: { P1.hand: [Memnite, Grizzly Bears], P1.graveyard: [Island, Macabre Waltz] }

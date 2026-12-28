@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Faerie Conclave: it becomes a 2/1 creature until end of turn; still a land (CR 613.1d, 305.7)"
+cr: ["613.1d", "613.4b"]
+verifies: [Faerie Conclave]
+players:
+  - battlefield: [Faerie Conclave, Island, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Faerie Conclave ability 3"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Faerie Conclave: [2, 1] }

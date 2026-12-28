@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Restless Prairie: it becomes a 3/3 creature until end of turn; still a land (CR 613.1d, 305.7)"
+cr: ["613.1d", "613.4b"]
+verifies: [Restless Prairie]
+players:
+  - battlefield: [Restless Prairie, Forest, Plains, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Restless Prairie ability 3"
+  - choose: "Pay with Forest, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Restless Prairie: [3, 3] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cliffhaven Vampire: whenever you gain life, each opponent loses 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Cliffhaven Vampire]
+players:
+  - battlefield: [Cliffhaven Vampire, Mountain, Plains]
+    hand: [Lightning Helix]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 16 }

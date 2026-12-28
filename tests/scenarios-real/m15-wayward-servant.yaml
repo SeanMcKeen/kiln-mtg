@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wayward Servant: whenever another Zombie you control enters, each opponent loses 1 life and you gain 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Wayward Servant]
+players:
+  - battlefield: [Wayward Servant, Swamp, Test Wastes]
+    hand: [Walking Corpse]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Walking Corpse"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

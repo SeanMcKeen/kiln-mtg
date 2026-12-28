@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Oboro, Palace in the Clouds: {1}: return it to its owner's hand (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: ["Oboro, Palace in the Clouds"]
+players:
+  - battlefield: ["Oboro, Palace in the Clouds", Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Oboro, Palace in the Clouds ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: ["Oboro, Palace in the Clouds"] }

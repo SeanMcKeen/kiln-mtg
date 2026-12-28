@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Naya Panorama: {1}, {T}, sacrifice it: search for a basic land of its three types, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "305.6"]
+verifies: [Naya Panorama]
+players:
+  - battlefield: [Naya Panorama, Test Wastes]
+    library: [Plains, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Naya Panorama ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Find Mountain"
+expect:
+  zones: { P1.battlefield: [Test Wastes, Mountain] }
+  tapped: { Mountain: true }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mai, Scornful Striker: whenever a player casts a noncreature spell, they lose 2 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: ["Mai, Scornful Striker"]
+players:
+  - battlefield: ["Mai, Scornful Striker"]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P1"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 17, P2: 18 }

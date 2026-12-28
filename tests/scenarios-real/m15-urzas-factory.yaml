@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Urza's Factory: {7}, {T}: create a 2/2 colorless Assembly-Worker artifact creature (CR 111.1)"
+cr: ["111.1", "602.2"]
+verifies: ["Urza's Factory"]
+players:
+  - battlefield: ["Urza's Factory", Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Urza's Factory ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Assembly-Worker Token: [2, 2] }

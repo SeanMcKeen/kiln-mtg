@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Utopia Mycon: at the beginning of your upkeep, put a spore counter on it (CR 503.1a, 122.1)"
+cr: ["503.1a", "122.1"]
+verifies: [Utopia Mycon]
+players:
+  - battlefield: [Utopia Mycon]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  counters: { Utopia Mycon: { spore: 1 } }

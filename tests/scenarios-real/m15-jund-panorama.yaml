@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Jund Panorama: {1}, {T}, sacrifice it: search for a basic land of its three types, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "305.6"]
+verifies: [Jund Panorama]
+players:
+  - battlefield: [Jund Panorama, Test Wastes]
+    library: [Plains, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Jund Panorama ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Find Swamp"
+expect:
+  zones: { P1.battlefield: [Test Wastes, Swamp] }
+  tapped: { Swamp: true }

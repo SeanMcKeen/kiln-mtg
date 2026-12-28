@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Carnifex Demon: enters with two -1/-1 counters on it (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: [Carnifex Demon]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Carnifex Demon]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Carnifex Demon"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Carnifex Demon: { "-1/-1": 2 } }

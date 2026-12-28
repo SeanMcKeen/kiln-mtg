@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Filter Out: return all noncreature, nonland permanents to their owners' hands (CR 400.7)"
+cr: ["400.7"]
+verifies: [Filter Out]
+players:
+  - battlefield: [Island, Island, Test Wastes, Tempered Steel, Memnite]
+    hand: [Filter Out]
+  - battlefield: [Liquimetal Coating]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Filter Out"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Tempered Steel], P2.hand: [Liquimetal Coating], P1.battlefield: [Island, Island, Test Wastes, Memnite] }

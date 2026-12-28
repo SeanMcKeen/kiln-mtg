@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Planar Bridge: {8}, {T}: search your library for a permanent card, put it onto the battlefield (CR 701.23a)"
+cr: ["701.23a", "602.2"]
+verifies: [Planar Bridge]
+players:
+  - battlefield: [Planar Bridge, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Lightning Bolt, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Planar Bridge ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: [Find Lightning Bolt] } }
+  - choose: "Find Grizzly Bears"
+expect:
+  zones: { P1.battlefield: [Planar Bridge, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears] }

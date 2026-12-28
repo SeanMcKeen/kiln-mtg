@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Wickerbough Elder: enters with a -1/-1 counter on it (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: [Wickerbough Elder]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Wickerbough Elder]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wickerbough Elder"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Wickerbough Elder: { "-1/-1": 1 } }
