@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Splicer's Skill: create a 3/3 Phyrexian Golem artifact token; splice onto instant or sorcery {3}{W} (CR 702.47a)"
+cr: ["702.47a", "702.47b"]
+verifies: ["Splicer's Skill"]
+players:
+  - battlefield: [Mountain, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Lightning Bolt, Splicer's Skill]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Splice Splicer's Skill"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.battlefield: [Mountain, Plains, Test Wastes, Test Wastes, Test Wastes, Phyrexian Golem Token], P1.hand: ["Splicer's Skill"] }

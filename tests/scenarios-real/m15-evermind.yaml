@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Evermind: no mana cost, so it can only be spliced: splice onto Arcane {1}{U}: draw a card (CR 202.1b, 702.47a)"
+cr: ["202.1b", "702.47a"]
+verifies: [Evermind]
+players:
+  - battlefield: [Forest, Test Wastes, Island, Test Wastes]
+    hand: [Vital Surge, Evermind]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vital Surge"
+  - choose: "Splice Evermind"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Island"
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P1.hand: [Evermind, Memnite] }

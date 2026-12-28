@@ -3431,11 +3431,16 @@ impl Game {
                 let Some((onto, cost)) = self.obj_def(*c).and_then(splice_of) else {
                     return false;
                 };
-                def.type_line.has_subtype(&onto)
-                    && shape.clone().is_some_and(|mut s| {
-                        add_parts(&mut s, &cost);
-                        self.shape_payable(t.caster, ctx, &s, 0, &[], except)
-                    })
+                // "Splice onto instant or sorcery" (CR 702.47a): card types.
+                let fits = if onto == "instant or sorcery" {
+                    def.is(CardType::Instant) || def.is(CardType::Sorcery)
+                } else {
+                    def.type_line.has_subtype(&onto)
+                };
+                fits && shape.clone().is_some_and(|mut s| {
+                    add_parts(&mut s, &cost);
+                    self.shape_payable(t.caster, ctx, &s, 0, &[], except)
+                })
             })
             .collect()
     }

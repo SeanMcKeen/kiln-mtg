@@ -10837,6 +10837,38 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k(cost));
         }
     }
+    // "splice onto arcane {1}{u}", "splice onto arcane—exile four cards
+    // from your graveyard" (CR 702.47a).
+    let mut probe = *c;
+    // "splice onto instant or sorcery {2}{u}" (Everdream; CR 702.47a).
+    let onto = if probe.lit("splice onto arcane") {
+        Some("Arcane")
+    } else if probe.lit("splice onto instant or sorcery") {
+        Some("instant or sorcery")
+    } else {
+        None
+    };
+    if let Some(onto) = onto {
+        let mut m = probe;
+        if m.lit(" ")
+            && let Some(mana) = m.mana()
+        {
+            *c = m;
+            return Some(Keyword::Splice {
+                onto: onto.into(),
+                cost: vec![CostPart::Mana(mana)],
+            });
+        }
+        if probe.lit("—")
+            && let Some(cost) = cost_list(probe.s.trim_end_matches('.'))
+        {
+            c.s = "";
+            return Some(Keyword::Splice {
+                onto: onto.into(),
+                cost,
+            });
+        }
+    }
     if c.lit("enchant ") {
         if c.word("player") {
             return Some(Keyword::Enchant(TargetKind::Player(PlayerRel::Any)));

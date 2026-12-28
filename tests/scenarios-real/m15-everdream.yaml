@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Everdream: draw a card; splice onto instant or sorcery {2}{U} (CR 702.47a)"
+cr: ["702.47a", "702.47b"]
+verifies: [Everdream]
+players:
+  - battlefield: [Mountain, Island, Test Wastes, Test Wastes]
+    hand: [Lightning Bolt, Everdream]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Splice Everdream"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.hand: [Everdream, Memnite] }

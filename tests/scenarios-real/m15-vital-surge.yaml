@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vital Surge: you gain 3 life"
+cr: ["119.3"]
+verifies: [Vital Surge]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Vital Surge]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vital Surge"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 23 }
