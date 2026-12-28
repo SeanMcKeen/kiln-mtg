@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Futurist Forge: when it enters, draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Futurist Forge]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Futurist Forge]
+    library: [Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Futurist Forge"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Swamp] }

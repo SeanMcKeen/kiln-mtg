@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Momo's Heist: gain control of target artifact; untap it; it gains haste (CR 613.1b)"
+cr: ["613.1b", "701.26b"]
+verifies: ["Momo's Heist"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: ["Momo's Heist"]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Momo's Heist"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Memnite] }

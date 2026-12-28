@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "The Art of Tea: put a +1/+1 counter on up to one target creature you control; create a Food (CR 122.1a, 111.10b)"
+cr: ["122.1a", "111.10b"]
+verifies: [The Art of Tea]
+players:
+  - battlefield: [Forest, Test Wastes, Memnite]
+    hand: [The Art of Tea]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast The Art of Tea"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  zones: { P1.battlefield: [Forest, Test Wastes, Memnite, Food] }

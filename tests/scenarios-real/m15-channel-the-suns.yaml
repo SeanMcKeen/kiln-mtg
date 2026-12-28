@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Channel the Suns: add {W}{U}{B}{R}{G} (CR 106.4)"
+cr: ["106.4", "106.3"]
+verifies: [Channel the Suns]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Channel the Suns]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Channel the Suns"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pool: { P1: "{W}{U}{B}{R}{G}" }

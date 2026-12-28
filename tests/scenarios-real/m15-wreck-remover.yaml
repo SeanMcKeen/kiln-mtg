@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wreck Remover: whenever it enters or attacks, exile up to one target card from a graveyard (CR 603.2)"
+cr: ["603.2", "406.1"]
+verifies: [Wreck Remover]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Wreck Remover]
+  - graveyard: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wreck Remover"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Reduce to Memory: exile target nonland permanent; its controller creates a 3/2 Spirit (CR 406.1, 111.2)"
+cr: ["406.1", "111.2"]
+verifies: [Reduce to Memory]
+players:
+  - battlefield: [Plains, Plains, Test Wastes]
+    hand: [Reduce to Memory]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reduce to Memory"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel], P2.battlefield: [Spirit Token] }

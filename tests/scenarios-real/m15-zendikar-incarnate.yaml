@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Zendikar Incarnate: power equal to the lands you control (CR 604.3)"
+cr: ["604.3", "208.2"]
+verifies: [Zendikar Incarnate]
+players:
+  - battlefield: [Zendikar Incarnate, Mountain, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Zendikar Incarnate: [2, 4] }

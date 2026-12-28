@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vanguard of Brimaz: heroic: whenever you cast a spell that targets it, create a 1/1 Cat Soldier (CR 601.2i)"
+cr: ["601.2i", "111.1"]
+verifies: [Vanguard of Brimaz]
+players:
+  - battlefield: [Vanguard of Brimaz, Plains, Test Wastes]
+    hand: [Beaming Defiance]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Beaming Defiance"
+  - choose: "Target Vanguard of Brimaz (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Cat Soldier Token: [1, 1], Vanguard of Brimaz: [4, 4] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Pestered Wellguard: whenever it becomes tapped, create a 1/1 Faerie with flying (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Pestered Wellguard]
+players:
+  - battlefield: [Pestered Wellguard]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Pestered Wellguard attacks P2"
+  - pass_all
+expect:
+  pt: { Faerie Token: [1, 1] }

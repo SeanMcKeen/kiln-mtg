@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spikeshot Goblin: {R}, {T}: damage equal to its power to any target (CR 602.2)"
+cr: ["602.2", "120.3"]
+verifies: [Spikeshot Goblin]
+players:
+  - battlefield: [Spikeshot Goblin, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spikeshot Goblin ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 19 }

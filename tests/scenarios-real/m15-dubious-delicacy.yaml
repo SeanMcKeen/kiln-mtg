@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dubious Delicacy: when it enters, up to one target creature gets -3/-3 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Dubious Delicacy]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Dubious Delicacy]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dubious Delicacy"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

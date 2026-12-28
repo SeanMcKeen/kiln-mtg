@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Boldwyr Aggressor: double strike (CR 702.4b)"
+cr: ["702.4b", "510.4"]
+verifies: [Boldwyr Aggressor]
+players:
+  - battlefield: [Boldwyr Aggressor]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Boldwyr Aggressor attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

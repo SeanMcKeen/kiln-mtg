@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Huatli, Dinosaur Knight: +2: put two +1/+1 counters on up to one target Dinosaur you control (CR 606.4)"
+cr: ["606.4", "122.1a"]
+verifies: ["Huatli, Dinosaur Knight"]
+players:
+  - battlefield: [{ card: "Huatli, Dinosaur Knight", counters: { loyalty: 4 } }, Snapping Sailback]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Huatli, Dinosaur Knight ability 1"
+  - choose: "Target Snapping Sailback (P1)"
+  - pass_all
+expect:
+  counters: { Snapping Sailback: { "+1/+1": 2 }, "Huatli, Dinosaur Knight": { loyalty: 6 } }

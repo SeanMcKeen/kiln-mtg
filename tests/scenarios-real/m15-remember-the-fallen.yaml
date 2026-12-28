@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Remember the Fallen: choose one or both: return target creature card from your graveyard to your hand (CR 700.2)"
+cr: ["700.2", "400.7"]
+verifies: [Remember the Fallen]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Remember the Fallen]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Remember the Fallen"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

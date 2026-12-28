@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Steel Wrecking Ball: when it enters, 5 damage to target creature (CR 603.2)"
+cr: ["603.2", "120.3"]
+verifies: [Steel Wrecking Ball]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Steel Wrecking Ball]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Steel Wrecking Ball"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

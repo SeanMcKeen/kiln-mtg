@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Paranoid Delusions: target player mills three cards (CR 701.17a)"
+cr: ["701.17a", "702.99a"]
+verifies: [Paranoid Delusions]
+players:
+  - battlefield: [Island, Swamp]
+    hand: [Paranoid Delusions]
+  - library: [Island, Swamp, Forest, Plains]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Paranoid Delusions"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island, Swamp, Forest] }

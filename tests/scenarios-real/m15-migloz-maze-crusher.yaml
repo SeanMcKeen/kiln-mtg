@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Migloz, Maze Crusher: enters with five oil counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: ["Migloz, Maze Crusher"]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes]
+    hand: ["Migloz, Maze Crusher"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Migloz, Maze Crusher"
+  - choose: "Pay with Mountain, Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { "Migloz, Maze Crusher": { oil: 5 } }

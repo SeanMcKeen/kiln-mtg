@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Inner Calm, Outer Strength: target creature gets +X/+X, X the cards in your hand (CR 608.2h)"
+cr: ["608.2h", "611.2c"]
+verifies: ["Inner Calm, Outer Strength"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite]
+    hand: ["Inner Calm, Outer Strength", Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inner Calm, Outer Strength"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 3] }

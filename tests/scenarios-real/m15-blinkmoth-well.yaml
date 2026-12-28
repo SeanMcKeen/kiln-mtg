@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blinkmoth Well: {2}, {T}: tap target noncreature artifact (CR 602.2)"
+cr: ["602.2", "701.26a"]
+verifies: [Blinkmoth Well]
+players:
+  - battlefield: [Blinkmoth Well, Test Wastes, Test Wastes]
+  - battlefield: [Liquimetal Coating]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blinkmoth Well ability 2"
+  - choose: "Target Liquimetal Coating (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Liquimetal Coating: true }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Seeker of Sunlight: {2}{G}: it explores (CR 701.44a)"
+cr: ["701.44a", "602.2"]
+verifies: [Seeker of Sunlight]
+players:
+  - battlefield: [Seeker of Sunlight, Forest, Test Wastes, Test Wastes]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Seeker of Sunlight ability 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

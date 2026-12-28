@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sigiled Paladin: first strike; exalted (CR 702.83a)"
+cr: ["702.83a", "702.7b"]
+verifies: [Sigiled Paladin]
+players:
+  - battlefield: [Sigiled Paladin]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Sigiled Paladin attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

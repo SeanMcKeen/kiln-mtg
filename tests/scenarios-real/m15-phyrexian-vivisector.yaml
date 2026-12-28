@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Phyrexian Vivisector: whenever a creature you control dies, scry 1 (CR 603.6c, 701.22a)"
+cr: ["603.6c", "701.22a"]
+verifies: [Phyrexian Vivisector]
+players:
+  - battlefield: [Phyrexian Vivisector, Mountain, Memnite]
+    hand: [Lightning Bolt]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Put on bottom Island"
+expect:
+  library_top: { P1: [Swamp] }

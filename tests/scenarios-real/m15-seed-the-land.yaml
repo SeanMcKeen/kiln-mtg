@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Seed the Land: whenever a land enters, its controller creates a 1/1 Snake (CR 603.2)"
+cr: ["603.2", "111.2"]
+verifies: [Seed the Land]
+players:
+  - battlefield: [Seed the Land]
+    hand: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Island"
+  - pass_all
+expect:
+  pt: { Snake Token: [1, 1] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sarkhan Vol: +1: creatures you control get +1/+1 and gain haste (CR 606.4)"
+cr: ["606.4", "611.2c"]
+verifies: [Sarkhan Vol]
+players:
+  - battlefield: [{ card: Sarkhan Vol, counters: { loyalty: 4 } }, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sarkhan Vol ability 1"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }
+  counters: { Sarkhan Vol: { loyalty: 5 } }

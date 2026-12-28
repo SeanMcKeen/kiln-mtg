@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Stoic Grove-Guide: {1}{B/G}, exile it from your graveyard: create a 2/2 Elf (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Stoic Grove-Guide]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    graveyard: [Stoic Grove-Guide]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stoic Grove-Guide ability 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Elf Token: [2, 2] }

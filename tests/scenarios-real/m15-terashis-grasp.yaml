@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Terashi's Grasp: destroy target artifact or enchantment; you gain life equal to its mana value (CR 608.2h)"
+cr: ["608.2h", "701.8a"]
+verifies: ["Terashi's Grasp"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: ["Terashi's Grasp"]
+  - battlefield: [Liquimetal Coating]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Terashi's Grasp"
+  - choose: "Target Liquimetal Coating (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Liquimetal Coating] }
+  life: { P1: 22 }
