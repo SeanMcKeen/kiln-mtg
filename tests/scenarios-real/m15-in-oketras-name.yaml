@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "In Oketra's Name: Zombies you control get +2/+1; other creatures you control get +1/+1 (CR 611.2c)"
+cr: ["611.2c"]
+verifies: ["In Oketra's Name"]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: ["In Oketra's Name"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast In Oketra's Name"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

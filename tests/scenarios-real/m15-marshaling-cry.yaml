@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Marshaling Cry: creatures you control get +1/+1 and gain vigilance (CR 611.2c)"
+cr: ["611.2c", "702.20a"]
+verifies: [Marshaling Cry]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Memnite]
+    hand: [Marshaling Cry]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Marshaling Cry"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

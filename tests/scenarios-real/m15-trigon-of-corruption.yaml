@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Trigon of Corruption: enters with three charge counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Trigon of Corruption]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Trigon of Corruption]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trigon of Corruption"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Trigon of Corruption: { charge: 3 } }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Branching Bolt: choose one or both: 3 damage to target creature with flying (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Branching Bolt]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes]
+    hand: [Branching Bolt]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Branching Bolt"
+  - choose: "Mode 1"
+  - choose: "Target Ornithopter (P2)"
+  - choose: "Pay with Mountain, Forest, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter] }

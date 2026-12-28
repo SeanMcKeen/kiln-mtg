@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Infernal Reckoning: exile target colorless creature; you gain life equal to its power (CR 406.1, 105.2c)"
+cr: ["406.1", "105.2c"]
+verifies: [Infernal Reckoning]
+players:
+  - battlefield: [Swamp]
+    hand: [Infernal Reckoning]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Infernal Reckoning"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { exile: [Memnite] }
+  life: { P1: 21 }

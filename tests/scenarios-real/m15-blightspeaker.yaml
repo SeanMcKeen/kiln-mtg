@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Blightspeaker: {T}: target player loses 1 life (CR 602.2, 119.3)"
+cr: ["602.2", "119.3"]
+verifies: [Blightspeaker]
+players:
+  - battlefield: [Blightspeaker]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blightspeaker ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

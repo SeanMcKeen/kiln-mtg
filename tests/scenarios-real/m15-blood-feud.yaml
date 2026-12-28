@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Blood Feud: target creature fights another target creature (CR 701.14a)"
+cr: ["701.14a"]
+verifies: [Blood Feud]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Serra Angel]
+    hand: [Blood Feud]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blood Feud"
+  - choose: "Target Serra Angel (P1)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

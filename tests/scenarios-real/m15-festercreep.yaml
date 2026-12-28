@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Festercreep: enters with a +1/+1 counter (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Festercreep]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Festercreep]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Festercreep"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Festercreep: [1, 1] }

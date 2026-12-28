@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gone Missing: put target permanent on top of its owner's library; investigate (CR 401.4, 701.16a)"
+cr: ["401.4", "701.16a"]
+verifies: [Gone Missing]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Gone Missing]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gone Missing"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  library_top: { P2: [Serra Angel] }
+  zones: { P1.battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Clue] }

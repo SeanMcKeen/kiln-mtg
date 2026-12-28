@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Makindi Shieldmate: rally: you may put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Makindi Shieldmate]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Makindi Shieldmate]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Makindi Shieldmate"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Makindi Shieldmate: { "+1/+1": 1 } }

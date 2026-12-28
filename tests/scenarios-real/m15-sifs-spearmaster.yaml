@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sif's Spearmaster: {T}: damage equal to its power to target opponent (CR 602.2, 608.2h)"
+cr: ["602.2", "608.2h"]
+verifies: ["Sif's Spearmaster"]
+players:
+  - battlefield: ["Sif's Spearmaster"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sif's Spearmaster ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

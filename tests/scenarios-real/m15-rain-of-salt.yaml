@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rain of Salt: destroy two target lands (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Rain of Salt]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Rain of Salt]
+  - battlefield: [Island, Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rain of Salt"
+  - choose: "Target Island (P2)"
+  - choose: "Target Swamp (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island, Swamp] }

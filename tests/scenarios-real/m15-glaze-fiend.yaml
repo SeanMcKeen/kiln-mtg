@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Glaze Fiend: whenever another artifact you control enters, it gets +2/+2 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Glaze Fiend]
+players:
+  - battlefield: [Glaze Fiend]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Glaze Fiend: [2, 3] }

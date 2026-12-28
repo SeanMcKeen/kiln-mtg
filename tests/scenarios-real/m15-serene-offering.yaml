@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Serene Offering: destroy target enchantment; you gain life equal to its mana value (CR 701.8a, 608.2h)"
+cr: ["701.8a", "608.2h"]
+verifies: [Serene Offering]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Serene Offering]
+  - battlefield: [Shadows of the Past]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Serene Offering"
+  - choose: "Target Shadows of the Past (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Shadows of the Past] }
+  life: { P1: 22 }

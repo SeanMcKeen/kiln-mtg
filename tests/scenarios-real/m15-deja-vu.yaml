@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Déjà Vu: return target sorcery card from your graveyard to your hand (CR 400.7)"
+cr: ["400.7"]
+verifies: [Déjà Vu]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Déjà Vu]
+    graveyard: [Bountiful Harvest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Déjà Vu"
+  - choose: "Target Bountiful Harvest"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Bountiful Harvest] }

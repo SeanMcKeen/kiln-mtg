@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lead by Example: support 2 (CR 701.41a)"
+cr: ["701.41a", "122.1a"]
+verifies: [Lead by Example]
+players:
+  - battlefield: [Forest, Test Wastes, Memnite, Ornithopter]
+    hand: [Lead by Example]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lead by Example"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 }, Ornithopter: { "+1/+1": 1 } }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Omen of the Forge: when it enters, 2 damage to any target (CR 603.2)"
+cr: ["603.2", "120.3"]
+verifies: [Omen of the Forge]
+players:
+  - battlefield: [Mountain, Test Wastes]
+    hand: [Omen of the Forge]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Omen of the Forge"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

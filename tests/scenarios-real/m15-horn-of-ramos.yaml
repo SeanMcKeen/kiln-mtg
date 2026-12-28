@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Horn of Ramos: {T}: add {G} (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Horn of Ramos]
+players:
+  - battlefield: [Horn of Ramos]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Horn of Ramos for {G}"
+expect:
+  pool: { P1: "{G}" }

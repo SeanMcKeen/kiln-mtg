@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Midnight Charm: choose one: 1 damage to target creature and you gain 1 life (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Midnight Charm]
+players:
+  - battlefield: [Swamp]
+    hand: [Midnight Charm]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Midnight Charm"
+  - choose: "Mode 1"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  life: { P1: 21 }

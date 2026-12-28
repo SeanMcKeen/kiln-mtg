@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ultimate Alliance: damage to target creature equal to the creatures you control (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [Ultimate Alliance]
+players:
+  - battlefield: [Plains, Memnite, Ornithopter]
+    hand: [Ultimate Alliance]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ultimate Alliance"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

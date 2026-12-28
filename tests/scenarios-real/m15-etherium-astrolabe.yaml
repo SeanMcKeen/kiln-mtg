@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Etherium Astrolabe: {B}, {T}, sacrifice an artifact: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Etherium Astrolabe]
+players:
+  - battlefield: [Etherium Astrolabe, Swamp, Memnite]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Etherium Astrolabe ability 2"
+  - choose: "Pay with Swamp"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Memnite] }
