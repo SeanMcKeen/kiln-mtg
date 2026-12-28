@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Map the Wastes: search for a basic land, put it onto the battlefield tapped; bolster 1 puts the counters on the creature with the least toughness among creatures you control (CR 701.39a)"
+cr: ["701.39a"]
+verifies: ["Map the Wastes"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite]
+    hand: ["Map the Wastes"]
+    library: [Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Map the Wastes"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Plains"
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  tapped: { Plains: true }
+  zones: { P1.library: [] }

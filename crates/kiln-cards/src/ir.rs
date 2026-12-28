@@ -3506,6 +3506,10 @@ pub struct ObjectFilter {
     /// "with power N or greater" (CR 208.1).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min_power: Option<i32>,
+    /// "with the least toughness or tied for least toughness among creatures
+    /// you control" (bolster, CR 701.39a).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub least_toughness: bool,
     /// "tapped" / "untapped" (CR 110.5).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tapped: Option<bool>,

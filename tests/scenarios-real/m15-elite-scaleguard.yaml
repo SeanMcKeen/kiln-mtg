@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Elite Scaleguard: when it enters, bolster 2 puts the counters on the creature with the least toughness among creatures you control (CR 701.39a)"
+cr: ["701.39a"]
+verifies: ["Elite Scaleguard"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: ["Elite Scaleguard"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elite Scaleguard"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 2 } }

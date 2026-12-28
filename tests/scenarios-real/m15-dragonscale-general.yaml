@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dragonscale General: at your end step, bolster X, where X is the number of tapped creatures you control (CR 701.39a, 513.1a)"
+cr: ["701.39a", "513.1a"]
+verifies: [Dragonscale General]
+players:
+  - battlefield: [Dragonscale General, { card: Grizzly Bears, tapped: true }, { card: Memnite, tapped: true }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 2 } }

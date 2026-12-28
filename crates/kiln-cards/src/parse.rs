@@ -9462,6 +9462,31 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.word("proliferate") {
         return Some(Effect::Proliferate);
     }
+    // "bolster N" (CR 701.39a).
+    let mut probe = *c;
+    if probe.lit("bolster ")
+        && let Some(n) = (if probe.word("x") {
+            Some(Quantity::Expr(QuantityExpr::X))
+        } else {
+            probe.number().map(Quantity::Fixed)
+        })
+    {
+        *c = probe;
+        return Some(Effect::PutCounters {
+            what: ObjectSet::ChosenFrom {
+                who: PlayerRef::You,
+                zone: ZoneName::Battlefield,
+                filter: ObjectFilter {
+                    types: vec!["creature".into()],
+                    least_toughness: true,
+                    ..ObjectFilter::default()
+                },
+                count: Quantity::Fixed(1),
+            },
+            counter: CounterKind::PlusOne,
+            amount: n,
+        });
+    }
     // CR 701.48a.
     if c.word("learn") {
         return Some(Effect::Learn);

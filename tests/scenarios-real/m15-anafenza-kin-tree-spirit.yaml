@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Anafenza, Kin-Tree Spirit: another nontoken creature you control enters, bolster 1 puts the counters on the creature with the least toughness among creatures you control (CR 701.39a)"
+cr: ["701.39a", "603.2"]
+verifies: ["Anafenza, Kin-Tree Spirit"]
+players:
+  - battlefield: ["Anafenza, Kin-Tree Spirit"]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Abzan Skycaptain: flying; when it dies, bolster 2 puts the counters on the creature with the least toughness among creatures you control (CR 701.39a)"
+cr: ["701.39a", "603.10a"]
+verifies: [Abzan Skycaptain]
+players:
+  - battlefield: [Abzan Skycaptain, Memnite, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Abzan Skycaptain (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 2 } }
+  zones: { P1.graveyard: [Abzan Skycaptain, Lightning Bolt] }

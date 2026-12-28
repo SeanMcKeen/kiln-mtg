@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cached Defenses: bolster 3 puts the counters on the creature with the least toughness among creatures you control (CR 701.39a); a tie is the caster's choice, and Craw Wurm isn't offered"
+cr: ["701.39a"]
+verifies: [Cached Defenses]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears, Ornithopter, Craw Wurm]
+    hand: [Cached Defenses]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cached Defenses"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Put counters on Craw Wurm (P1)"] } }
+  - choose: "Put counters on Ornithopter (P1)"
+expect:
+  counters: { Ornithopter: { "+1/+1": 3 }, Grizzly Bears: { "+1/+1": 0 }, Craw Wurm: { "+1/+1": 0 } }

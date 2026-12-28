@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pinion Feast: destroy target creature with flying; bolster 2 puts the counters on the creature with the least toughness among creatures you control (CR 701.39a)"
+cr: ["701.39a"]
+verifies: ["Pinion Feast"]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: ["Pinion Feast"]
+  - battlefield: [Birds of Paradise, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pinion Feast"
+  - choose: "Target Birds of Paradise (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 2 } }
+  zones: { P2.graveyard: [Birds of Paradise] }

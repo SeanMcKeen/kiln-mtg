@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Elite Scaleguard: a creature you control with a +1/+1 counter attacks, tap target creature defending player controls (CR 508.1m)"
+cr: ["508.1m", "603.2"]
+verifies: [Elite Scaleguard]
+players:
+  - battlefield: [Elite Scaleguard, { card: Grizzly Bears, counters: { "+1/+1": 1 } }]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Elite Scaleguard doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

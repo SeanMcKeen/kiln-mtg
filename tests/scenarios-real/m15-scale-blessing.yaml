@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scale Blessing: then each creature you control with a +1/+1 counter gets another; bolster 1 puts the counters on the creature with the least toughness among creatures you control (CR 701.39a)"
+cr: ["701.39a"]
+verifies: ["Scale Blessing"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Memnite, { card: Grizzly Bears, counters: { "+1/+1": 1 } }, Craw Wurm]
+    hand: ["Scale Blessing"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scale Blessing"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 2 }, Grizzly Bears: { "+1/+1": 2 }, Craw Wurm: { "+1/+1": 0 } }

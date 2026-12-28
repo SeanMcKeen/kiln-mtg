@@ -4767,6 +4767,11 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             amount: Quantity::Expr(QuantityExpr::CountersOn { what: ObjectRef::This, counter: k }),
         } if k == counter => format!("double the number of {} counters on ~", counter_word(counter)),
         Effect::PutCounters {
+            what: ObjectSet::ChosenFrom { filter, .. },
+            counter: CounterKind::PlusOne,
+            amount,
+        } if filter.least_toughness => format!("bolster {}", qty(amount)),
+        Effect::PutCounters {
             what,
             counter,
             amount,

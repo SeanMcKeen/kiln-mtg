@@ -364,6 +364,18 @@ impl Game {
                 return false;
             }
         }
+        // CR 701.39a: tied for the least toughness among creatures `you` controls.
+        if f.least_toughness
+            && self
+                .battlefield
+                .iter()
+                .filter(|&&x| {
+                    self.obj(x).is_some_and(|o| o.controller == you) && self.is_creature(x)
+                })
+                .any(|&x| self.toughness(x) < self.toughness(id))
+        {
+            return false;
+        }
         // CR 208.1: in any zone, a card's power and toughness are its printed values.
         if f.min_power.is_some_and(|m| self.power(id) < m)
             || (f.power_above_base && self.power(id) <= self.base_power(id))

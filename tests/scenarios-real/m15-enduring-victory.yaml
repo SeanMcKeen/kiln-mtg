@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Enduring Victory: destroy target attacking or blocking creature; bolster 1 puts the counters on the creature with the least toughness among creatures you control (CR 701.39a)"
+cr: ["701.39a", "506.4"]
+verifies: [Enduring Victory]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Enduring Victory]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - { player: P2, choose: "Pass" }
+  - choose: "Cast Enduring Victory"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Hill Giant] }

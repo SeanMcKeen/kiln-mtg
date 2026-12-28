@@ -362,6 +362,9 @@ pub(crate) enum AfterPick {
     /// Blight N: N -1/-1 counters on the pick (CR 701.68a), remembered as
     /// `blighted` (701.68c).
     Blight(u32),
+    /// N counters of this kind on each pick ("put N +1/+1 counters on a
+    /// creature you control", bolster; CR 701.39a).
+    PutCountersOfKind(kiln_cards::ir::CounterKind, u32),
     /// All picks are tapped (a cost, CR 701.26a).
     Tap,
     /// Exile the pick; its mana value becomes the spell's X (Disrupting Shoal).
@@ -5217,6 +5220,29 @@ impl Game {
                 amount,
             } => {
                 let n = self.amount(&t.ctx, amount);
+                // "Put N counters on a creature you control": a choice made as
+                // it resolves (bolster, CR 701.39a).
+                if let ObjectSet::ChosenFrom {
+                    who,
+                    zone: kiln_cards::ir::ZoneName::Battlefield,
+                    filter,
+                    count,
+                } = what
+                {
+                    let Some(who) = self.player_ref(&t.ctx, who) else {
+                        return Flow::Continue;
+                    };
+                    let count = self.amount(&t.ctx, count);
+                    let candidates = self.own_permanents(&t.ctx, who, filter);
+                    t.frames.push(Frame::Pick(exact_pick(
+                        who,
+                        CardPurpose::PutCounters,
+                        candidates,
+                        count,
+                        AfterPick::PutCountersOfKind(*counter, n),
+                    )));
+                    return Flow::Continue;
+                }
                 for id in self.set_now(&t.ctx, what) {
                     self.add_counters(id, *counter, n);
                 }
@@ -8763,6 +8789,11 @@ impl Game {
             AfterPick::Untap => {
                 for id in picked {
                     self.untap(id);
+                }
+            }
+            AfterPick::PutCountersOfKind(counter, n) => {
+                for &id in &picked {
+                    self.add_counters(id, counter, n);
                 }
             }
             AfterPick::Blight(n) => {

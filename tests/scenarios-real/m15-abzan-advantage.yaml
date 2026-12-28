@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Abzan Advantage: target player sacrifices an enchantment; bolster 1 puts the counters on the creature with the least toughness among creatures you control (CR 701.39a)"
+cr: ["701.39a"]
+verifies: ["Abzan Advantage"]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: ["Abzan Advantage"]
+  - battlefield: [Glorious Anthem]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Abzan Advantage"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Glorious Anthem] }
