@@ -3321,6 +3321,18 @@ impl Game {
         // they reduce only the generic part, never below zero.
         if ability.is_none() {
             let mut left = self.cost_reduction(object, caster);
+            // CR 702.125a-c: undaunted, {1} less for each opponent still in
+            // the game, once per instance.
+            let undaunted = def
+                .abilities
+                .iter()
+                .filter(|a| matches!(a, Ability::Keyword(kiln_cards::ir::Keyword::Undaunted)))
+                .count();
+            if undaunted > 0 {
+                let opponents = self.players_in_game() - usize::from(self.in_game(caster));
+                left =
+                    left.saturating_add(u32::try_from(undaunted * opponents).unwrap_or(u32::MAX));
+            }
             if let Some(o) = self.obj(object)
                 && let Some((i, q)) = def.abilities.iter().enumerate().find_map(|(i, a)| match a {
                     Ability::Spell(s) => s.cost_reduction.as_ref().map(|q| (i, q)),

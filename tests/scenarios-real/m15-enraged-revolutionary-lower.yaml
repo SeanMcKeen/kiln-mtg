@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Enraged Revolutionary: dethrone, attacking a player with less life than another, no counter (CR 702.105a)"
+cr: ["702.105a", "603.4"]
+verifies: [Enraged Revolutionary]
+players:
+  - battlefield: ["Enraged Revolutionary"]
+  - life: 20
+  - life: 15
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Enraged Revolutionary attacks P3"
+  - pass_all
+expect:
+  counters: { "Enraged Revolutionary": {} }

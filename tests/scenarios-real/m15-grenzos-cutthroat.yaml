@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Grenzo's Cutthroat: dethrone, attacking the player tied for the most life puts a +1/+1 counter on it (CR 702.105a)"
+cr: ["702.105a", "603.4"]
+verifies: ["Grenzo's Cutthroat"]
+players:
+  - battlefield: ["Grenzo's Cutthroat"]
+  - life: 20
+  - life: 15
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grenzo's Cutthroat attacks P2"
+  - pass_all
+expect:
+  counters: { "Grenzo's Cutthroat": { "+1/+1": 1 } }

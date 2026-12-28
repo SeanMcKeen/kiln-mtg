@@ -6280,13 +6280,23 @@ impl Game {
             Condition::TriggeringMatches(f) => ctx
                 .triggering_object
                 .is_some_and(|id| self.matches_card(ctx, id, f)),
-            Condition::TriggeringPlayerMostLife => ctx.triggering_player.is_some_and(|p| {
-                let life = self.player(p).life;
-                self.players
-                    .iter()
-                    .filter(|q| q.in_game())
-                    .all(|q| q.life <= life)
-            }),
+            // Dethrone: it attacks that player, not a planeswalker or battle
+            // the player controls or protects (CR 702.105a, 506.2).
+            Condition::TriggeringPlayerMostLife => {
+                ctx.triggering_player.is_some_and(|p| {
+                    let life = self.player(p).life;
+                    self.players
+                        .iter()
+                        .filter(|q| q.in_game())
+                        .all(|q| q.life <= life)
+                }) && !ctx.triggering_object.is_some_and(|o| {
+                    self.combat.as_ref().is_some_and(|c| {
+                        c.attackers
+                            .iter()
+                            .any(|a| a.object == o && a.planeswalker.is_some())
+                    })
+                })
+            }
             Condition::AnyPlayerLifeAtMost(n) => {
                 self.players.iter().any(|p| p.in_game() && p.life <= *n)
             }

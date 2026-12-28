@@ -418,6 +418,12 @@ pub enum Keyword {
     /// untapped creatures you control that each share a color with the
     /// spell; when you do, copy it.
     Conspire,
+    /// Undaunted (CR 702.125a): this spell costs {1} less to cast for each
+    /// opponent you have.
+    Undaunted,
+    /// Dethrone (CR 702.105a): whenever this creature attacks the player
+    /// with the most life or tied for most life, put a +1/+1 counter on it.
+    Dethrone,
     /// Undying (CR 702.93a): "When this permanent is put into a graveyard from
     /// the battlefield, if it had no +1/+1 counters on it, return it to the
     /// battlefield under its owner's control with a +1/+1 counter on it."

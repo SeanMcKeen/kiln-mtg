@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Coastal Breach: with two opponents it still needs {2} less than its mana cost, not more (CR 702.125a)"
+cr: ["702.125a", "601.2f"]
+verifies: [Coastal Breach]
+players:
+  - hand: ["Coastal Breach"]
+    battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Coastal Breach"] } }

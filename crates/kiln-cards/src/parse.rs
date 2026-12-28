@@ -11314,7 +11314,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             return Some(k);
         }
     }
-    static PLAIN: [(&str, Keyword); 37] = [
+    static PLAIN: [(&str, Keyword); 39] = [
         ("exalted", Keyword::Exalted),
         ("ingest", Keyword::Ingest),
         ("sunburst", Keyword::Sunburst),
@@ -11345,6 +11345,8 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("split second", Keyword::SplitSecond),
         ("storm", Keyword::Storm),
         ("conspire", Keyword::Conspire),
+        ("undaunted", Keyword::Undaunted),
+        ("dethrone", Keyword::Dethrone),
         ("bargain", Keyword::Bargain),
         ("convoke", Keyword::Convoke),
         ("devoid", Keyword::Devoid),
@@ -16448,6 +16450,25 @@ mod tests {
         assert!(matches!(p.abilities.first(), Some(Ability::Triggered(t))
             if matches!(&t.trigger, Trigger::Cast { spell, .. }
                 if spell.subtypes == ["Spirit", "Arcane"])));
+    }
+
+    #[test]
+    fn undaunted_and_dethrone_keywords() {
+        // CR 702.125a, 702.105a.
+        let p = one(
+            "Undaunted
+Destroy all creatures.",
+            "Sublime Exhalation",
+            true,
+        );
+        assert!(p.abilities.contains(&Ability::Keyword(Keyword::Undaunted)));
+        let p = one(
+            "First strike
+Dethrone",
+            "Grenzo's Cutthroat",
+            false,
+        );
+        assert!(p.abilities.contains(&Ability::Keyword(Keyword::Dethrone)));
     }
 
     #[test]

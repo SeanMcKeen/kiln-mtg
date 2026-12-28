@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Marchesa's Emissary: dethrone, attacking the player tied for the most life puts a +1/+1 counter on it (CR 702.105a)"
+cr: ["702.105a", "603.4"]
+verifies: ["Marchesa's Emissary"]
+players:
+  - battlefield: ["Marchesa's Emissary"]
+  - life: 20
+  - life: 15
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Marchesa's Emissary attacks P2"
+  - pass_all
+expect:
+  counters: { "Marchesa's Emissary": { "+1/+1": 1 } }

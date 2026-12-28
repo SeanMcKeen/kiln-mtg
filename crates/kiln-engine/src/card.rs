@@ -799,6 +799,7 @@ impl CardDef {
             .filter_map(|a| match a {
                 Ability::Keyword(ir::Keyword::Bushido(n)) => Some(bushido(*n)),
                 Ability::Keyword(ir::Keyword::Frenzy(n)) => Some(frenzy(*n)),
+                Ability::Keyword(ir::Keyword::Dethrone) => Some(dethrone()),
                 Ability::Keyword(ir::Keyword::Rampage(n)) => Some(rampage(*n)),
                 Ability::Keyword(ir::Keyword::Myriad) => Some(myriad()),
                 Ability::Keyword(ir::Keyword::Ingest) => Some(ingest()),
@@ -3110,6 +3111,23 @@ fn dredge(n: u32) -> Ability {
 
 /// CR 702.68a: "Whenever this creature attacks and isn't blocked, it gets
 /// +N/+0 until end of turn."
+/// CR 702.105a: an intervening-if trigger on the attacked player's life
+/// (checked again as it resolves, CR 603.4).
+fn dethrone() -> Ability {
+    let mut a = triggered(
+        ir::Trigger::Attacks(this_filter()),
+        ir::Effect::PutCounters {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            counter: ir::CounterKind::PlusOne,
+            amount: Quantity::Fixed(1),
+        },
+    );
+    if let Ability::Triggered(t) = &mut a {
+        t.condition = Some(ir::Condition::TriggeringPlayerMostLife);
+    }
+    a
+}
+
 fn frenzy(n: u32) -> Ability {
     triggered(
         ir::Trigger::AttacksUnblocked(this_filter()),

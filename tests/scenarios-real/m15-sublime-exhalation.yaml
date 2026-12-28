@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sublime Exhalation: undaunted, {1} less for each of two opponents; destroy all creatures (CR 702.125a)"
+cr: ["702.125a", "601.2f"]
+verifies: [Sublime Exhalation]
+players:
+  - hand: ["Sublime Exhalation"]
+    battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sublime Exhalation"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P3.graveyard: [Hill Giant] }

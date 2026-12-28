@@ -145,6 +145,8 @@ pub(crate) fn check(def: &CardDef) -> Check {
             Ability::Keyword(kiln_cards::ir::Keyword::Casualty(n)) => {
                 cast_cost(&crate::cast::casualty_cost(*n))?;
             }
+            // CR 702.125a: a cost reduction (cast.rs).
+            Ability::Keyword(kiln_cards::ir::Keyword::Undaunted) => {}
             Ability::Keyword(kiln_cards::ir::Keyword::Conspire) => {
                 cast_cost(&crate::cast::conspire_cost())?;
             }
@@ -220,6 +222,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Typecycling { .. }
                 | kiln_cards::ir::Keyword::Bushido(_)
                 | kiln_cards::ir::Keyword::Frenzy(_)
+                | kiln_cards::ir::Keyword::Dethrone
                 | kiln_cards::ir::Keyword::Graft(_)
                 | kiln_cards::ir::Keyword::Dredge(_)
                 | kiln_cards::ir::Keyword::Rampage(_)
