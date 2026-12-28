@@ -2054,6 +2054,12 @@ pub enum Effect {
         blockers: ObjectSet,
         attacker: ObjectRef,
     },
+    /// "target creature blocks ~ this turn if able" (Crashing Boars; CR
+    /// 509.1c): a blocking requirement for each of the blockers.
+    BlocksThisTurnIfAble {
+        blockers: ObjectSet,
+        attacker: ObjectRef,
+    },
     NextSpellBoon {
         filter: ObjectFilter,
         flash: bool,

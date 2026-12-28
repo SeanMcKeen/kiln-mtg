@@ -3478,6 +3478,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             blockers,
             attacker: ObjectRef::This,
         } => format!("{} can't block ~ this turn", objects(blockers, t)),
+        Effect::BlocksThisTurnIfAble {
+            blockers,
+            attacker: ObjectRef::This,
+        } => format!("{} blocks ~ this turn if able", objects(blockers, t)),
         // Tolarian Winds (CR 701.9a).
         e if *e == crate::parse::winds() => crate::parse::WINDS.into(),
         // Worldspine Wurm (CR 701.24a).

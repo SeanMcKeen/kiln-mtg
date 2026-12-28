@@ -3324,6 +3324,15 @@ impl Game {
                     }
                 }
             }
+            Effect::BlocksThisTurnIfAble { blockers, attacker } => {
+                if let Some(a) = self.object_ref(&t.ctx, attacker) {
+                    for b in self.set_now(&t.ctx, blockers) {
+                        if self.on_battlefield_now(b) && !self.must_block_pairs.contains(&(b, a)) {
+                            self.must_block_pairs.push((b, a));
+                        }
+                    }
+                }
+            }
             Effect::CantBeBlockedByPlayerThisTurn { what, player } => {
                 if let Some(p) = self.player_ref(&t.ctx, player) {
                     for id in self.set_now(&t.ctx, what) {

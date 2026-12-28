@@ -2211,6 +2211,7 @@ impl Game {
         self.spell_boons.clear();
         self.unblockable_by.clear();
         self.cant_block_pairs.clear();
+        self.must_block_pairs.clear();
         self.turn_reductions.clear();
         let (turn, active) = (self.turn.number, self.turn.active);
         self.cast_permissions.retain(|x| {

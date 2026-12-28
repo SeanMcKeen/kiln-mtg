@@ -903,7 +903,7 @@ impl Game {
         options: Vec<Option<ObjectId>>,
     ) -> Vec<Option<ObjectId>> {
         use kiln_cards::ir::{RuleMod, StaticEffect};
-        if !self.pool.has_rule_statics() {
+        if !self.pool.has_rule_statics() && self.must_block_pairs.is_empty() {
             return options;
         }
         let rules = self.active_rule_statics();
@@ -926,6 +926,21 @@ impl Game {
             .collect();
         if !forced.is_empty() {
             return forced;
+        }
+        // "Target creature blocks ~ this turn if able": the candidate blocks so as to
+        // obey as many of its requirements as it can (CR 509.1c).
+        if mine == 0 && self.must_block_pairs.iter().any(|(b, _)| *b == c) {
+            let score = |o: &Option<ObjectId>| {
+                o.map_or(0, |a| {
+                    usize::from(self.must_block_pairs.contains(&(c, a)))
+                        + usize::from(has(a, RuleMod::AllAbleBlockIt))
+                        + usize::from(has(c, RuleMod::BlocksEachCombat))
+                })
+            };
+            let best = options.iter().map(score).max().unwrap_or(0);
+            if best > 0 {
+                return options.into_iter().filter(|o| score(o) == best).collect();
+            }
         }
         let lure: Vec<Option<ObjectId>> = options
             .iter()

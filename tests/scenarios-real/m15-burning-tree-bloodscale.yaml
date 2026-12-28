@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Burning-Tree Bloodscale: target creature blocks it this turn if able (CR 509.1c)"
+cr: ["509.1c", "602.2"]
+verifies: [Burning-Tree Bloodscale]
+players:
+  - battlefield: ["Burning-Tree Bloodscale", Forest, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Burning-Tree Bloodscale ability 3"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Burning-Tree Bloodscale attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options: ["Grizzly Bears blocks Burning-Tree Bloodscale (P1)"] } }
+  - choose: "Grizzly Bears blocks Burning-Tree Bloodscale (P1)"
+  - choose: "Hill Giant doesn't block"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Burning-Tree Bloodscale] }

@@ -8247,14 +8247,22 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "target creature can't block ~ this turn" (Spin Engine; CR 509.1b).
     let mark = ctx.targets.len();
     let mut probe = *c;
-    if let Some(blockers) = objects(&mut probe, ctx)
-        && probe.lit(" can't block ~ this turn")
-    {
-        *c = probe;
-        return Some(Effect::CantBlockThisTurn {
-            blockers,
-            attacker: ObjectRef::This,
-        });
+    if let Some(blockers) = objects(&mut probe, ctx) {
+        if probe.lit(" can't block ~ this turn") {
+            *c = probe;
+            return Some(Effect::CantBlockThisTurn {
+                blockers,
+                attacker: ObjectRef::This,
+            });
+        }
+        // "target creature blocks ~ this turn if able" (CR 509.1c).
+        if probe.lit(" blocks ~ this turn if able") {
+            *c = probe;
+            return Some(Effect::BlocksThisTurnIfAble {
+                blockers,
+                attacker: ObjectRef::This,
+            });
+        }
     }
     ctx.targets.truncate(mark);
     // "whenever equipped creature is dealt damage, it deals that much damage
@@ -15974,6 +15982,19 @@ mod tests {
         assert!(matches!(
             &p.abilities[0],
             Ability::Activated(a) if a.effect == Effect::CantBlockThisTurn {
+                blockers: ObjectSet::One(ObjectRef::Target(0)),
+                attacker: ObjectRef::This,
+            }
+        ));
+        // CR 509.1c: a blocking requirement for one attacker.
+        let p = one(
+            "{1}{G}: Target creature blocks Trumpeting Armodon this turn if able.",
+            "Trumpeting Armodon",
+            false,
+        );
+        assert!(matches!(
+            &p.abilities[0],
+            Ability::Activated(a) if a.effect == Effect::BlocksThisTurnIfAble {
                 blockers: ObjectSet::One(ObjectRef::Target(0)),
                 attacker: ObjectRef::This,
             }

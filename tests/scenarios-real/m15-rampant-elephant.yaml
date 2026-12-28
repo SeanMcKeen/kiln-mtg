@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Rampant Elephant: target creature blocks it this turn if able (CR 509.1c)"
+cr: ["509.1c", "602.2"]
+verifies: [Rampant Elephant]
+players:
+  - battlefield: ["Rampant Elephant", Forest]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rampant Elephant ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Rampant Elephant attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options: ["Grizzly Bears blocks Rampant Elephant (P1)"] } }
+  - choose: "Grizzly Bears blocks Rampant Elephant (P1)"
+  - choose: "Hill Giant doesn't block"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Rampant Elephant] }

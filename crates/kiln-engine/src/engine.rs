@@ -323,6 +323,9 @@ pub struct Game {
     /// "Target creature can't block ~ this turn" (Spin Engine; CR 509.1b):
     /// (blocker, attacker), until cleanup.
     pub(crate) cant_block_pairs: Vec<(ObjectId, ObjectId)>,
+    /// "Target creature blocks ~ this turn if able" (CR 509.1c): (blocker,
+    /// attacker), until cleanup.
+    pub(crate) must_block_pairs: Vec<(ObjectId, ObjectId)>,
     /// Spells that enter with an additional counter from a boon (CR 614.1c).
     pub(crate) boon_counters: Vec<(ObjectId, ir::CounterKind)>,
     /// How each spell's divided damage is split among its targets (CR 601.2d).
@@ -718,6 +721,7 @@ impl Game {
             boon_counters: Vec::new(),
             unblockable_by: Vec::new(),
             cant_block_pairs: Vec::new(),
+            must_block_pairs: Vec::new(),
             divisions: Vec::new(),
             counters: Vec::new(),
             pending_triggers: Vec::new(),
@@ -1193,6 +1197,9 @@ impl Game {
         }
         if !self.cant_block_pairs.is_empty() {
             self.cant_block_pairs.hash(&mut h);
+        }
+        if !self.must_block_pairs.is_empty() {
+            self.must_block_pairs.hash(&mut h);
         }
         if !self.spell_boons.is_empty() || !self.boon_counters.is_empty() {
             self.spell_boons.hash(&mut h);

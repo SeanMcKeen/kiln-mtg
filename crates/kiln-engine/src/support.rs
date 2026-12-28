@@ -501,7 +501,8 @@ fn effect(e: &Effect) -> Check {
             set(what)?;
             player(who)
         }
-        Effect::CantBlockThisTurn { blockers, attacker } => {
+        Effect::CantBlockThisTurn { blockers, attacker }
+        | Effect::BlocksThisTurnIfAble { blockers, attacker } => {
             set(blockers)?;
             set(&ObjectSet::One(attacker.clone()))
         }

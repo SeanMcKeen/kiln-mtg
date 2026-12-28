@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Matsu-Tribe Decoy: target creature blocks it this turn if able (CR 509.1c)"
+cr: ["509.1c", "602.2"]
+verifies: [Matsu-Tribe Decoy]
+players:
+  - battlefield: ["Matsu-Tribe Decoy", Forest, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Matsu-Tribe Decoy ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Matsu-Tribe Decoy attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options: ["Grizzly Bears blocks Matsu-Tribe Decoy (P1)"] } }
+  - choose: "Grizzly Bears blocks Matsu-Tribe Decoy (P1)"
+  - choose: "Hill Giant doesn't block"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  tapped: { Grizzly Bears: true }

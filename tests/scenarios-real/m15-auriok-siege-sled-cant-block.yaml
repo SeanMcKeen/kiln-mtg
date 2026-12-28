@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Auriok Siege Sled: {1}: target artifact creature can't block it this turn (CR 509.1b)"
+cr: ["509.1b"]
+verifies: [Auriok Siege Sled]
+players:
+  - battlefield: [Auriok Siege Sled, Test Wastes]
+  - battlefield: [Memnite, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Auriok Siege Sled ability 2"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Auriok Siege Sled attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Hill Giant blocks Auriok Siege Sled (P1)"], options_exclude: ["Memnite blocks Auriok Siege Sled (P1)"] } }
+expect:
+  life: { P2: 20 }
