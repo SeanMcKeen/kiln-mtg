@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Liturgy of Blood: destroy target creature; add {B}{B}{B} (CR 701.8a, 106.4)"
+cr: ["701.8a", "106.4"]
+verifies: [Liturgy of Blood]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Liturgy of Blood]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Liturgy of Blood"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }
+  pool: { P1: "{B}{B}{B}" }

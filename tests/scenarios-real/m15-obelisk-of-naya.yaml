@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Obelisk of Naya: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Obelisk of Naya]
+players:
+  - battlefield: ["Obelisk of Naya"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Obelisk of Naya for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

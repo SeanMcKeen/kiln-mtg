@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sunspring Expedition: landfall: you may put a quest counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Sunspring Expedition]
+players:
+  - battlefield: [Sunspring Expedition]
+    hand: [Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Plains"
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Sunspring Expedition: { quest: 1 } }

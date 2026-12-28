@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Konstrari Charm: choose one: 6 damage to target creature with flying (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Konstrari Charm]
+players:
+  - battlefield: [Mountain, Forest]
+    hand: [Konstrari Charm]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Konstrari Charm"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Seek the Wilds: look at the top four; you may put a creature or land card into your hand (CR 701.20a)"
+cr: ["701.20a", "401.4"]
+verifies: [Seek the Wilds]
+players:
+  - battlefield: [Forest, Test Wastes]
+    hand: [Seek the Wilds]
+    library: [Memnite, Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seek the Wilds"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Take Memnite"
+expect:
+  zones: { P1.hand: [Memnite], P1.library: [Opt] }

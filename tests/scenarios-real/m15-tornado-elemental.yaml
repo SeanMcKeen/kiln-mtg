@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tornado Elemental: when it enters, 6 damage to each creature with flying (CR 603.2)"
+cr: ["603.2", "120.3"]
+verifies: [Tornado Elemental]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Tornado Elemental]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tornado Elemental"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Grizzly Bears] }

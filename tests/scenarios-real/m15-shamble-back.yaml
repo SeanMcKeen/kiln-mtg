@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shamble Back: exile target creature card from a graveyard; create a 2/2 Zombie; you gain 2 life (CR 406.1)"
+cr: ["406.1", "111.1"]
+verifies: [Shamble Back]
+players:
+  - battlefield: [Swamp]
+    hand: [Shamble Back]
+  - graveyard: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shamble Back"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P1.battlefield: [Swamp, Zombie Token] }
+  life: { P1: 22 }

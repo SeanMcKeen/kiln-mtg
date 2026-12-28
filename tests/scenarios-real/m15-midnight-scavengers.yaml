@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Midnight Scavengers: when it enters, you may return target creature card with mana value 3 or less from your graveyard to your hand (CR 603.2)"
+cr: ["603.2", "400.7"]
+verifies: [Midnight Scavengers]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Midnight Scavengers]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Midnight Scavengers"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

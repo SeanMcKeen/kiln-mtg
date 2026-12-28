@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Enchanted Carriage: when it enters, create two 1/1 Mice (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Enchanted Carriage]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Enchanted Carriage]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Enchanted Carriage"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Enchanted Carriage, Mouse Token, Mouse Token] }

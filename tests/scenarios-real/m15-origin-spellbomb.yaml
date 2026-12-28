@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Origin Spellbomb: {1}, {T}, sacrifice it: create a 1/1 Myr (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Origin Spellbomb]
+players:
+  - battlefield: [Origin Spellbomb, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Origin Spellbomb ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Myr Token: [1, 1] }

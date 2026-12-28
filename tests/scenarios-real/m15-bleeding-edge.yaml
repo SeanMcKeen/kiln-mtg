@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bleeding Edge: up to one target creature gets -2/-2; amass Zombies 2 (CR 701.47a)"
+cr: ["701.47a", "611.2c"]
+verifies: [Bleeding Edge]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Bleeding Edge]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bleeding Edge"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  pt: { Zombie Army Token: [2, 2] }

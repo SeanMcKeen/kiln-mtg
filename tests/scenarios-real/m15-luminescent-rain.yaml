@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Luminescent Rain: choose a creature type; you gain 2 life for each permanent you control of that type (CR 608.2h)"
+cr: ["608.2h", "119.3"]
+verifies: [Luminescent Rain]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Luminescent Rain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Luminescent Rain"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Bear"
+expect:
+  life: { P1: 22 }

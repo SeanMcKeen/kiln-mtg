@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sunset Pyramid: enters with three brick counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Sunset Pyramid]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Sunset Pyramid]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sunset Pyramid"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Sunset Pyramid: { brick: 3 } }

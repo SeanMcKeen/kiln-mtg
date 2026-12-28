@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Makindi Ox: landfall: tap target creature an opponent controls (CR 603.2)"
+cr: ["603.2", "701.26a"]
+verifies: [Makindi Ox]
+players:
+  - battlefield: [Makindi Ox]
+    hand: [Plains]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Plains"
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

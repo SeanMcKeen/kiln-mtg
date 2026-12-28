@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Obelisk of Jund: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Obelisk of Jund]
+players:
+  - battlefield: ["Obelisk of Jund"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Obelisk of Jund for mana"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{B}" }

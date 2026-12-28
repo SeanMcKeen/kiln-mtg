@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Soulknife Spy: whenever it deals combat damage to a player, draw a card (CR 510.3a)"
+cr: ["510.3a", "121.1"]
+verifies: [Soulknife Spy]
+players:
+  - battlefield: [Soulknife Spy]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Soulknife Spy attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P2: 17 }

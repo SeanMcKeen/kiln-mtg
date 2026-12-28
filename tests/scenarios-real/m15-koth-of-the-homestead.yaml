@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Koth of the Homestead: landfall: you gain 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Koth of the Homestead]
+players:
+  - battlefield: [Koth of the Homestead]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+expect:
+  life: { P1: 21 }

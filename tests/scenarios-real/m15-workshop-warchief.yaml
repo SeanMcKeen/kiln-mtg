@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Workshop Warchief: when it enters, you gain 3 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Workshop Warchief]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Workshop Warchief]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Workshop Warchief"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23 }

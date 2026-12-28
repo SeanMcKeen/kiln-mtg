@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sibling Rivalry: gain control of target artifact or creature until end of turn; create a tapped Powerstone (CR 613.1b, 111.10h)"
+cr: ["613.1b", "701.26b"]
+verifies: [Sibling Rivalry]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Sibling Rivalry]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sibling Rivalry"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears, Powerstone] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Tooth and Claw: sacrifice two creatures: create a 3/1 Beast named Carnivore (CR 602.2, 111.4)"
+cr: ["602.2", "111.4"]
+verifies: [Tooth and Claw]
+players:
+  - battlefield: [Tooth and Claw, Memnite, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tooth and Claw ability 1"
+  - pass_all
+expect:
+  pt: { Carnivore: [3, 1] }

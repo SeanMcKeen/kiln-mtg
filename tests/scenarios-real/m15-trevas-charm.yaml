@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Treva's Charm: choose one: destroy target enchantment (CR 700.2)"
+cr: ["700.2", "701.8a"]
+verifies: ["Treva's Charm"]
+players:
+  - battlefield: [Forest, Plains, Island]
+    hand: ["Treva's Charm"]
+  - battlefield: [Shadows of the Past]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Treva's Charm"
+  - choose: "Mode 1"
+  - choose: "Target Shadows of the Past (P2)"
+  - choose: "Pay with Forest, Plains, Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Shadows of the Past] }

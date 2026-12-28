@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Brittle Effigy: {4}, {T}, exile it: exile target creature (CR 602.2)"
+cr: ["602.2", "406.1"]
+verifies: [Brittle Effigy]
+players:
+  - battlefield: [Brittle Effigy, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Brittle Effigy ability 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Brittle Effigy, Serra Angel] }

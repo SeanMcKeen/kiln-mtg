@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Strixhaven Skycoach: when it enters, you may search for a basic land card, put it into your hand (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Strixhaven Skycoach]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    hand: [Strixhaven Skycoach]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Strixhaven Skycoach"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Island"
+expect:
+  zones: { P1.hand: [Island] }

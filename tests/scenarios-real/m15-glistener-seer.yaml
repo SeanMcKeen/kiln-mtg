@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Glistener Seer: enters with three oil counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Glistener Seer]
+players:
+  - battlefield: [Island]
+    hand: [Glistener Seer]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glistener Seer"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  counters: { Glistener Seer: { oil: 3 } }

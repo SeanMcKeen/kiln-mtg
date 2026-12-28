@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Defiant Salvager: sacrifice an artifact or creature: put a +1/+1 counter on it (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Defiant Salvager]
+players:
+  - battlefield: [Defiant Salvager, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Defiant Salvager ability 1"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Defiant Salvager: { "+1/+1": 1 } }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Judge of Currents: whenever a Merfolk you control becomes tapped, you may gain 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Judge of Currents]
+players:
+  - battlefield: [Judge of Currents]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Judge of Currents attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 21 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Feedback Bolt: damage to target player or planeswalker equal to the artifacts you control (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [Feedback Bolt]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite, Ornithopter]
+    hand: [Feedback Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Feedback Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

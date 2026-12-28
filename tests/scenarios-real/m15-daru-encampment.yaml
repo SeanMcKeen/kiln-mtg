@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Daru Encampment: {W}, {T}: target Soldier creature gets +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Daru Encampment]
+players:
+  - battlefield: [Daru Encampment, Plains, "Cenn's Tactician"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Daru Encampment ability 2"
+  - choose: "Target Cenn's Tactician (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { "Cenn's Tactician": [2, 2] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crack the Earth: each player sacrifices a permanent of their choice (CR 701.21a)"
+cr: ["701.21a"]
+verifies: [Crack the Earth]
+players:
+  - battlefield: [Mountain]
+    hand: [Crack the Earth]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crack the Earth"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P1.graveyard: [Mountain, Crack the Earth] }

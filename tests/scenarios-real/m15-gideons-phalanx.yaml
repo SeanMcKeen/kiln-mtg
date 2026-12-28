@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gideon's Phalanx: create four 2/2 Knights with vigilance (CR 111.1)"
+cr: ["111.1"]
+verifies: ["Gideon's Phalanx"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Gideon's Phalanx"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gideon's Phalanx"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Knight Token, Knight Token, Knight Token, Knight Token] }

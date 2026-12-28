@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Eye of Ramos: {T}: add mana (CR 605.1a, 106.4)"
+cr: ["605.1a", "106.4"]
+verifies: [Eye of Ramos]
+players:
+  - battlefield: ["Eye of Ramos"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Eye of Ramos for {U}"
+expect:
+  pool: { P1: "{U}" }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ghost Council of Orzhova: when it enters, target opponent loses 1 life and you gain 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Ghost Council of Orzhova]
+players:
+  - battlefield: [Plains, Plains, Swamp, Swamp]
+    hand: [Ghost Council of Orzhova]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ghost Council of Orzhova"
+  - choose: "Pay with Plains, Plains, Swamp, Swamp"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

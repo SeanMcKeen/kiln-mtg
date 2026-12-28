@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "In the Web of War: whenever a creature you control enters, it gets +2/+0 and gains haste (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [In the Web of War]
+players:
+  - battlefield: [In the Web of War]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Memnite: [3, 1] }
