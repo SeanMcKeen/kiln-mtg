@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Aether Sting: whenever an opponent casts a creature spell, 1 damage to that player (CR 603.2)"
+cr: ["603.2"]
+verifies: [Aether Sting]
+players:
+  - battlefield: [Aether Sting]
+  - hand: [Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Grizzly Bears" }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - pass_all
+expect:
+  life: { P2: 19 }

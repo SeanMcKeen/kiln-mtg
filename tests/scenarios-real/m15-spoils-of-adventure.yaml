@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spoils of Adventure: you gain 3 life and draw three cards (CR 121.1)"
+cr: ["121.1", "119.3"]
+verifies: [Spoils of Adventure]
+players:
+  - hand: [Spoils of Adventure]
+    battlefield: [Plains, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Hill Giant, Storm Crow, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spoils of Adventure"
+  - choose: "Pay with Plains, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant, Storm Crow, Grizzly Bears] }
+  life: { P1: 23 }

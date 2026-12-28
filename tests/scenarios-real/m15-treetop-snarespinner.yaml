@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Treetop Snarespinner: {2}{G}: a +1/+1 counter on target creature you control (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Treetop Snarespinner]
+players:
+  - battlefield: [Treetop Snarespinner, Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Treetop Snarespinner ability 3"
+  - choose: "Target Treetop Snarespinner (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Treetop Snarespinner: { "+1/+1": 1 } }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Nightmare: power and toughness equal to the number of Swamps you control (CR 604.3)"
+cr: ["604.3", "613.4a"]
+verifies: [Nightmare]
+players:
+  - battlefield: [Nightmare, Swamp, Swamp, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Nightmare: [2, 2] }

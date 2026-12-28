@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Loam Dweller: whenever you cast a Spirit or Arcane spell, you may put a land card from your hand onto the battlefield tapped (CR 603.2)"
+cr: ["603.2"]
+verifies: [Loam Dweller]
+players:
+  - hand: [Unnatural Speed, Forest]
+    battlefield: [Loam Dweller, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Loam Dweller (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Loam Dweller, Mountain, Forest] }
+  tapped: { Forest: true }

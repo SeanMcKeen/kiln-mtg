@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Molten Nursery: whenever you cast a colorless spell, 1 damage to any target (CR 603.2)"
+cr: ["603.2"]
+verifies: [Molten Nursery]
+players:
+  - hand: [Ornithopter]
+    battlefield: [Molten Nursery]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ornithopter"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spectacle Mage: instants and sorceries with mana value 5 or greater cost {1} less (CR 601.2f)"
+cr: ["601.2f"]
+verifies: [Spectacle Mage]
+players:
+  - hand: [Temporal Manipulation]
+    battlefield: [Spectacle Mage, Island, Island, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Temporal Manipulation"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Temporal Manipulation] }

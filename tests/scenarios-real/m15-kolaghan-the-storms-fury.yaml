@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kolaghan, the Storm's Fury: whenever a Dragon you control attacks, creatures you control get +1/+0 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: ["Kolaghan, the Storm's Fury"]
+players:
+  - battlefield: ["Kolaghan, the Storm's Fury", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Kolaghan, the Storm's Fury attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+expect:
+  pt: { "Kolaghan, the Storm's Fury": [5, 5], Grizzly Bears: [3, 2] }

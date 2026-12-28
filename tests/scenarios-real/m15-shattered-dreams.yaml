@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shattered Dreams: target opponent reveals their hand; you choose an artifact card; they discard it (CR 701.9a)"
+cr: ["701.9a", "701.20a"]
+verifies: [Shattered Dreams]
+players:
+  - hand: [Shattered Dreams]
+    battlefield: [Swamp]
+  - hand: [Ornithopter, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shattered Dreams"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter], P2.hand: [Grizzly Bears] }

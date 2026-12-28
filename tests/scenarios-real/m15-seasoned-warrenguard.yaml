@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Seasoned Warrenguard: whenever it attacks while you control a token, it gets +2/+0 (CR 603.2)"
+cr: ["603.2"]
+verifies: [Seasoned Warrenguard]
+players:
+  - battlefield: [Seasoned Warrenguard, Treasure]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Seasoned Warrenguard attacks P2"
+  - pass_all
+expect:
+  pt: { Seasoned Warrenguard: [3, 2] }

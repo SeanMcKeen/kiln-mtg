@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Deathreap Ritual: at the beginning of each end step, if a creature died this turn, you may draw a card (CR 603.4)"
+cr: ["603.4", "700.4"]
+verifies: [Deathreap Ritual]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Deathreap Ritual, Swamp, Test Wastes]
+    library: [Hill Giant]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Hill Giant] }

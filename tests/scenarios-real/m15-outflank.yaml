@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Outflank: damage to target attacking creature equal to the number of creatures you control (CR 120.3)"
+cr: ["120.3"]
+verifies: [Outflank]
+players:
+  - hand: [Outflank]
+    battlefield: [Plains, Ornithopter, Savannah Lions]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Outflank"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

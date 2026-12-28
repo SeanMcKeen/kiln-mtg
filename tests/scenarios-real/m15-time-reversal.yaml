@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Time Reversal: each player shuffles hand and graveyard into library, then draws seven; exile it (CR 701.24a)"
+cr: ["701.24a", "121.1"]
+verifies: [Time Reversal]
+players:
+  - hand: [Time Reversal, Grizzly Bears]
+    battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    library: [Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears]
+  - library: [Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Time Reversal"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears], P1.library: [], P2.hand: [Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears], P2.library: [], exile: [Time Reversal] }

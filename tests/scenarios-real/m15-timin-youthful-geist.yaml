@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Timin, Youthful Geist: at the beginning of each combat, tap up to one target creature (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: ["Timin, Youthful Geist"]
+players:
+  - battlefield: ["Timin, Youthful Geist"]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

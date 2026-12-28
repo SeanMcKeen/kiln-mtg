@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Flurry of Wings: create X 1/1 Bird Soldiers with flying, X the number of attacking creatures (CR 506.3)"
+cr: ["506.3", "111.1"]
+verifies: [Flurry of Wings]
+players:
+  - hand: [Flurry of Wings]
+    battlefield: [Grizzly Bears, Savannah Lions, Forest, Plains, Island]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - choose: "Cast Flurry of Wings"
+  - choose: "Pay with Forest, Plains, Island"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Savannah Lions, Forest, Plains, Island, Bird Soldier Token, Bird Soldier Token] }

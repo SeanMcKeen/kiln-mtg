@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Searing Meditation: whenever you gain life, you may pay {2}; if you do, 2 damage to any target (CR 603.2)"
+cr: ["603.2"]
+verifies: [Searing Meditation]
+players:
+  - battlefield: [Searing Meditation, Rejuvenation Chamber, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rejuvenation Chamber ability 2"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes"
+expect:
+  life: { P1: 22, P2: 18 }

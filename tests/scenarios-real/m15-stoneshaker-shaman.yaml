@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Stoneshaker Shaman: at the beginning of each player's end step, that player sacrifices an untapped land (CR 603.2)"
+cr: ["603.2"]
+verifies: [Stoneshaker Shaman]
+players:
+  - battlefield: [Stoneshaker Shaman, Forest, { card: Mountain, tapped: true }]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Forest], P1.battlefield: [Stoneshaker Shaman, Mountain] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gregor, Shrewd Magistrate: whenever it deals combat damage to a player, draw cards equal to its power (CR 510.3)"
+cr: ["510.3", "121.1"]
+verifies: ["Gregor, Shrewd Magistrate"]
+players:
+  - battlefield: ["Gregor, Shrewd Magistrate"]
+    library: [Hill Giant, Storm Crow]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Gregor, Shrewd Magistrate attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant], P1.library: [Storm Crow] }

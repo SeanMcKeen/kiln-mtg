@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Roiling Waters: return up to two target creatures your opponents control to their owners' hands; target player draws two (CR 115.1)"
+cr: ["115.1", "121.1"]
+verifies: [Roiling Waters]
+players:
+  - hand: [Roiling Waters]
+    battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Storm Crow, Raging Goblin]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Roiling Waters"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target P1"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Grizzly Bears, Hill Giant], P1.hand: [Storm Crow, Raging Goblin] }

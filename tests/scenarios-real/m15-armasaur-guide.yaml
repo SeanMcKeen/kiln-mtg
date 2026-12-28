@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Armasaur Guide: whenever you attack with three or more creatures, a +1/+1 counter on target creature you control (CR 603.2)"
+cr: ["603.2"]
+verifies: [Armasaur Guide]
+players:
+  - battlefield: [Armasaur Guide, Grizzly Bears, Savannah Lions]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Armasaur Guide attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

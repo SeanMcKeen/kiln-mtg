@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Alphinaud Leveilleur: whenever you cast your second spell each turn, draw a card (CR 603.2)"
+cr: ["603.2"]
+verifies: [Alphinaud Leveilleur]
+players:
+  - hand: [Raging Goblin, Llanowar Elves]
+    battlefield: [Alphinaud Leveilleur, Mountain, Forest]
+    library: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raging Goblin"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Llanowar Elves"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant] }

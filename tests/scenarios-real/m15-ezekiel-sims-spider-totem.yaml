@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ezekiel Sims, Spider-Totem: at the beginning of combat on your turn, target Spider gets +2/+2 (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Ezekiel Sims, Spider-Totem"]
+players:
+  - battlefield: ["Ezekiel Sims, Spider-Totem"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: "Target Ezekiel Sims, Spider-Totem (P1)"
+  - pass_all
+expect:
+  pt: { "Ezekiel Sims, Spider-Totem": [5, 7] }

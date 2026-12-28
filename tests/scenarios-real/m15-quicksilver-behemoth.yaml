@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Quicksilver Behemoth: when it attacks, return it to its owner's hand at end of combat (CR 603.7a)"
+cr: ["603.7a", "511.2"]
+verifies: [Quicksilver Behemoth]
+players:
+  - battlefield: [Quicksilver Behemoth]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Quicksilver Behemoth attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Quicksilver Behemoth] }
+  life: { P2: 16 }

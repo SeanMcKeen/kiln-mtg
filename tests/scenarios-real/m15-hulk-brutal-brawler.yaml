@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hulk, Brutal Brawler: whenever it attacks, a +1/+1 counter on each other creature you control (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Hulk, Brutal Brawler"]
+players:
+  - battlefield: ["Hulk, Brutal Brawler", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Hulk, Brutal Brawler attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 }, "Hulk, Brutal Brawler": {} }

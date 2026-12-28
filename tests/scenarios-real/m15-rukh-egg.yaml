@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Rukh Egg: when it dies, create a 4/4 red Bird with flying at the beginning of the next end step (CR 603.7a)"
+cr: ["603.7a", "603.6c"]
+verifies: [Rukh Egg]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Rukh Egg, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Rukh Egg (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Test Wastes, Bird Token] }
+  pt: { Bird Token: [4, 4] }

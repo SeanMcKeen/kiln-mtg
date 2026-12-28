@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Peacekeeper: creatures can't attack; the Bears aren't offered (CR 508.1c)"
+cr: ["508.1c"]
+verifies: [Peacekeeper]
+players:
+  - battlefield: [Peacekeeper, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+expect:
+  decision: { player: P1, options_exclude: ["Grizzly Bears attacks P2", "Peacekeeper attacks P2"] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Haradrim Spearmaster: at the beginning of combat on your turn, another target creature you control gets +1/+0 (CR 603.2)"
+cr: ["603.2"]
+verifies: [Haradrim Spearmaster]
+players:
+  - battlefield: [Haradrim Spearmaster, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

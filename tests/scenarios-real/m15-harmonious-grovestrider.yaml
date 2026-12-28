@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Harmonious Grovestrider: power and toughness equal to the number of lands you control (CR 604.3)"
+cr: ["604.3", "613.4a"]
+verifies: [Harmonious Grovestrider]
+players:
+  - battlefield: [Harmonious Grovestrider, Swamp, Forest, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Harmonious Grovestrider: [3, 3] }
