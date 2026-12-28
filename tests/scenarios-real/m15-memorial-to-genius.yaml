@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Memorial to Genius: {4}{U}, {T}, sacrifice it: draw two cards (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Memorial to Genius]
+players:
+  - battlefield: [Memorial to Genius, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Memorial to Genius ability 3"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Swamp], P1.graveyard: [Memorial to Genius] }

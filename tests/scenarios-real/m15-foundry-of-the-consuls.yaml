@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Foundry of the Consuls: {5}, {T}, sacrifice it: create two 1/1 Thopters (CR 602.2, 111.1)"
+cr: ["602.2", "111.1"]
+verifies: [Foundry of the Consuls]
+players:
+  - battlefield: [Foundry of the Consuls, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Foundry of the Consuls ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Thopter Token, Thopter Token] }

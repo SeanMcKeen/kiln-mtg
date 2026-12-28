@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Experimental Synthesizer: when it enters, exile the top card of your library; you may play it this turn (CR 603.2, 406.3)"
+cr: ["603.2", "406.3"]
+verifies: [Experimental Synthesizer]
+players:
+  - battlefield: [Mountain]
+    hand: [Experimental Synthesizer]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Experimental Synthesizer"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Island] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Maximum Overdrive: put a +1/+1 counter on target creature; it gains deathtouch and indestructible (CR 122.1)"
+cr: ["122.1", "702.12b"]
+verifies: [Maximum Overdrive]
+players:
+  - battlefield: [Swamp, Test Wastes, Memnite]
+    hand: [Maximum Overdrive]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Maximum Overdrive"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

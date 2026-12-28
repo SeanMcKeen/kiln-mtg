@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kataki, War's Wage: all artifacts have \"at the beginning of your upkeep, sacrifice this artifact unless you pay {1}\" (CR 118.12)"
+cr: ["118.12", "503.1a"]
+verifies: ["Kataki, War's Wage"]
+players:
+  - battlefield: ["Kataki, War's Wage", Memnite]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite] }

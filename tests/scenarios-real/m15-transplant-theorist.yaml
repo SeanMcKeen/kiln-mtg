@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Transplant Theorist: whenever it or another artifact you control enters, you may draw a card; if you do, discard a card (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Transplant Theorist]
+players:
+  - battlefield: [Transplant Theorist]
+    hand: [Memnite]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [Island] }

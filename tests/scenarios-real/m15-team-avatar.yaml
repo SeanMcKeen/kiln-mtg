@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Team Avatar: whenever a creature you control attacks alone, it gets +X/+X, X the creatures you control (CR 702.83b)"
+cr: ["702.83b", "611.2c"]
+verifies: [Team Avatar]
+players:
+  - battlefield: [Team Avatar, Grizzly Bears, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Memnite doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

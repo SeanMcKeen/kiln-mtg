@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Myr Matrix: Myr creatures get +1/+1; {5}: create a 1/1 Myr (CR 613.4c, 602.2)"
+cr: ["613.4c", "602.2"]
+verifies: [Myr Matrix]
+players:
+  - battlefield: [Myr Matrix, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Myr Matrix ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Myr Token: [2, 2] }

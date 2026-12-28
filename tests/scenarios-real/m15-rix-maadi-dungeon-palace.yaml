@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rix Maadi, Dungeon Palace: {1}{B}{R}, {T}: each player discards a card (CR 701.9a)"
+cr: ["701.9a", "602.2"]
+verifies: ["Rix Maadi, Dungeon Palace"]
+players:
+  - battlefield: ["Rix Maadi, Dungeon Palace", Swamp, Mountain, Test Wastes]
+    hand: [Island]
+  - hand: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rix Maadi, Dungeon Palace ability 2"
+  - choose: "Pay with Swamp, Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island], P2.graveyard: [Forest] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mob Justice: damage to target player equal to the creatures you control (CR 120.3)"
+cr: ["120.3", "208.2"]
+verifies: [Mob Justice]
+players:
+  - battlefield: [Mountain, Test Wastes, Memnite, Ornithopter]
+    hand: [Mob Justice]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mob Justice"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Jolene, Plundering Pugilist: whenever you attack with one or more creatures with power 4 or greater, create a Treasure (CR 508.1m)"
+cr: ["508.1m", "111.10a"]
+verifies: ["Jolene, Plundering Pugilist"]
+players:
+  - battlefield: ["Jolene, Plundering Pugilist"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Jolene, Plundering Pugilist attacks P2"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Jolene, Plundering Pugilist", Treasure] }

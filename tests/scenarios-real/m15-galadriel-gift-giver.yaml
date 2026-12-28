@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Galadriel, Gift-Giver: whenever it enters or attacks, choose one: create a Food (CR 700.2, 603.2)"
+cr: ["700.2", "603.2"]
+verifies: ["Galadriel, Gift-Giver"]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Galadriel, Gift-Giver"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Galadriel, Gift-Giver"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 2"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, "Galadriel, Gift-Giver", Food] }

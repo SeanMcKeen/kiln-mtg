@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hard-Hitting Question: target creature you control deals damage equal to its power to target creature you don't control (CR 120.3)"
+cr: ["120.3", "608.2h"]
+verifies: [Hard-Hitting Question]
+players:
+  - battlefield: [Forest, Grizzly Bears]
+    hand: [Hard-Hitting Question]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hard-Hitting Question"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

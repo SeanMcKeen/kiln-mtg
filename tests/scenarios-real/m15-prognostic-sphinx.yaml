@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Prognostic Sphinx: whenever it attacks, scry 3 (CR 701.22a, 508.1m)"
+cr: ["701.22a", "508.1m"]
+verifies: [Prognostic Sphinx]
+players:
+  - battlefield: [Prognostic Sphinx]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Prognostic Sphinx attacks P2"
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  library_top: { P1: [Island, Swamp, Memnite] }

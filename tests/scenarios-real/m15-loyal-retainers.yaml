@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Loyal Retainers: sacrifice it: return target legendary creature card from your graveyard to the battlefield (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: [Loyal Retainers]
+players:
+  - battlefield: [Loyal Retainers]
+    graveyard: ["Azami, Lady of Scrolls"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Loyal Retainers ability 1"
+  - choose: "Target Azami, Lady of Scrolls"
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Azami, Lady of Scrolls"], P1.graveyard: [Loyal Retainers] }

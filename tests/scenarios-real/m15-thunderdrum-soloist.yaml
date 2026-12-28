@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Thunderdrum Soloist: opus: whenever you cast an instant or sorcery spell, 1 damage to each opponent (CR 601.2i)"
+cr: ["601.2i", "120.3"]
+verifies: [Thunderdrum Soloist]
+players:
+  - battlefield: [Thunderdrum Soloist, Island]
+    hand: [Opt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Opt"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  life: { P2: 19 }

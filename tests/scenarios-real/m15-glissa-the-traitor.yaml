@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Glissa, the Traitor: whenever a creature an opponent controls dies, you may return target artifact card from your graveyard to your hand (CR 603.6c)"
+cr: ["603.6c", "400.7"]
+verifies: ["Glissa, the Traitor"]
+players:
+  - battlefield: ["Glissa, the Traitor", Mountain]
+    hand: [Lightning Bolt]
+    graveyard: [Liquimetal Coating]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Liquimetal Coating"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Liquimetal Coating] }

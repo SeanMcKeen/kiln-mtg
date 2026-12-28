@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sylvan Reclamation: exile up to two target artifacts and/or enchantments (CR 115.1, 406.3)"
+cr: ["115.1", "406.3"]
+verifies: [Sylvan Reclamation]
+players:
+  - battlefield: [Forest, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Sylvan Reclamation]
+  - battlefield: [Liquimetal Coating, Bedlam]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sylvan Reclamation"
+  - choose: "Target Liquimetal Coating (P2)"
+  - choose: "Target Bedlam (P2)"
+  - choose: "Pay with Forest, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Liquimetal Coating, Bedlam] }

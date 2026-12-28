@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Battle-Rage Blessing: target creature gains deathtouch and indestructible (CR 702.12b)"
+cr: ["702.12b", "704.5g"]
+verifies: [Battle-Rage Blessing]
+players:
+  - battlefield: [Grizzly Bears, Swamp, Mountain, Test Wastes]
+    hand: [Battle-Rage Blessing, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Battle-Rage Blessing"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Mountain, Test Wastes] }

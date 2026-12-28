@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "High-Speed Hoverbike: when it enters, tap up to one target creature (CR 603.2)"
+cr: ["603.2", "701.26a"]
+verifies: [High-Speed Hoverbike]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [High-Speed Hoverbike]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast High-Speed Hoverbike"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lightfoot Technique: put a +1/+1 counter on target creature; it gains flying and indestructible (CR 122.1)"
+cr: ["122.1", "702.12b"]
+verifies: [Lightfoot Technique]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: [Lightfoot Technique]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightfoot Technique"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

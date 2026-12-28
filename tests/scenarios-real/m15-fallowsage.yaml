@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fallowsage: whenever it becomes tapped, you may draw a card (CR 603.2)"
+cr: ["603.2", "508.1f"]
+verifies: [Fallowsage]
+players:
+  - battlefield: [Fallowsage]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Fallowsage attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Island] }

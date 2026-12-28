@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Underworld Coinsmith: constellation: whenever it or another enchantment you control enters, you gain 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Underworld Coinsmith]
+players:
+  - battlefield: [Plains, Swamp]
+    hand: [Underworld Coinsmith]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Underworld Coinsmith"
+  - choose: "Pay with Plains, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }

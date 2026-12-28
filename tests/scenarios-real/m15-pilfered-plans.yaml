@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pilfered Plans: target player mills two cards; draw two cards (CR 701.17a)"
+cr: ["701.17a", "121.1"]
+verifies: [Pilfered Plans]
+players:
+  - battlefield: [Island, Swamp, Test Wastes]
+    hand: [Pilfered Plans]
+    library: [Memnite, Island]
+  - library: [Forest, Plains, Mountain]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pilfered Plans"
+  - choose: "Target P2"
+  - choose: "Pay with Island, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest, Plains], P1.hand: [Memnite, Island] }

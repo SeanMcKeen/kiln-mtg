@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Thran Temporal Gateway: {4}, {T}: you may put a historic permanent card from your hand onto the battlefield (CR 700.6)"
+cr: ["700.6", "602.2"]
+verifies: [Thran Temporal Gateway]
+players:
+  - battlefield: [Thran Temporal Gateway, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Thran Temporal Gateway ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Thran Temporal Gateway, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite] }

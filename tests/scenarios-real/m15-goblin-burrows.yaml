@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Goblin Burrows: {1}{R}, {T}: target Goblin creature gets +2/+0 (CR 602.2, 611.2c)"
+cr: ["602.2", "611.2c"]
+verifies: [Goblin Burrows]
+players:
+  - battlefield: [Goblin Burrows, Mountain, Test Wastes, Volley Veteran]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goblin Burrows ability 2"
+  - choose: "Target Volley Veteran (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Volley Veteran: [6, 2] }

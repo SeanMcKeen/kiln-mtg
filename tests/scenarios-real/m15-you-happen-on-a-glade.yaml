@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "You Happen On a Glade: choose one: search for up to two basic land cards, put them into your hand (CR 700.2, 701.23a)"
+cr: ["700.2", "701.23a"]
+verifies: [You Happen On a Glade]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [You Happen On a Glade]
+    library: [Island, Swamp, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast You Happen On a Glade"
+  - choose: "Mode 1"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Island"
+  - choose: "Find Swamp"
+expect:
+  zones: { P1.hand: [Island, Swamp] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Clattering Augur: when it enters, you draw a card and lose 1 life (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Clattering Augur]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Clattering Augur]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Clattering Augur"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P1: 19 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Compost: whenever a black card is put into an opponent's graveyard, you may draw a card (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Compost]
+players:
+  - battlefield: [Compost, Mountain]
+    hand: [Lightning Bolt]
+    library: [Island]
+  - battlefield: [Walking Corpse]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Walking Corpse (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Island] }

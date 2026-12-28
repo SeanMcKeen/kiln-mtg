@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Urza's Rebuff: choose one: tap up to two target creatures (CR 700.2, 701.26a)"
+cr: ["700.2", "701.26a"]
+verifies: ["Urza's Rebuff"]
+players:
+  - battlefield: [Island, Island, Test Wastes]
+    hand: ["Urza's Rebuff"]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Urza's Rebuff"
+  - choose: "Mode 2"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true, Grizzly Bears: true }

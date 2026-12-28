@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Puppet Strings: {2}, {T}: you may tap or untap target creature (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Puppet Strings]
+players:
+  - battlefield: [Puppet Strings, Test Wastes, Test Wastes]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Puppet Strings ability 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Tap"
+expect:
+  tapped: { Serra Angel: true }

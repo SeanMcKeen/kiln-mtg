@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Apprentice Wizard: {U}, {T}: add {C}{C}{C} (CR 106.4, 605.1a)"
+cr: ["106.4", "605.1a"]
+verifies: [Apprentice Wizard]
+players:
+  - battlefield: [Apprentice Wizard, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Apprentice Wizard for {C}{C}{C}"
+  - choose: "Pay with Island"
+expect:
+  pool: { P1: "{C}{C}{C}" }

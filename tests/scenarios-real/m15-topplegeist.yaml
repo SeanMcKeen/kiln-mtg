@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Topplegeist: when it enters, tap target creature an opponent controls (CR 603.2, 701.26a)"
+cr: ["603.2", "701.26a"]
+verifies: [Topplegeist]
+players:
+  - battlefield: [Plains]
+    hand: [Topplegeist]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Topplegeist"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

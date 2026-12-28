@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Geistwave: return target nonland permanent to its owner's hand; if you controlled it, draw a card (CR 608.2c)"
+cr: ["608.2c", "400.7"]
+verifies: [Geistwave]
+players:
+  - battlefield: [Island, Test Wastes, Memnite]
+    hand: [Geistwave]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Geistwave"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cultivator of Blades: fabricate 2 (CR 702.123a)"
+cr: ["702.123a", "603.2"]
+verifies: [Cultivator of Blades]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Cultivator of Blades]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cultivator of Blades"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Cultivator of Blades: { "+1/+1": 2 } }

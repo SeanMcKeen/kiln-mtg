@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Perilous Research: draw two cards, then sacrifice a permanent (CR 701.21a)"
+cr: ["701.21a", "121.1"]
+verifies: [Perilous Research]
+players:
+  - battlefield: [Island, Test Wastes, Memnite]
+    hand: [Perilous Research]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Perilous Research"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Sacrifice Memnite (P1)"
+expect:
+  zones: { P1.hand: [Island, Swamp], P1.graveyard: [Memnite, Perilous Research] }

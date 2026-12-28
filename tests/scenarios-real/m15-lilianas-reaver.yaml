@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Liliana's Reaver: whenever it deals combat damage to a player, that player discards a card and you create a tapped 2/2 Zombie (CR 510.3a)"
+cr: ["510.3a", "701.9a"]
+verifies: ["Liliana's Reaver"]
+players:
+  - battlefield: ["Liliana's Reaver"]
+  - battlefield: []
+    hand: [Island]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Liliana's Reaver attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }
+  tapped: { Zombie Token: true }
+  life: { P2: 16 }

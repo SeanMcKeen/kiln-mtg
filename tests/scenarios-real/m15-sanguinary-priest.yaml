@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sanguinary Priest: whenever another creature you control dies, 1 damage to any target (CR 603.6c)"
+cr: ["603.6c", "120.3"]
+verifies: [Sanguinary Priest]
+players:
+  - battlefield: [Sanguinary Priest, Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

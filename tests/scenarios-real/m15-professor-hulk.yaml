@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Professor Hulk: whenever it deals combat damage to a player, draw that many cards (CR 510.3a, 121.1)"
+cr: ["510.3a", "121.1"]
+verifies: [Professor Hulk]
+players:
+  - battlefield: [Professor Hulk]
+    library: [Memnite, Island, Swamp, Forest, Plains, Mountain, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Professor Hulk attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island, Swamp, Forest, Plains, Mountain], P1.library: [Ornithopter] }
+  life: { P2: 14 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ill-Gotten Inheritance: at the beginning of your upkeep, 1 damage to each opponent and you gain 1 life (CR 503.1a)"
+cr: ["503.1a", "120.3"]
+verifies: [Ill-Gotten Inheritance]
+players:
+  - battlefield: [Ill-Gotten Inheritance]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }
