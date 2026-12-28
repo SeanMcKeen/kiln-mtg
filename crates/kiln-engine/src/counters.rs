@@ -31,42 +31,74 @@ impl Game {
             .collect()
     }
 
-    /// CR 122.6: put counters on a permanent, or on a card in exile
-    /// (suspend's time counters, CR 702.62a).
-    /// CR 122.6: counters an effect puts on an object, with doubling
-    /// replacements applied (CR 614.1a; Doubling Season). Multipliers commute,
-    /// so their order doesn't matter (CR 616.1).
+    /// CR 122.6: counters an effect puts on a permanent (or on a card in
+    /// exile: suspend's time counters, CR 702.62a), with the replacements
+    /// applied (CR 614.1a; Doubling Season, Hardened Scales). Only
+    /// multipliers or only additions give the same count in any order (CR
+    /// 616.1); the generic counter effect asks for the order when both apply
+    /// (`Frame::CounterOrder`), and other paths apply multipliers first, as
+    /// tokens do.
     pub(crate) fn add_counters(&mut self, id: ObjectId, kind: CounterKind, n: u32) {
-        let n = n.saturating_mul(self.counter_multiplier(id, kind));
+        let mut n = n;
+        if n > 0 {
+            let reps = self.counter_replacements(id, kind);
+            for r in reps.iter().filter(|r| r.4) {
+                n = apply_counter_rep(n, r);
+            }
+            for r in reps.iter().filter(|r| !r.4) {
+                n = apply_counter_rep(n, r);
+            }
+        }
         self.add_counters_raw(id, kind, n);
     }
 
-    fn counter_multiplier(&self, id: ObjectId, kind: CounterKind) -> u32 {
+    /// The replacements that modify counters of `kind` being put on `id`
+    /// (CR 614.1a): (source, its definition, ability index, amount, whether
+    /// it multiplies; otherwise it adds).
+    pub(crate) fn counter_replacements(
+        &self,
+        id: ObjectId,
+        kind: CounterKind,
+    ) -> Vec<(ObjectId, DefId, u8, u32, bool)> {
         if !self.pool.has_rule_statics()
             || !self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield)
         {
-            return 1;
+            return Vec::new();
         }
-        self.active_rule_statics()
+        let Some(state) = self.rule_statics() else {
+            return Vec::new();
+        };
+        state
+            .rules
             .iter()
-            .filter_map(|(s, c, e)| match e {
-                kiln_cards::ir::StaticEffect::Rule(
-                    kiln_cards::ir::RuleMod::CountersMultiplied {
-                        counter,
-                        on,
-                        factor,
-                    },
-                ) if counter.is_none_or(|k| k == kind)
-                    && self.matches_filter(id, on, *c, Some(*s)) =>
-                {
-                    Some(*factor)
-                }
+            .filter_map(|&(s, c, r)| match self.ability_at(r) {
+                Some(kiln_cards::ir::Ability::Static(st)) => match &st.effect {
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::CountersMultiplied {
+                            counter,
+                            on,
+                            factor,
+                        },
+                    ) if counter.is_none_or(|k| k == kind)
+                        && self.matches_filter(id, on, c, Some(s)) =>
+                    {
+                        Some((s, r.def, r.ability, *factor, true))
+                    }
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::CountersAdded { counter, on, extra },
+                    ) if counter.is_none_or(|k| k == kind)
+                        && self.matches_filter(id, on, c, Some(s)) =>
+                    {
+                        Some((s, r.def, r.ability, *extra, false))
+                    }
+                    _ => None,
+                },
                 _ => None,
             })
-            .product()
+            .collect()
     }
 
-    /// Counters put without the doubling replacements: a cost, not an
+    /// Counters put without the replacements: a cost, not an
     /// effect (a loyalty ability's +N, CR 606.4).
     pub(crate) fn add_counters_raw(&mut self, id: ObjectId, kind: CounterKind, n: u32) {
         self.bump_layers();
@@ -410,6 +442,15 @@ impl Game {
             }
         }
         out
+    }
+}
+
+/// One counter replacement applied to a count: a multiplier or an addition.
+pub(crate) fn apply_counter_rep(n: u32, r: &(ObjectId, DefId, u8, u32, bool)) -> u32 {
+    if r.4 {
+        n.saturating_mul(r.3)
+    } else {
+        n.saturating_add(r.3)
     }
 }
 

@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Eldritch Immunity: target creature you control gains protection from each color until end of turn (CR 702.16b)"
+cr: ["702.16a", "702.16b", "115.4"]
+verifies: [Eldritch Immunity]
+players:
+  - battlefield: [Memnite, Ornithopter, Mountain, Test Wastes]
+    hand: [Eldritch Immunity, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eldritch Immunity"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - check:
+      decision:
+        player: P1
+        kind: choose_target
+        options_include: ["Target Ornithopter (P1)"]
+        options_exclude: ["Target Memnite (P1)"]
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1280,6 +1280,27 @@ pub fn normalize_line(line: &str, name: &str) -> String {
     ] {
         l = l.replace(this, "~");
     }
+    // "if you would put one or more +1/+1 counters on a creature you
+    // control, put that many plus one +1/+1 counters on it instead" is the
+    // passive "if one or more … would be put on …, that many plus one …
+    // are put on it instead" (CR 614.1a).
+    if l.contains("that many plus one ") {
+        if let Some(rest) = l.strip_prefix("if you would put one or more ")
+            && let Some((kind, tail)) = rest.split_once(" on ")
+            && let Some((on, plus)) = tail.split_once(", put that many plus one ")
+            && let Some((what, end)) = plus.rsplit_once(" on ")
+        {
+            l = format!(
+                "if one or more {kind} would be put on {on}, that many plus one {what} are put on {end}"
+            );
+        }
+        for that in [
+            " are put on that creature instead",
+            " are put on that permanent instead",
+        ] {
+            l = l.replace(that, " are put on it instead");
+        }
+    }
     // "~ deals 2 damage to any target and 3 damage to you" (Goblin
     // Artillery): two damage events, in order (CR 120.3, 608.2c).
     if let Some(i) = l.find(" damage to any target and ") {
@@ -10390,6 +10411,53 @@ fn multiplier_line(l: &str) -> Option<RuleMod> {
     if l == "lands you control enter untapped" {
         return Some(RuleMod::LandsEnterUntapped);
     }
+    // Hardened Scales: "if one or more +1/+1 counters would be put on a
+    // creature you control, that many plus one +1/+1 counters are put on
+    // it instead" (CR 614.1a).
+    if let Some(rest) = l.strip_prefix("if one or more ")
+        && let Some((kind, tail)) = rest.split_once(" would be put on ")
+        && let Some((on_text, plus)) = tail.split_once(", that many plus one ")
+    {
+        let counter = match (kind, plus) {
+            ("+1/+1 counters", "+1/+1 counters are put on it instead") => {
+                Some(Some(CounterKind::PlusOne))
+            }
+            ("counters", "of each of those kinds of counters are put on it instead") => Some(None),
+            _ => None,
+        };
+        let on = if on_text == "~" {
+            Some(ObjectFilter {
+                this: true,
+                ..ObjectFilter::default()
+            })
+        } else {
+            let (other, t) = match on_text.strip_prefix("another ") {
+                Some(t) => (true, t),
+                None => (
+                    false,
+                    on_text
+                        .strip_prefix("a ")
+                        .or_else(|| on_text.strip_prefix("an "))
+                        .unwrap_or(""),
+                ),
+            };
+            let mut c = Cur::new(t);
+            match filter(&mut c) {
+                Some((mut f, false)) if c.done() && !t.is_empty() => {
+                    f.other = other;
+                    Some(f)
+                }
+                _ => None,
+            }
+        };
+        if let (Some(counter), Some(on)) = (counter, on) {
+            return Some(RuleMod::CountersAdded {
+                counter,
+                on,
+                extra: 1,
+            });
+        }
+    }
     // Trinisphere (CR 601.2f).
     if let Some(rest) = l.strip_prefix("each spell that would cost less than ")
         && let Some((n, tail)) = rest.split_once(" mana to cast costs ")
@@ -11097,6 +11165,14 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         {
             *c = probe;
             return Some(Keyword::Protection(f));
+        }
+        // "protection from each color" (Akroma's Will; CR 702.16a): from
+        // anything with any color.
+        if c.lit("each color") {
+            return Some(Keyword::Protection(ObjectFilter {
+                color: Some("WUBRG".into()),
+                ..ObjectFilter::default()
+            }));
         }
         let i = COLORS.iter().position(|(w, _)| c.word(w.as_ref()))?;
         return Some(Keyword::Protection(ObjectFilter {

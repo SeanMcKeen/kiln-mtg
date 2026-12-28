@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Akroma's Will: with a commander, both modes: creatures you control gain flying, double strike, lifelink and protection from each color (CR 700.2, 702.4b, 702.15b)"
+cr: ["700.2", "702.4b", "702.15b", "702.16b"]
+verifies: ["Akroma's Will"]
+players:
+  - battlefield: [Memnite, Plains, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Akroma's Will", Lightning Bolt]
+    commanders: [{ card: "Thrasios, Triton Hero", zone: battlefield }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Akroma's Will"
+  - choose: "Mode 1"
+  - choose: "Mode 2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - check:
+      decision:
+        player: P1
+        kind: choose_target
+        options_exclude: ["Target Memnite (P1)"]
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Thrasios, Triton Hero doesn't attack"
+  - choose: "Memnite attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15, P1: 22 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mauhúr, Uruk-hai Captain: +1/+1 counters put on an Army, Goblin or Orc you control: that many plus one +1/+1 counters (CR 614.1a)"
+cr: ["614.1a", "122.6", "616.1"]
+verifies: ["Mauhúr, Uruk-hai Captain"]
+players:
+  - battlefield: ["Mauhúr, Uruk-hai Captain", Grizzly Bears, Forest]
+    hand: [Battlegrowth]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Battlegrowth"
+  - choose: "Target Mauhúr, Uruk-hai Captain (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  counters: { "Mauhúr, Uruk-hai Captain": { "+1/+1": 2 }, "Grizzly Bears": {} }

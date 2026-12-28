@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ozolith, the Shattered Spire: {1}{G}, {T}: put a +1/+1 counter on target artifact or creature you control; it gets that many plus one (CR 614.1a, 602.5d)"
+cr: ["614.1a", "122.6", "616.1"]
+verifies: ["Ozolith, the Shattered Spire"]
+players:
+  - battlefield: ["Ozolith, the Shattered Spire", Memnite, Forest, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ozolith, the Shattered Spire ability 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 2 } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Yoshimaru, Beloved Companion: +1/+1 counters put on a creature you control: that many plus one +1/+1 counters (CR 614.1a)"
+cr: ["614.1a", "122.6", "616.1"]
+verifies: ["Yoshimaru, Beloved Companion"]
+players:
+  - battlefield: ["Yoshimaru, Beloved Companion", Grizzly Bears, Forest]
+    hand: [Battlegrowth]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Battlegrowth"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  counters: { "Grizzly Bears": { "+1/+1": 2 } }

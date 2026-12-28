@@ -259,6 +259,15 @@ pub(crate) enum Frame {
         tapped: bool,
         attacking: bool,
     },
+    /// Putting `n` counters of `kind` on `id` while replacements that
+    /// multiply and add both apply: its controller picks the next one (CR
+    /// 616.1). `left`: (source, definition, ability, amount, multiplies).
+    CounterOrder {
+        id: ObjectId,
+        kind: kiln_cards::ir::CounterKind,
+        n: u32,
+        left: Vec<(ObjectId, DefId, u8, u32, bool)>,
+    },
     /// Voting on the `Vote` at `node`: `voters[next]` votes next; `extra`
     /// when that vote is the controller's additional one (CR 701.38).
     Vote {
@@ -1344,6 +1353,22 @@ impl Game {
                     attacking,
                 });
             }
+            // CR 616.1: the chosen counter replacement applies first.
+            (
+                Frame::CounterOrder {
+                    id,
+                    kind,
+                    mut n,
+                    mut left,
+                },
+                DecisionKind::ChooseReplacement { .. },
+            ) => {
+                if option < left.len() {
+                    let r = left.remove(option);
+                    n = crate::counters::apply_counter_rep(n, &r);
+                }
+                t.frames.push(Frame::CounterOrder { id, kind, n, left });
+            }
             (
                 Frame::RemoveCountersAmong { who, filter, left },
                 DecisionKind::RemoveCounterAmong { options },
@@ -1591,6 +1616,31 @@ impl Game {
                 let made = self.create_tokens_raw(def, player, n);
                 self.create_extra_tokens(player, &extra);
                 self.after_tokens(t, &made, remember.as_ref(), tapped, attacking);
+                Flow::Continue
+            }
+            Frame::CounterOrder {
+                id,
+                kind,
+                mut n,
+                left,
+            } => {
+                if left.iter().any(|r| r.4)
+                    && left.iter().any(|r| !r.4)
+                    && let Some(player) = self.obj(id).map(|o| o.controller)
+                {
+                    let options = left.iter().map(|r| (r.0, r.1, r.2)).collect();
+                    t.frames.push(Frame::CounterOrder { id, kind, n, left });
+                    return Flow::Decide(
+                        player,
+                        DecisionKind::ChooseReplacement { options },
+                        "616.1",
+                    );
+                }
+                // One kind left: any order gives the same count.
+                for r in &left {
+                    n = crate::counters::apply_counter_rep(n, r);
+                }
+                self.add_counters_raw(id, kind, n);
                 Flow::Continue
             }
             Frame::RemoveCountersAmong { who, filter, left } => {
@@ -5244,7 +5294,24 @@ impl Game {
                     return Flow::Continue;
                 }
                 for id in self.set_now(&t.ctx, what) {
-                    self.add_counters(id, *counter, n);
+                    // CR 616.1: the permanent's controller orders a
+                    // multiplier and an addition (Doubling Season and
+                    // Hardened Scales).
+                    let left = if n > 0 {
+                        self.counter_replacements(id, *counter)
+                    } else {
+                        Vec::new()
+                    };
+                    if left.iter().any(|r| r.4) && left.iter().any(|r| !r.4) {
+                        t.frames.push(Frame::CounterOrder {
+                            id,
+                            kind: *counter,
+                            n,
+                            left,
+                        });
+                    } else {
+                        self.add_counters(id, *counter, n);
+                    }
                 }
             }
             Effect::RemoveCounters {

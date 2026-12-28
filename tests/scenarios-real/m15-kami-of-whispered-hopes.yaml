@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kami of Whispered Hopes: +1/+1 counters put on a permanent you control: that many plus one +1/+1 counters (CR 614.1a)"
+cr: ["614.1a", "122.6", "616.1"]
+verifies: ["Kami of Whispered Hopes"]
+players:
+  - battlefield: [Kami of Whispered Hopes, Grizzly Bears, Forest]
+    hand: [Battlegrowth]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Battlegrowth"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  counters: { "Grizzly Bears": { "+1/+1": 2 } }

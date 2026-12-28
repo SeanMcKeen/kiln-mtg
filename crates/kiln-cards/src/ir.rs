@@ -1287,6 +1287,15 @@ pub enum RuleMod {
         on: ObjectFilter,
         factor: u32,
     },
+    /// "If one or more [counter] counters would be put on a [filter],
+    /// that many plus one … are put on it instead" (Hardened Scales, Kami
+    /// of Whispered Hopes; CR 614.1a). `counter` is any kind when absent.
+    CountersAdded {
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        counter: Option<CounterKind>,
+        on: ObjectFilter,
+        extra: u32,
+    },
     /// "If you would gain life, you gain twice that much life instead"
     /// (Boon Reflection).
     LifeGainMultiplied(u32),

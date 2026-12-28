@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mowu, Loyal Companion: another creature gets just the one counter (CR 614.1a)"
+cr: ["614.1a", "122.6", "616.1"]
+verifies: ["Mowu, Loyal Companion"]
+players:
+  - battlefield: ["Mowu, Loyal Companion", Grizzly Bears, Forest]
+    hand: [Battlegrowth]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Battlegrowth"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  counters: { "Grizzly Bears": { "+1/+1": 1 } }

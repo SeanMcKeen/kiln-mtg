@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hardened Scales and Doubling Season: Doubling Season first gives 1x2+1 (CR 616.1)"
+cr: ["614.1a", "122.6", "616.1"]
+verifies: ["Hardened Scales"]
+players:
+  - battlefield: [Hardened Scales, Doubling Season, Grizzly Bears, Forest]
+    hand: [Battlegrowth]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Battlegrowth"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Apply Doubling Season ability 2"
+expect:
+  counters: { "Grizzly Bears": { "+1/+1": 3 } }
