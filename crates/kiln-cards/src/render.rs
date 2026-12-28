@@ -6379,6 +6379,9 @@ fn trigger_raw(tr: &Trigger) -> String {
             "when ~ enters or leaves the battlefield".into()
         }
         Trigger::Dies(f) if f.this => "when ~ dies".into(),
+        Trigger::Dies(f) if f.dealt_damage_by_this => {
+            "whenever a creature dealt damage by ~ this turn dies".into()
+        }
         Trigger::Attacks(f) if f.this => "whenever ~ attacks".into(),
         Trigger::Attacks(f) if f.attached => {
             format!("whenever {} attacks", filter_phrase(f, false))

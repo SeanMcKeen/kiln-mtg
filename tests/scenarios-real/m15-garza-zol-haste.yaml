@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Garza Zol, Plague Queen: haste, flying; combat damage to a player, you may draw a card (CR 702.10b, 510.2)"
+cr: ["702.10b", "510.2"]
+verifies: ["Garza Zol, Plague Queen"]
+players:
+  - battlefield: [Island, Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Garza Zol, Plague Queen"]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Garza Zol, Plague Queen"
+  - choose: "Pay with Island, Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Garza Zol, Plague Queen attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 15 }
+  zones: { P1.hand: [Memnite] }

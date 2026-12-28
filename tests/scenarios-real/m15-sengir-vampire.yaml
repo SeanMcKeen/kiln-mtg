@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Sengir Vampire: flying (Hill Giant can't block it); whenever a creature it dealt damage to this turn dies, it gets a +1/+1 counter (CR 702.9b, 603.10a)"
+cr: ["702.9b", "603.10a"]
+verifies: [Sengir Vampire]
+players:
+  - battlefield: [Sengir Vampire]
+  - battlefield: [Hill Giant, Ornithopter]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Sengir Vampire attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_exclude: ["Hill Giant blocks Sengir Vampire (P1)"] } }
+  - { player: P2, choose: "Ornithopter blocks Sengir Vampire (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Sengir Vampire: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Ornithopter] }

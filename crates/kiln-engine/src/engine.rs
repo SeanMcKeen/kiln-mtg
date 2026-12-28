@@ -462,6 +462,9 @@ pub struct Game {
     /// Players who attacked with one or more creatures this turn (raid,
     /// CR 207.2c).
     pub(crate) attacked_this_turn: Vec<PlayerId>,
+    /// (source, creature) pairs: the source dealt the creature damage this
+    /// turn (Sengir Vampire; CR 120.1). Only kept when a card asks.
+    pub(crate) damaged_by: Vec<(ObjectId, ObjectId)>,
     /// Each battle's protector (CR 310.8).
     pub(crate) protectors: Vec<(ObjectId, PlayerId)>,
     /// Cards encoded on creatures: (card in exile, creature) (CR 702.99c).
@@ -762,6 +765,7 @@ impl Game {
             class_levels: Vec::new(),
             tapped_this_turn: Vec::new(),
             attacked_this_turn: Vec::new(),
+            damaged_by: Vec::new(),
             protectors: Vec::new(),
             encoded: Vec::new(),
             regen_shields: Vec::new(),
@@ -1306,6 +1310,9 @@ impl Game {
         }
         if !self.tapped_this_turn.is_empty() {
             self.tapped_this_turn.hash(&mut h);
+        }
+        if !self.damaged_by.is_empty() {
+            self.damaged_by.hash(&mut h);
         }
         if !self.attacked_this_turn.is_empty() {
             self.attacked_this_turn.hash(&mut h);
@@ -3593,6 +3600,7 @@ impl Game {
         self.entered_this_turn.clear();
         self.tapped_this_turn.clear();
         self.attacked_this_turn.clear();
+        self.damaged_by.clear();
         self.triggered_this_turn.clear();
         self.resolved_this_turn.clear();
         self.convoked.clear();
@@ -4351,6 +4359,16 @@ impl Game {
     pub(crate) fn any_mana_permitted(&self, id: ObjectId, p: PlayerId) -> bool {
         self.live_permissions()
             .any(|x| x.card == id && x.player == p && x.any_mana)
+    }
+
+    /// Records that `source` dealt damage to creature `id` this turn (CR 120.1).
+    fn note_damaged_by(&mut self, source: ObjectId, id: ObjectId) {
+        if self.pool.tracks_damaged_by()
+            && self.is_creature(id)
+            && !self.damaged_by.contains(&(source, id))
+        {
+            self.damaged_by.push((source, id));
+        }
     }
 
     /// CR 702.138a: the extra cost of casting card `id` from `p`'s graveyard
@@ -5652,6 +5670,7 @@ impl Game {
                     && self.obj(id).is_some_and(|o| o.zone == ZoneId::Battlefield)
                 {
                     self.add_counters(id, ir::CounterKind::MinusOne, amount);
+                    self.note_damaged_by(source, id);
                     if kw.has(Keywords::DEATHTOUCH)
                         && let Some(o) = self.objects.get_mut(id)
                     {
@@ -5680,6 +5699,7 @@ impl Game {
                 if kw.has(Keywords::DEATHTOUCH) {
                     o.deathtouch_damage = true;
                 }
+                self.note_damaged_by(source, id);
                 self.log(Event::Damage {
                     source,
                     target,

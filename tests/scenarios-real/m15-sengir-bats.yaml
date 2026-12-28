@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sengir Bats: flying; whenever a creature it dealt damage to this turn dies, it gets a +1/+1 counter (CR 702.9b, 603.10a)"
+cr: ["702.9b", "603.10a"]
+verifies: [Sengir Bats]
+players:
+  - battlefield: [Sengir Bats]
+  - battlefield: [Birds of Paradise]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Sengir Bats attacks P2"
+  - pass_all
+  - { player: P2, choose: "Birds of Paradise blocks Sengir Bats (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Sengir Bats: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Birds of Paradise] }

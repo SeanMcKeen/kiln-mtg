@@ -11480,6 +11480,13 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         Trigger::AnyOf(vec![Trigger::Enters(this.clone()), Trigger::Dies(this)])
     } else if c.lit("~ enters") {
         Trigger::Enters(this)
+    } else if c.lit("a creature dealt damage by ~ this turn dies") {
+        // Sengir Vampire (CR 120.1, 700.4).
+        Trigger::Dies(ObjectFilter {
+            types: vec!["creature".into()],
+            dealt_damage_by_this: true,
+            ..ObjectFilter::default()
+        })
     } else if c.lit("~ dies") || c.lit("~ is put into a graveyard from the battlefield") {
         // CR 700.4: "dies" means "is put into a graveyard from the battlefield".
         Trigger::Dies(this)

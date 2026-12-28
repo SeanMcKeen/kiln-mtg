@@ -3300,6 +3300,9 @@ pub struct ObjectFilter {
     /// Only this object.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub this: bool,
+    /// "a creature dealt damage by ~ this turn" (Sengir Vampire; CR 120.1).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dealt_damage_by_this: bool,
     /// "that convoked ~": tapped to pay for this spell's convoke (CR 702.51a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub convoked: bool,

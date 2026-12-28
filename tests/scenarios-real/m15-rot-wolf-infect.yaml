@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rot Wolf: infect deals damage to creatures as -1/-1 counters (CR 702.90b)"
+cr: ["702.90b", "120.3d"]
+verifies: [Rot Wolf]
+players:
+  - battlefield: [Rot Wolf]
+  - battlefield: [Craw Wurm]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Rot Wolf attacks P2"
+  - pass_all
+  - { player: P2, choose: "Craw Wurm blocks Rot Wolf (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Craw Wurm: { "-1/-1": 2 } }
+  pt: { Craw Wurm: [4, 2] }

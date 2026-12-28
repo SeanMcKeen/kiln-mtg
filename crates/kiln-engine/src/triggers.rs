@@ -953,6 +953,10 @@ impl Game {
                 if matches!(trigger, Trigger::Dies(_)) && !matches!(to, ZoneId::Graveyard(_)) {
                     return None;
                 }
+                // "a creature dealt damage by ~ this turn" (CR 120.1).
+                if f.dealt_damage_by_this && !self.damaged_by.contains(&(source, *old)) {
+                    return None;
+                }
                 if matches!(trigger, Trigger::Exiled(_)) && *to != ZoneId::Exile {
                     return None;
                 }

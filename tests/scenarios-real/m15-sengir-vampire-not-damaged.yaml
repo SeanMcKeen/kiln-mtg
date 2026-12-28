@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sengir Vampire: a creature it didn't damage dying gives no counter (CR 120.1)"
+cr: ["120.1", "603.2"]
+verifies: [Sengir Vampire]
+players:
+  - battlefield: [Sengir Vampire, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  counters: { Sengir Vampire: { "+1/+1": 0 } }
+  zones: { P2.graveyard: [Memnite] }

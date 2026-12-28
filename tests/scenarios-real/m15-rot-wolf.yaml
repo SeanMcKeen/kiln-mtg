@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rot Wolf: its infect damage kills Memnite; whenever a creature it dealt damage to this turn dies, you may draw a card (CR 702.90b, 603.10a)"
+cr: ["702.90b", "603.10a"]
+verifies: [Rot Wolf]
+players:
+  - battlefield: [Rot Wolf]
+    library: [Ornithopter]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Rot Wolf attacks P2"
+  - pass_all
+  - { player: P2, choose: "Memnite blocks Rot Wolf (P1)" }
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Ornithopter], P2.graveyard: [Memnite] }

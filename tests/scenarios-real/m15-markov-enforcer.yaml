@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Markov Enforcer: when it enters it fights a creature; whenever a creature it dealt damage to this turn dies, create a Blood token (CR 701.14a, 603.10a)"
+cr: ["701.14a", "603.10a"]
+verifies: [Markov Enforcer]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Markov Enforcer]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Markov Enforcer"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Markov Enforcer, Blood] }
+  pt: { Markov Enforcer: [6, 6] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Blood Cultist: {T}: 1 damage to target creature; whenever a creature it dealt damage to this turn dies, it gets a +1/+1 counter (CR 120.1, 603.10a)"
+cr: ["120.1", "603.10a"]
+verifies: [Blood Cultist]
+players:
+  - battlefield: [Blood Cultist]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blood Cultist ability 1"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Blood Cultist: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Memnite] }

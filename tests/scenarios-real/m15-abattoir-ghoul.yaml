@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Abattoir Ghoul: first strike kills the blocker first; whenever a creature it dealt damage to this turn dies, you gain life equal to its toughness (CR 702.7b, 603.10a)"
+cr: ["702.7b", "603.10a"]
+verifies: [Abattoir Ghoul]
+players:
+  - battlefield: [Abattoir Ghoul]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Abattoir Ghoul attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Abattoir Ghoul (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Abattoir Ghoul] }

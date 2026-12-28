@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vampiric Dragon: {1}{R}: 1 damage to target creature; whenever a creature it dealt damage to this turn dies, it gets a +1/+1 counter (CR 602.2, 603.10a)"
+cr: ["602.2", "603.10a"]
+verifies: [Vampiric Dragon]
+players:
+  - battlefield: [Vampiric Dragon, Mountain, Test Wastes]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vampiric Dragon ability 3"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Vampiric Dragon: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Memnite] }

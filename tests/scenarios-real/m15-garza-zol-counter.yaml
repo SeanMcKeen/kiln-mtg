@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Garza Zol, Plague Queen: whenever a creature it dealt damage to this turn dies, it gets a +1/+1 counter (CR 603.10a)"
+cr: ["120.1", "603.10a"]
+verifies: ["Garza Zol, Plague Queen"]
+players:
+  - battlefield: ["Garza Zol, Plague Queen"]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Garza Zol, Plague Queen attacks P2"
+  - pass_all
+  - { player: P2, choose: "Ornithopter blocks Garza Zol, Plague Queen (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Garza Zol, Plague Queen": { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Ornithopter] }

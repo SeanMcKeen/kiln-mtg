@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Vampiric Sliver: Slivers have \"whenever a creature this creature dealt damage to this turn dies, put a +1/+1 counter on this creature\" (CR 603.10a, 613.1f)"
+cr: ["603.10a", "613.1f"]
+verifies: [Vampiric Sliver]
+players:
+  - battlefield: [Vampiric Sliver]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Vampiric Sliver attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Vampiric Sliver (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Vampiric Sliver: { "+1/+1": 1 } }
+  zones: { P2.graveyard: [Grizzly Bears] }
