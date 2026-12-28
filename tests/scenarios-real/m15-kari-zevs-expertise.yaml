@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kari Zev's Expertise: gain control of target creature until end of turn; untap it; haste (CR 613.1b)"
+cr: ["613.1b", "702.10b"]
+verifies: ["Kari Zev's Expertise"]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes]
+    hand: ["Kari Zev's Expertise"]
+  - battlefield: [{ card: Serra Angel, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kari Zev's Expertise"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Test Wastes, Serra Angel] }
+  tapped: { Serra Angel: false }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Claws of Gix: {1}, sacrifice a permanent: you gain 1 life (CR 602.2, 701.21a)"
+cr: ["602.2", "701.21a"]
+verifies: [Claws of Gix]
+players:
+  - battlefield: [Claws of Gix, Test Wastes, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Claws of Gix ability 1"
+  - choose: "Pay with Test Wastes"
+  - choose: "Sacrifice Memnite (P1)"
+  - pass_all
+expect:
+  life: { P1: 21 }
+  zones: { P1.graveyard: [Memnite] }

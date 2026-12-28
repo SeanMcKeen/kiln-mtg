@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Old One Eye: when it enters, create a 5/5 green Tyranid (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Old One Eye]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Old One Eye]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Old One Eye"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Tyranid Token: [5, 5] }

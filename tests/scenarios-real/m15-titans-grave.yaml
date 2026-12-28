@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Titan's Grave: {2}{B}{G}, {T}: surveil 1 (CR 701.25a)"
+cr: ["701.25a", "602.2"]
+verifies: ["Titan's Grave"]
+players:
+  - battlefield: ["Titan's Grave", Swamp, Forest, Test Wastes, Test Wastes]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Titan's Grave ability 3"
+  - choose: "Pay with Swamp, Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Island"
+expect:
+  zones: { P1.graveyard: [Island] }

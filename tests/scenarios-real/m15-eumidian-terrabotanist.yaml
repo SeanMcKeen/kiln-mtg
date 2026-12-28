@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Eumidian Terrabotanist: landfall: you gain 1 life (CR 207.2c)"
+cr: ["207.2c", "119.3"]
+verifies: [Eumidian Terrabotanist]
+players:
+  - battlefield: [Eumidian Terrabotanist]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+expect:
+  life: { P1: 21 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eye of Vecna: when it enters, you draw a card and lose 2 life (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Eye of Vecna]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Eye of Vecna]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eye of Vecna"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P1: 18 }

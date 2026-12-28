@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Nightveil Sprite: whenever it attacks, surveil 1 (CR 701.25a, 508.1m)"
+cr: ["701.25a", "508.1m"]
+verifies: [Nightveil Sprite]
+players:
+  - battlefield: [Nightveil Sprite]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Nightveil Sprite attacks P2"
+  - pass_all
+  - choose: "Put into graveyard Island"
+expect:
+  zones: { P1.graveyard: [Island] }

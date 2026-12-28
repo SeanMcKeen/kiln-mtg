@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Norn's Wellspring: whenever a creature you control dies, scry 1 and put an oil counter on it (CR 603.6c)"
+cr: ["603.6c", "701.22a"]
+verifies: ["Norn's Wellspring"]
+players:
+  - battlefield: ["Norn's Wellspring", Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Put on bottom Island"
+expect:
+  counters: { "Norn's Wellspring": { oil: 1 } }
+  library_top: { P1: [Swamp] }

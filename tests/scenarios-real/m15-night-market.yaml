@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Night Market: enters tapped; as it enters, choose a color (CR 614.12)"
+cr: ["614.12", "106.4"]
+verifies: [Night Market]
+players:
+  - hand: [Night Market]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Night Market"
+  - choose: "Choose Black"
+  - check: { tapped: { Night Market: true } }
+expect:
+  zones: { P1.battlefield: [Night Market] }

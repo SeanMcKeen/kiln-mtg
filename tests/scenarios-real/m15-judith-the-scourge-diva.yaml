@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Judith, the Scourge Diva: other creatures you control get +1/+0; a nontoken creature dying deals 1 damage (CR 613.4c, 603.6c)"
+cr: ["613.4c", "603.6c"]
+verifies: ["Judith, the Scourge Diva"]
+players:
+  - battlefield: ["Judith, the Scourge Diva", Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Grizzly Bears: [3, 2] } }
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

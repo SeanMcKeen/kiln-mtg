@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ruthless Winnower: at the beginning of each player's upkeep, that player sacrifices a non-Elf creature (CR 503.1a, 701.21a)"
+cr: ["503.1a", "701.21a"]
+verifies: [Ruthless Winnower]
+players:
+  - battlefield: [Ruthless Winnower, Grizzly Bears]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears], P1.battlefield: [Ruthless Winnower] }

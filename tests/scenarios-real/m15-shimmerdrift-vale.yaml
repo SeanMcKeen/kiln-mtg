@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Shimmerdrift Vale: enters tapped; as it enters, choose a color (CR 614.12)"
+cr: ["614.12", "106.4"]
+verifies: [Shimmerdrift Vale]
+players:
+  - hand: [Shimmerdrift Vale]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Shimmerdrift Vale"
+  - choose: "Choose Green"
+  - check: { tapped: { Shimmerdrift Vale: true } }
+expect:
+  zones: { P1.battlefield: [Shimmerdrift Vale] }

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Emmara, Soul of the Accord: whenever Emmara becomes tapped, create a 1/1 Soldier with lifelink (CR 603.2)"
+cr: ["603.2", "508.1f"]
+verifies: ["Emmara, Soul of the Accord"]
+players:
+  - battlefield: ["Emmara, Soul of the Accord"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Emmara, Soul of the Accord attacks P2"
+  - pass_all
+expect:
+  pt: { Soldier Token: [1, 1] }

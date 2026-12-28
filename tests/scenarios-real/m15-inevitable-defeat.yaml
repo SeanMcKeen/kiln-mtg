@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Inevitable Defeat: exile target nonland permanent; its controller loses 3 life and you gain 3 (CR 406.3)"
+cr: ["406.3", "119.3"]
+verifies: [Inevitable Defeat]
+players:
+  - battlefield: [Mountain, Plains, Swamp, Test Wastes]
+    hand: [Inevitable Defeat]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inevitable Defeat"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Plains, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }
+  life: { P1: 23, P2: 17 }

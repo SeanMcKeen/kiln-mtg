@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Space-Time Anomaly: target player mills cards equal to your life total (CR 701.17a)"
+cr: ["701.17a", "608.2h"]
+verifies: [Space-Time Anomaly]
+players:
+  - life: 3
+    battlefield: [Plains, Island, Test Wastes, Test Wastes]
+    hand: [Space-Time Anomaly]
+  - library: [Island, Swamp, Forest, Plains, Mountain]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Space-Time Anomaly"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.library: [Plains, Mountain] }

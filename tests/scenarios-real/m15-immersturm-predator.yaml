@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Immersturm Predator: whenever it becomes tapped, exile up to one target card from a graveyard and put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "406.3"]
+verifies: [Immersturm Predator]
+players:
+  - battlefield: [Immersturm Predator]
+  - battlefield: []
+    graveyard: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Immersturm Predator attacks P2"
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }
+  counters: { Immersturm Predator: { "+1/+1": 1 } }

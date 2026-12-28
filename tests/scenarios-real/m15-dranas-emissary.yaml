@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Drana's Emissary: at the beginning of your upkeep, each opponent loses 1 life and you gain 1 life (CR 503.1a)"
+cr: ["503.1a", "119.3"]
+verifies: ["Drana's Emissary"]
+players:
+  - battlefield: ["Drana's Emissary"]
+    library: [Island, Swamp]
+  - battlefield: []
+turn: { number: 2, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

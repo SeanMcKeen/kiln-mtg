@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Gadwick, the Wizened: when Gadwick enters, draw X cards (CR 107.3m)"
+cr: ["107.3m", "121.1"]
+verifies: ["Gadwick, the Wizened"]
+players:
+  - battlefield: [Island, Island, Island, Test Wastes, Test Wastes]
+    hand: ["Gadwick, the Wizened"]
+    library: [Memnite, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gadwick, the Wizened"
+  - choose: "Choose 2"
+  - choose: "Pay with Island, Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Swamp] }

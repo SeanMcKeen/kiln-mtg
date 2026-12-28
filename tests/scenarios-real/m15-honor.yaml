@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Honor: put a +1/+1 counter on target creature; draw a card (CR 122.1)"
+cr: ["122.1", "121.1"]
+verifies: [Honor]
+players:
+  - battlefield: [Plains, Memnite]
+    hand: [Honor]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Honor"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  zones: { P1.hand: [Island] }

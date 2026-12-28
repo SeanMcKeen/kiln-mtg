@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dogged Detective: when it enters, surveil 2 (CR 701.25a)"
+cr: ["701.25a", "603.2"]
+verifies: [Dogged Detective]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Dogged Detective]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dogged Detective"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Put into graveyard Island"
+  - choose: "Put into graveyard Swamp"
+expect:
+  zones: { P1.graveyard: [Island, Swamp] }
+  library_top: { P1: [Forest] }

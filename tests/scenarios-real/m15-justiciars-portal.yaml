@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Justiciar's Portal: exile target creature you control, return it; it gains first strike (CR 406.3, 400.7)"
+cr: ["406.3", "400.7"]
+verifies: ["Justiciar's Portal"]
+players:
+  - battlefield: [Plains, Test Wastes, { card: Memnite, tapped: true }]
+    hand: ["Justiciar's Portal"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Justiciar's Portal"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Memnite: false }

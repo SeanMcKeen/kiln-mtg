@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Daydream: exile target creature you control, return it with a +1/+1 counter (CR 406.3, 122.6)"
+cr: ["406.3", "122.6"]
+verifies: [Daydream]
+players:
+  - battlefield: [Plains, { card: Memnite, tapped: true }]
+    hand: [Daydream]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Daydream"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }
+  tapped: { Memnite: false }

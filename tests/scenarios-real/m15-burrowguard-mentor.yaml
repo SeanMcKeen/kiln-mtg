@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Burrowguard Mentor: power and toughness each equal the number of creatures you control (CR 604.3)"
+cr: ["604.3", "208.2"]
+verifies: [Burrowguard Mentor]
+players:
+  - battlefield: [Burrowguard Mentor, Memnite, Ornithopter]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Burrowguard Mentor: [3, 3] }

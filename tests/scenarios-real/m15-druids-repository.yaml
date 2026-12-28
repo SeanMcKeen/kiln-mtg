@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Druids' Repository: whenever a creature you control attacks, put a charge counter on it (CR 508.1m)"
+cr: ["508.1m", "122.1"]
+verifies: ["Druids' Repository"]
+players:
+  - battlefield: ["Druids' Repository", Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  counters: { "Druids' Repository": { charge: 1 } }

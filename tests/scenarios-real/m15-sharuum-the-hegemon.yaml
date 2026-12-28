@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sharuum the Hegemon: when Sharuum enters, you may return target artifact card from your graveyard to the battlefield (CR 603.2)"
+cr: ["603.2", "115.1"]
+verifies: [Sharuum the Hegemon]
+players:
+  - battlefield: [Plains, Island, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Sharuum the Hegemon]
+    graveyard: [Liquimetal Coating]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sharuum the Hegemon"
+  - choose: "Pay with Plains, Island, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Liquimetal Coating"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Plains, Island, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Sharuum the Hegemon, Liquimetal Coating] }

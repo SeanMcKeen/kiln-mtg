@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Radha, Heir to Keld: whenever Radha attacks, you may add {R}{R} (CR 508.1m, 106.4)"
+cr: ["508.1m", "106.4"]
+verifies: ["Radha, Heir to Keld"]
+players:
+  - battlefield: ["Radha, Heir to Keld"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Radha, Heir to Keld attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  pool: { P1: "{R}{R}" }

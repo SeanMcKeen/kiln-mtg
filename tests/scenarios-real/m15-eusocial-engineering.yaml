@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Eusocial Engineering: landfall: create a 2/2 Robot artifact creature (CR 207.2c)"
+cr: ["207.2c", "111.1"]
+verifies: [Eusocial Engineering]
+players:
+  - battlefield: [Eusocial Engineering]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+expect:
+  pt: { Robot Token: [2, 2] }
