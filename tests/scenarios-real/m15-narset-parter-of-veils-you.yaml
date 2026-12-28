@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Narset, Parter of Veils: its controller isn't limited (CR 101.2)"
+cr: ["101.2", "121.1"]
+verifies: ["Narset, Parter of Veils"]
+players:
+  - battlefield: [{ card: "Narset, Parter of Veils", counters: { loyalty: 5 } }, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Inspiration]
+    library: [Memnite, Ornithopter, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inspiration"
+  - choose: "Target P1"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.library: [Island] }

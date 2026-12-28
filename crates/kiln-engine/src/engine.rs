@@ -2312,12 +2312,19 @@ impl Game {
         // library doesn't matter either.
         if self.pool.has_rule_statics()
             && self.drawn_this_turn.iter().any(|(q, _)| *q == p)
-            && self.active_rule_statics().iter().any(|(_, _, e)| {
-                matches!(
-                    e,
-                    kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::OneDrawEachTurn)
-                )
-            })
+            && self
+                .active_rule_statics()
+                .iter()
+                .any(|(_, controller, e)| match e {
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::OneDrawEachTurn,
+                    ) => true,
+                    // Narset, Parter of Veils: only its controller's opponents.
+                    kiln_cards::ir::StaticEffect::Rule(
+                        kiln_cards::ir::RuleMod::OpponentsOneDrawEachTurn,
+                    ) => *controller != p,
+                    _ => false,
+                })
         {
             return;
         }

@@ -5115,6 +5115,7 @@ impl CardPool {
                     || j.contains("\"most_spells_cast_by_an_opponent\"")
                     || j.contains("\"one_spell_each_turn\"")
                     || j.contains("\"one_draw_each_turn\"")
+                    || j.contains("\"opponents_one_draw_each_turn\"")
                     || j.contains("\"one_noncreature_spell_each_turn\"")
                     || j.contains("\"one_nonartifact_spell_each_turn\"")
                     || j.contains("\"second_each_turn\"")

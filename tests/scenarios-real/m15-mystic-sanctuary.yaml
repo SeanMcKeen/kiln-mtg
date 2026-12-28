@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mystic Sanctuary: with three other Islands it enters untapped, and when it enters untapped, you may put target instant or sorcery card from your graveyard on top of your library (CR 614.1c, 603.2)"
+cr: ["614.1c", "603.2", "110.5"]
+verifies: ["Mystic Sanctuary"]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: ["Mystic Sanctuary"]
+    graveyard: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Mystic Sanctuary"
+  - choose: "Target Lightning Bolt"
+  - pass_all
+  - choose: "Yes"
+expect:
+  library_top: { P1: [Lightning Bolt] }

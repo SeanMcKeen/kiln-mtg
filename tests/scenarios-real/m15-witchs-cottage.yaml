@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Witch's Cottage: with three other Swamps it enters untapped, and when it enters untapped, you may put target creature card from your graveyard on top of your library (CR 614.1c, 603.2)"
+cr: ["614.1c", "603.2", "110.5"]
+verifies: ["Witch's Cottage"]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: ["Witch's Cottage"]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Witch's Cottage"
+  - choose: "Target Grizzly Bears"
+  - pass_all
+  - choose: "Yes"
+expect:
+  library_top: { P1: [Grizzly Bears] }

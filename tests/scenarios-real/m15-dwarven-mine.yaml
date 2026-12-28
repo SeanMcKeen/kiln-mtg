@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dwarven Mine: with three other Mountains it enters untapped, and when it enters untapped, create a 1/1 red Dwarf creature token (CR 614.1c, 603.2)"
+cr: ["614.1c", "603.2", "110.5"]
+verifies: ["Dwarven Mine"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: ["Dwarven Mine"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Dwarven Mine"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Dwarven Mine, Dwarf Token] }

@@ -6329,6 +6329,7 @@ fn trigger(tr: &Trigger) -> String {
 fn trigger_raw(tr: &Trigger) -> String {
     match tr {
         Trigger::State(c) => format!("when {}", activation_phrase(c)),
+        Trigger::Enters(f) if f.this && f.tapped == Some(false) => "when ~ enters untapped".into(),
         Trigger::Enters(f) if f.this => "when ~ enters".into(),
         Trigger::PlayerAttacksWith { by, with, at_least } => {
             let s = rel_subject(*by);
@@ -7700,6 +7701,9 @@ fn static_effect(s: &StaticEffect) -> String {
         } => "for each {b} in a cost, you may pay 2 life rather than pay that mana".into(),
         StaticEffect::Rule(RuleMod::OneSpellEachTurn) => {
             "each player can't cast more than one spell each turn".into()
+        }
+        StaticEffect::Rule(RuleMod::OpponentsOneDrawEachTurn) => {
+            "each opponent can't draw more than one card each turn".into()
         }
         StaticEffect::Rule(RuleMod::OneDrawEachTurn) => {
             "each player can't draw more than one card each turn".into()

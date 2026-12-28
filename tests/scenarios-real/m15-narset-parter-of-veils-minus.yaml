@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Narset, Parter of Veils: −2: look at the top four, you may put a noncreature, nonland card into your hand, the rest on the bottom (CR 701.19a)"
+cr: ["606.3", "401.4"]
+verifies: ["Narset, Parter of Veils"]
+players:
+  - battlefield: [{ card: "Narset, Parter of Veils", counters: { loyalty: 5 } }]
+    library: [Memnite, Lightning Bolt, Island, Grizzly Bears, Ornithopter]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Narset, Parter of Veils ability 2"
+  - pass_all
+  - choose: "Take Lightning Bolt"
+expect:
+  zones: { P1.hand: [Lightning Bolt] }
+  library_top: { P1: [Ornithopter] }
+  counters: { "Narset, Parter of Veils": { loyalty: 3 } }

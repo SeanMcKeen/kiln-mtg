@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Idyllic Grange: with three other Plainss it enters untapped, and when it enters untapped, put a +1/+1 counter on target creature you control (CR 614.1c, 603.2)"
+cr: ["614.1c", "603.2", "110.5"]
+verifies: ["Idyllic Grange"]
+players:
+  - battlefield: [Plains, Plains, Plains, Memnite]
+    hand: ["Idyllic Grange"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Idyllic Grange"
+  - choose: "Target Memnite (P1)"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

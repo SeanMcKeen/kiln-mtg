@@ -909,7 +909,8 @@ impl Game {
             ) => {
                 let o = self.obj(*id)?;
                 let ok = if f.this {
-                    *id == source
+                    // "When ~ enters untapped" (Mystic Sanctuary).
+                    *id == source && f.tapped.is_none_or(|t| o.tapped == t)
                 } else {
                     self.matches_filter(*id, f, you, Some(source))
                 };

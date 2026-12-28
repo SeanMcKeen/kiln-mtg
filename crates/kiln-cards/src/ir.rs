@@ -1166,6 +1166,9 @@ pub enum RuleMod {
     /// "Each player can't draw more than one card each turn" (Spirit of the
     /// Labyrinth; CR 121.1, 101.2): further draws don't happen.
     OneDrawEachTurn,
+    /// "Each opponent can't draw more than one card each turn" (Narset,
+    /// Parter of Veils; CR 101.2).
+    OpponentsOneDrawEachTurn,
     /// "Each player can't cast more than one noncreature spell each turn"
     /// (Deafening Silence).
     OneNoncreatureSpellEachTurn,

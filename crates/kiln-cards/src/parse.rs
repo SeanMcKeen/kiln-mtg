@@ -11695,6 +11695,12 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         }
     } else if c.lit("~ enters or dies") {
         Trigger::AnyOf(vec![Trigger::Enters(this.clone()), Trigger::Dies(this)])
+    } else if c.lit("~ enters untapped") {
+        // Mystic Sanctuary: it entered untapped (CR 110.5, 603.2).
+        Trigger::Enters(ObjectFilter {
+            tapped: Some(false),
+            ..this
+        })
     } else if c.lit("~ enters") {
         Trigger::Enters(this)
     } else if c.lit("a creature dealt damage by ~ this turn dies") {
@@ -13189,6 +13195,9 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         "each player can't draw more than one card each turn" => {
             return fixed(StaticEffect::Rule(RuleMod::OneDrawEachTurn));
+        }
+        "each opponent can't draw more than one card each turn" => {
+            return fixed(StaticEffect::Rule(RuleMod::OpponentsOneDrawEachTurn));
         }
         "each player can't cast more than one noncreature spell each turn" => {
             return fixed(StaticEffect::Rule(RuleMod::OneNoncreatureSpellEachTurn));
@@ -15167,7 +15176,12 @@ fn unless_condition(text: &str) -> Option<Condition> {
     let more = !fewer && c.lit(" or more");
     c.lit(" ");
     let (mut f, plural) = filter(&mut c)?;
-    if !c.done() || f.controller != PlayerRel::Any || plural != (n != 1 || more || fewer) {
+    // "Plains" is its own plural (Idyllic Grange).
+    let plains = f.subtypes == ["Plains"];
+    if !c.done()
+        || f.controller != PlayerRel::Any
+        || (plural != (n != 1 || more || fewer) && !plains)
+    {
         return None;
     }
     f.controller = controller;

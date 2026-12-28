@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Gingerbread Cabin: with three other Forests it enters untapped, and when it enters untapped, create a Food token (CR 614.1c, 603.2)"
+cr: ["614.1c", "603.2", "110.5"]
+verifies: ["Gingerbread Cabin"]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: ["Gingerbread Cabin"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Gingerbread Cabin"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Gingerbread Cabin, Food] }
