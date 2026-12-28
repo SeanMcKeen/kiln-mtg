@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Transmutation: switch target creature's power and toughness (CR 613.4d)"
+cr: ["613.4d"]
+verifies: [Transmutation]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Transmutation]
+  - battlefield: [Elite Vanguard]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Transmutation"
+  - choose: "Target Elite Vanguard (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Elite Vanguard: [1, 2] }

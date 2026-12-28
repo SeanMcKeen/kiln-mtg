@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Presence of the Wise: you gain 2 life for each card in your hand (CR 608.2h)"
+cr: ["608.2h", "119.3"]
+verifies: [Presence of the Wise]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes]
+    hand: [Presence of the Wise, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Presence of the Wise"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 24 }

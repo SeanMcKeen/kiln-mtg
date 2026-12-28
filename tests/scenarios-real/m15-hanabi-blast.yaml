@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hanabi Blast: 2 damage to any target; return it to its owner's hand, then discard a card at random (CR 120.3, 701.9b)"
+cr: ["120.3", "701.9b"]
+verifies: [Hanabi Blast]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes]
+    hand: [Hanabi Blast]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hanabi Blast"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Mountain, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P1.graveyard: [Hanabi Blast] }

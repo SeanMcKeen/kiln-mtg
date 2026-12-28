@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Secure Detention: when this Aura enters, create a 1/1 Soldier (CR 603.2, 111.1)"
+cr: ["603.2", "111.1"]
+verifies: [Secure Detention]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Secure Detention]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Secure Detention"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Soldier Token: [1, 1] }

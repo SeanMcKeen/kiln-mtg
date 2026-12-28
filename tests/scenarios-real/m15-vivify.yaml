@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vivify: target land becomes a 3/3 creature; it's still a land; draw a card (CR 613.1d, 205.1b)"
+cr: ["613.1d", "205.1b"]
+verifies: [Vivify]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Plains]
+    hand: [Vivify]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vivify"
+  - choose: "Target Plains (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Plains: [3, 3] }
+  zones: { P1.hand: [Island] }

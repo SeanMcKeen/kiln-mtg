@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Meng Huo, Barbarian King: other green creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c", "105.2"]
+verifies: ["Meng Huo, Barbarian King"]
+players:
+  - battlefield: ["Meng Huo, Barbarian King", Grizzly Bears, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Meng Huo, Barbarian King": [4, 4], Grizzly Bears: [3, 3], Memnite: [1, 1] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mists of Littjara: enchanted creature gets a bonus or penalty (CR 613.4c)"
+cr: ["613.4c", "303.4"]
+verifies: [Mists of Littjara]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Mists of Littjara"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mists of Littjara"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Serra Angel: [1, 4] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Charge the Sanctum: choose one: creatures you control get +2/+0 (CR 700.2, 611.2c)"
+cr: ["700.2", "611.2c"]
+verifies: [Charge the Sanctum]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Memnite]
+    hand: [Charge the Sanctum]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Charge the Sanctum"
+  - choose: "Mode 1"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 1] }

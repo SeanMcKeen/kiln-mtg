@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Simoon: 1 damage to each creature target opponent controls (CR 120.3)"
+cr: ["120.3", "115.1"]
+verifies: [Simoon]
+players:
+  - battlefield: [Mountain, Forest]
+    hand: [Simoon]
+  - battlefield: [Memnite, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Simoon"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite], P2.battlefield: [Ornithopter] }

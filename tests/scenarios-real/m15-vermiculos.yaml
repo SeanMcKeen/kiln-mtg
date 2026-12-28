@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vermiculos: whenever an artifact enters, it gets +4/+4 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Vermiculos]
+players:
+  - battlefield: [Vermiculos]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Vermiculos: [5, 5] }

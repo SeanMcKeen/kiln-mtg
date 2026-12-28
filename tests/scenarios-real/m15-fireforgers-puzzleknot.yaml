@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fireforger's Puzzleknot: when it enters, 1 damage to any target (CR 603.2)"
+cr: ["603.2", "120.3"]
+verifies: ["Fireforger's Puzzleknot"]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: ["Fireforger's Puzzleknot"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fireforger's Puzzleknot"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

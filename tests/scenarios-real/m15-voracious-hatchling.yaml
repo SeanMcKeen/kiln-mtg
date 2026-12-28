@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Voracious Hatchling: enters with 4 -1/-1 counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Voracious Hatchling]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Voracious Hatchling"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Voracious Hatchling"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Voracious Hatchling: [2, 2] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Belligerent Hatchling: enters with 4 -1/-1 counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Belligerent Hatchling]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Belligerent Hatchling"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Belligerent Hatchling"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Belligerent Hatchling: [2, 2] }

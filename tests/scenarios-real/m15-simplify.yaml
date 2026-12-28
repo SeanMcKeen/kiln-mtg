@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Simplify: each player sacrifices an enchantment of their choice (CR 701.21a)"
+cr: ["701.21a"]
+verifies: [Simplify]
+players:
+  - battlefield: [Forest]
+    hand: [Simplify]
+  - battlefield: [Shadows of the Past]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Simplify"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Shadows of the Past] }

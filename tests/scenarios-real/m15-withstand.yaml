@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Withstand: prevent the next 3 damage to any target; draw a card (CR 615.1, 121.1)"
+cr: ["615.1", "121.1"]
+verifies: [Withstand]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Withstand]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Withstand"
+  - choose: "Target P1"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

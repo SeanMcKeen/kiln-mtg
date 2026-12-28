@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Folk Medicine: you gain 1 life for each creature you control (CR 608.2h, 119.3)"
+cr: ["608.2h", "119.3"]
+verifies: [Folk Medicine]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite, Ornithopter]
+    hand: [Folk Medicine]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Folk Medicine"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22 }

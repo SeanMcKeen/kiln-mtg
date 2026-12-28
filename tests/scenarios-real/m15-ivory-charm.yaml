@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ivory Charm: choose one: tap target creature (CR 700.2, 701.26a)"
+cr: ["700.2", "701.26a"]
+verifies: [Ivory Charm]
+players:
+  - battlefield: [Plains]
+    hand: [Ivory Charm]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ivory Charm"
+  - choose: "Mode 2"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shi'ar Soldier: {U}, {T}: return another target permanent you control to its owner's hand (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: ["Shi'ar Soldier"]
+players:
+  - battlefield: ["Shi'ar Soldier", Island, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shi'ar Soldier ability 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

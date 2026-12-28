@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Riptide: tap all blue creatures (CR 701.26a, 105.2)"
+cr: ["701.26a", "105.2"]
+verifies: [Riptide]
+players:
+  - battlefield: [Island]
+    hand: [Riptide]
+  - battlefield: ["Shi'ar Soldier", Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Riptide"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  tapped: { "Shi'ar Soldier": true, Grizzly Bears: false }

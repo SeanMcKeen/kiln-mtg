@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Touchstone: {T}: tap target artifact you don't control (CR 602.2, 701.26a)"
+cr: ["602.2", "701.26a"]
+verifies: [Touchstone]
+players:
+  - battlefield: [Touchstone]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Touchstone ability 1"
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  tapped: { Memnite: true }

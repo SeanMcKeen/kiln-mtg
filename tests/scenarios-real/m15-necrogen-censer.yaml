@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Necrogen Censer: enters with 2 charge counters (CR 614.1c)"
+cr: ["614.1c", "122.1"]
+verifies: [Necrogen Censer]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes]
+    hand: [Necrogen Censer]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Necrogen Censer"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Necrogen Censer: { charge: 2 } }

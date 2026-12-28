@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Soulsurge Elemental: power equal to the creatures you control (CR 604.3, 208.2a)"
+cr: ["604.3", "208.2a"]
+verifies: [Soulsurge Elemental]
+players:
+  - battlefield: [Soulsurge Elemental, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Soulsurge Elemental: [2, 1] }

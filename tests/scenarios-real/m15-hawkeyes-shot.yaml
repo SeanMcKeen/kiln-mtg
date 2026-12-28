@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hawkeye's Shot: exile target creature (CR 406.1, 601.2f)"
+cr: ["406.1", "601.2f"]
+verifies: ["Hawkeye's Shot"]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Hawkeye's Shot"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hawkeye's Shot"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }

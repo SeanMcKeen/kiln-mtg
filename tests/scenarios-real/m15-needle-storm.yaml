@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Needle Storm: 4 damage to each creature with flying (CR 120.3, 702.9a)"
+cr: ["120.3", "702.9a"]
+verifies: [Needle Storm]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Needle Storm]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Needle Storm"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Grizzly Bears] }

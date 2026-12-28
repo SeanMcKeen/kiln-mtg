@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Guan Yu's 1,000-Li March: destroy all tapped creatures (CR 701.8a)"
+cr: ["701.8a"]
+verifies: ["Guan Yu's 1,000-Li March"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Guan Yu's 1,000-Li March"]
+  - battlefield: [{ card: Serra Angel, tapped: true }, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Guan Yu's 1,000-Li March"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Grizzly Bears] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Misguided Rage: target player sacrifices a permanent of their choice (CR 701.21a)"
+cr: ["701.21a"]
+verifies: [Misguided Rage]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Misguided Rage]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Misguided Rage"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
