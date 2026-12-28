@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Morale: attacking creatures get +1/+1 until end of turn (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: [Morale]
+players:
+  - hand: ["Morale"]
+    battlefield: [Grizzly Bears, Hill Giant, Plains, Plains, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Hill Giant doesn't attack"
+  - choose: "Cast Morale"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3], Hill Giant: [3, 3] }

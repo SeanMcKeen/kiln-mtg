@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Maze Rusher: multicolored creatures you control have haste, so the summoning-sick Watchwolf can attack (CR 702.10b, 302.6)"
+cr: ["702.10b", "302.6"]
+verifies: [Maze Rusher]
+players:
+  - battlefield: ["Maze Rusher", { card: Watchwolf, sick: true }]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Maze Rusher doesn't attack"
+expect:
+  decision: { player: P1, options_include: ["Watchwolf attacks P2"] }

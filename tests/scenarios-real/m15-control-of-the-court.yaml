@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Control of the Court: draw four cards, then discard three at random (CR 701.9b)"
+cr: ["121.1", "701.9b"]
+verifies: [Control of the Court]
+players:
+  - hand: [Control of the Court]
+    battlefield: [Mountain, Test Wastes]
+    library: [Grizzly Bears, Grizzly Bears, Grizzly Bears, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Control of the Court"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Control of the Court, Grizzly Bears, Grizzly Bears, Grizzly Bears], P1.library: [] }

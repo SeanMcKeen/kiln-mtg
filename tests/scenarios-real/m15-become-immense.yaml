@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Become Immense: target creature gets +6/+6 until end of turn (CR 611.2c)"
+cr: ["611.2c", "702.66a"]
+verifies: [Become Immense]
+players:
+  - hand: [Become Immense]
+    battlefield: [Grizzly Bears, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Become Immense"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [8, 8] }

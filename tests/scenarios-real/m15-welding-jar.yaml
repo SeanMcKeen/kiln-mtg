@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Welding Jar: sacrifice it, regenerate target artifact; Shatter then taps Ornithopter instead (CR 701.19a)"
+cr: ["701.19a", "614.8"]
+verifies: [Welding Jar]
+players:
+  - hand: [Shatter]
+    battlefield: [Welding Jar, Ornithopter, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Welding Jar ability 1"
+  - choose: "Target Ornithopter (P1)"
+  - pass_all
+  - choose: "Cast Shatter"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Ornithopter, Mountain, Test Wastes], P1.graveyard: [Welding Jar, Shatter] }
+  tapped: { Ornithopter: true }

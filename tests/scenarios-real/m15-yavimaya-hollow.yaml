@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Yavimaya Hollow: {G}, {T}: regenerate target creature; Doom Blade then taps it instead (CR 701.19a)"
+cr: ["701.19a", "614.8"]
+verifies: [Yavimaya Hollow]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Yavimaya Hollow, Grizzly Bears, Forest, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Yavimaya Hollow ability 2"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Doom Blade] }
+  tapped: { Grizzly Bears: true }

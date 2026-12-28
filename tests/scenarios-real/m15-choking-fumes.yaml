@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Choking Fumes: put a -1/-1 counter on each attacking creature (CR 506.4)"
+cr: ["506.4", "508.1"]
+verifies: [Choking Fumes]
+players:
+  - hand: ["Choking Fumes"]
+    battlefield: [Plains, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Choking Fumes"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "-1/-1": 1 } }
+  pt: { Grizzly Bears: [1, 1] }

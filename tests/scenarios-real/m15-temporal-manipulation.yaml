@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Temporal Manipulation: take an extra turn after this one (CR 500.7)"
+cr: ["500.7"]
+verifies: [Temporal Manipulation]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Temporal Manipulation"]
+  - {}
+turn: { number: 3, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Temporal Manipulation"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - { check: { step: upkeep, decision: { player: P1, kind: priority } } }
+expect:
+  result: in_progress

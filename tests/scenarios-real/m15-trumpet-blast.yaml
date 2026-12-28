@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Trumpet Blast: attacking creatures get +2/+0 until end of turn (CR 611.2c)"
+cr: ["611.2c", "613.4c"]
+verifies: [Trumpet Blast]
+players:
+  - hand: ["Trumpet Blast"]
+    battlefield: [Grizzly Bears, Hill Giant, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Hill Giant doesn't attack"
+  - choose: "Cast Trumpet Blast"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2], Hill Giant: [3, 3] }

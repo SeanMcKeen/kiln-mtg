@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Devouring Light: exile target attacking or blocking creature (CR 506.4)"
+cr: ["506.4", "508.1"]
+verifies: [Devouring Light]
+players:
+  - hand: ["Devouring Light"]
+    battlefield: [Plains, Plains, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Devouring Light"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears] }

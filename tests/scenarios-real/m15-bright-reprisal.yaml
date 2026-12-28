@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Bright Reprisal: destroy target attacking creature, then draw a card (CR 506.4)"
+cr: ["506.4", "508.1"]
+verifies: [Bright Reprisal]
+players:
+  - hand: ["Bright Reprisal"]
+    battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Hill Giant]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Bright Reprisal"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.hand: [Hill Giant] }
