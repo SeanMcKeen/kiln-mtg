@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wreak Havoc: can't be countered; destroy target artifact or land (CR 701.8a, 101.2)"
+cr: ["701.8a", "101.2"]
+verifies: [Wreak Havoc]
+players:
+  - battlefield: [Mountain, Forest, Test Wastes, Test Wastes]
+    hand: [Wreak Havoc]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wreak Havoc"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

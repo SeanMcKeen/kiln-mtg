@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Collector's Case: when it enters, tap up to one target creature and put two stun counters on it (CR 122.1d)"
+cr: ["122.1d", "603.2"]
+verifies: ["Collector's Case"]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Collector's Case"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Collector's Case"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }
+  counters: { Serra Angel: { stun: 2 } }

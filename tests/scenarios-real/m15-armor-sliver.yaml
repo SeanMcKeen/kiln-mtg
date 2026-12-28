@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Armor Sliver: Slivers have \"{2}: this creature gets +0/+1\" (CR 602.2, 613.1f)"
+cr: ["602.2", "613.1f"]
+verifies: [Armor Sliver]
+players:
+  - battlefield: [Armor Sliver, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Armor Sliver ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Armor Sliver: [2, 3] }

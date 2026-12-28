@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Refresh: regenerate target creature; draw a card (CR 701.19a)"
+cr: ["701.19a", "121.1"]
+verifies: [Refresh]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Memnite]
+    hand: [Refresh]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Refresh"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

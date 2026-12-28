@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Guardians' Pledge: white creatures you control get +2/+2 (CR 611.2c, 105.2)"
+cr: ["611.2c", "105.2"]
+verifies: ["Guardians' Pledge"]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, "Cenn's Tactician", Memnite]
+    hand: ["Guardians' Pledge"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Guardians' Pledge"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Cenn's Tactician": [3, 3], Memnite: [1, 1] }

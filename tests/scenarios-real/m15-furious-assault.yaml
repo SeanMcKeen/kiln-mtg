@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Furious Assault: whenever you cast a creature spell, 1 damage to target player or planeswalker (CR 601.2i)"
+cr: ["601.2i", "120.3"]
+verifies: [Furious Assault]
+players:
+  - battlefield: [Furious Assault]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

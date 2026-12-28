@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Swift Kick: target creature you control gets +1/+0; it fights target creature you don't control (CR 701.14a)"
+cr: ["701.14a", "611.2c"]
+verifies: [Swift Kick]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: [Swift Kick]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Swift Kick"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Grizzly Bears: [3, 2] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Early Frost: tap up to three target lands (CR 701.26a, 115.1)"
+cr: ["701.26a", "115.1"]
+verifies: [Early Frost]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Early Frost]
+  - battlefield: [Plains, Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Early Frost"
+  - choose: "Target Plains (P2)"
+  - choose: "Target Swamp (P2)"
+  - choose: "No more targets"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Plains: true, Swamp: true }

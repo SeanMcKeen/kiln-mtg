@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Capashen Standard: enchanted creature gets a bonus or penalty (CR 613.4c)"
+cr: ["613.4c", "303.4"]
+verifies: [Capashen Standard]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: ["Capashen Standard"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Capashen Standard"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

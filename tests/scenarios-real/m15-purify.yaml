@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Purify: destroy all artifacts and enchantments (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Purify]
+players:
+  - battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Purify]
+  - battlefield: [Memnite, Shadows of the Past, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Purify"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Shadows of the Past], P2.battlefield: [Grizzly Bears] }

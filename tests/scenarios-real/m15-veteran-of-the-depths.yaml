@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Veteran of the Depths: whenever it becomes tapped, you may put a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: [Veteran of the Depths]
+players:
+  - battlefield: [Veteran of the Depths]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Veteran of the Depths attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Veteran of the Depths: { "+1/+1": 1 } }

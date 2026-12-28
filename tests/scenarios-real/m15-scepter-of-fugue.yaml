@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scepter of Fugue: {1}{B}, {T}: target player discards a card; activate only during your turn (CR 602.2, 602.5b)"
+cr: ["602.2", "602.5b"]
+verifies: [Scepter of Fugue]
+players:
+  - battlefield: [Scepter of Fugue, Swamp, Test Wastes]
+  - hand: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Scepter of Fugue ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island] }

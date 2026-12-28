@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Peace and Quiet: destroy two target enchantments (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Peace and Quiet]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Peace and Quiet]
+  - battlefield: [Shadows of the Past, Contemplation]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Peace and Quiet"
+  - choose: "Target Shadows of the Past (P2)"
+  - choose: "Target Contemplation (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Shadows of the Past, Contemplation] }

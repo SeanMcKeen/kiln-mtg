@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dance of Shadows: creatures you control get +1/+0 and gain fear (CR 611.2c, 702.36a)"
+cr: ["611.2c", "702.36a"]
+verifies: [Dance of Shadows]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Dance of Shadows]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dance of Shadows"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [2, 1] }

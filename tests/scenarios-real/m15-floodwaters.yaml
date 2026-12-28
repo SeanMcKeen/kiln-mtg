@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Floodwaters: return up to two target creatures to their owners' hands (CR 115.1, 400.7)"
+cr: ["115.1", "400.7"]
+verifies: [Floodwaters]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Floodwaters]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Floodwaters"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Serra Angel, Grizzly Bears] }

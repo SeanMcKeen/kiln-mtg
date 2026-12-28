@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Cumber Stone: creatures your opponents control get -1/-0 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Cumber Stone]
+players:
+  - battlefield: [Cumber Stone, Memnite]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Serra Angel: [3, 4], Memnite: [1, 1] }

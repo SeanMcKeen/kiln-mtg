@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Schismotivate: target creature gets +4/+0; another target creature gets -4/-0 (CR 611.2c)"
+cr: ["611.2c"]
+verifies: [Schismotivate]
+players:
+  - battlefield: [Island, Mountain, Test Wastes, Memnite]
+    hand: [Schismotivate]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Schismotivate"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [5, 1], Serra Angel: [0, 4] }

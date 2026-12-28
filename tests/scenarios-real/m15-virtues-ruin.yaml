@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Virtue's Ruin: destroy all white creatures (CR 701.8a, 105.2)"
+cr: ["701.8a", "105.2"]
+verifies: ["Virtue's Ruin"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: ["Virtue's Ruin"]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Virtue's Ruin"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P2.battlefield: [Grizzly Bears] }

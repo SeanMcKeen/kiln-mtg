@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stunning Shot: put two +1/+1 counters on up to one target creature you control; tap up to one target creature an opponent controls (CR 115.1)"
+cr: ["115.1", "122.1a"]
+verifies: [Stunning Shot]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite]
+    hand: [Stunning Shot]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stunning Shot"
+  - choose: "Target Memnite (P1)"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 2 } }
+  tapped: { Serra Angel: true }

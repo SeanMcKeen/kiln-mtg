@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Fallaji Excavation: create three tapped Powerstones; you gain 3 life (CR 111.10h)"
+cr: ["111.10h", "119.3"]
+verifies: [Fallaji Excavation]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Fallaji Excavation]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fallaji Excavation"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Powerstone, Powerstone, Powerstone] }
+  life: { P1: 23 }

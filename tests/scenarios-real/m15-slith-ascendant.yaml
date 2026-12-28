@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Slith Ascendant: whenever it deals combat damage to a player, put a +1/+1 counter on it (CR 510.3a)"
+cr: ["510.3a", "122.1"]
+verifies: [Slith Ascendant]
+players:
+  - battlefield: [Slith Ascendant]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Slith Ascendant attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Slith Ascendant: { "+1/+1": 1 } }
+  life: { P2: 19 }

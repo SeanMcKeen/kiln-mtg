@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fulminous Forte: choose one: 1 damage to each creature and planeswalker your opponents control (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Fulminous Forte]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Ornithopter]
+    hand: [Fulminous Forte]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fulminous Forte"
+  - choose: "Mode 1"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }
+  pt: { Ornithopter: [0, 2] }

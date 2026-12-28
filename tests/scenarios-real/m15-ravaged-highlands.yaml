@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Ravaged Highlands: enters tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: [Ravaged Highlands]
+players:
+  - hand: ["Ravaged Highlands"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Ravaged Highlands"
+expect:
+  tapped: { "Ravaged Highlands": true }

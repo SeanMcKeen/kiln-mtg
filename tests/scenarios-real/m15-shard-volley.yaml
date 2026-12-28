@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shard Volley: as an additional cost, sacrifice a land; 3 damage to any target (CR 601.2f, 120.3)"
+cr: ["601.2f", "120.3"]
+verifies: [Shard Volley]
+players:
+  - battlefield: [Mountain, Forest]
+    hand: [Shard Volley]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shard Volley"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Sacrifice Forest (P1)"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.graveyard: [Forest, Shard Volley] }

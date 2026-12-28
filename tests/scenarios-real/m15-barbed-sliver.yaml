@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Barbed Sliver: Slivers have \"{2}: this creature gets +1/+0\" (CR 602.2, 613.1f)"
+cr: ["602.2", "613.1f"]
+verifies: [Barbed Sliver]
+players:
+  - battlefield: [Barbed Sliver, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Barbed Sliver ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Barbed Sliver: [3, 2] }

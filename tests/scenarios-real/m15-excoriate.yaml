@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Excoriate: exile target tapped creature (CR 406.1)"
+cr: ["406.1"]
+verifies: [Excoriate]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Excoriate]
+  - battlefield: [{ card: Serra Angel, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Excoriate"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Serra Angel] }

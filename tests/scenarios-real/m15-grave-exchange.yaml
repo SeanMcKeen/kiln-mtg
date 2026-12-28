@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Grave Exchange: return target creature card from your graveyard to your hand; target player sacrifices a creature (CR 400.7, 701.21a)"
+cr: ["400.7", "701.21a"]
+verifies: [Grave Exchange]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Grave Exchange]
+    graveyard: [Grizzly Bears]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grave Exchange"
+  - choose: "Target Grizzly Bears"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P2.graveyard: [Memnite] }

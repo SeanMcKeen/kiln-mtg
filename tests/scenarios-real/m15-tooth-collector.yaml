@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tooth Collector: when it enters, target creature an opponent controls gets -1/-1 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Tooth Collector]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Tooth Collector]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tooth Collector"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Memnite (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

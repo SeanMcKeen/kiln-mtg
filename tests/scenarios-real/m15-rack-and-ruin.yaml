@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rack and Ruin: destroy two target artifacts (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Rack and Ruin]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Rack and Ruin]
+  - battlefield: [Memnite, Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rack and Ruin"
+  - choose: "Target Memnite (P2)"
+  - choose: "Target Ornithopter (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite, Ornithopter] }
