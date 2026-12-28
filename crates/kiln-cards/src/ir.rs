@@ -1186,6 +1186,16 @@ pub enum RuleMod {
     /// "[This creature] can't attack alone", "… can't block alone", "…
     /// can't attack or block alone" (CR 506.5, 508.1c, 509.1b).
     Alone { attack: bool, block: bool },
+    /// "Creatures can't attack you [or planeswalkers you control] unless
+    /// their controller pays {N} for each creature they control that's
+    /// attacking you" (Propaganda, Ghostly Prison; CR 508.1d, 508.1h): a
+    /// cost to attack this permanent's controller with each `attackers`
+    /// creature.
+    AttackTax {
+        generic: u32,
+        attackers: ObjectFilter,
+        planeswalkers: bool,
+    },
     /// "Prevent all damage that would be dealt to [this]" (CR 615.1a).
     PreventAllDamageToThis,
     /// "~ [saddles Mounts and] crews Vehicles as though its power were N

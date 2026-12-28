@@ -221,6 +221,43 @@ impl Game {
                     targets = vec![None];
                 }
             }
+            // CR 508.1h: attack taxes (Propaganda). Each option is offered
+            // only if the total so far, with it, can be paid without the
+            // mana of creatures that will be tapped attacking (CR 508.1f);
+            // CR 508.1d: a creature needn't pay to attack, even if it must.
+            if self.pool.has_rule_statics() && self.has_attack_tax() {
+                let mut tapping: Vec<ObjectId> = t
+                    .declared
+                    .iter()
+                    .map(|d| d.0)
+                    .chain(std::iter::once(creature))
+                    .filter(|id| !self.keywords(*id).has(Keywords::VIGILANCE))
+                    .collect();
+                tapping.sort_unstable();
+                let base: u32 = t
+                    .declared
+                    .iter()
+                    .map(|(a, p, pw)| self.attack_tax(*a, *p, *pw))
+                    .sum();
+                let mut taxed_only = true;
+                targets.retain(|d| {
+                    d.is_none_or(|p| {
+                        let x = self.attack_tax(creature, p, None);
+                        taxed_only &= x > 0;
+                        x == 0 || self.attack_tax_payable(active, base + x, &tapping)
+                    })
+                });
+                planeswalkers.retain(|pw| {
+                    let x = self
+                        .obj(*pw)
+                        .map_or(0, |o| self.attack_tax(creature, o.controller, Some(*pw)));
+                    taxed_only &= x > 0;
+                    x == 0 || self.attack_tax_payable(active, base + x, &tapping)
+                });
+                if must && taxed_only && !targets.contains(&None) {
+                    targets.insert(0, None);
+                }
+            }
             // CR 506.5, 508.1c: "can't attack alone". The last candidate
             // can't leave such a creature attacking alone; one with no later
             // company doesn't attack by itself.
@@ -250,6 +287,15 @@ impl Game {
             );
             return;
         }
+        // CR 508.1h-j: the total cost to attack, locked in and paid.
+        let tax: u32 = if self.pool.has_rule_statics() && self.has_attack_tax() {
+            t.declared
+                .iter()
+                .map(|(a, p, pw)| self.attack_tax(*a, *p, *pw))
+                .sum()
+        } else {
+            0
+        };
         let mut attackers = Vec::new();
         for (id, defending, planeswalker) in t.declared {
             // CR 508.1f: attacking creatures become tapped, except with vigilance (CR 702.20b).
@@ -310,11 +356,97 @@ impl Game {
             c.declared_attackers = true;
             self.bump_state_statics();
         }
+        if tax > 0 {
+            self.pay_attack_tax(active, tax);
+        }
         // CR 508.1g: optional costs to attack, chosen once the attackers are
         // declared: "you may exert [it] as it attacks" (CR 701.43d).
         if !exert.is_empty() {
             self.tasks.push(Task::Exert { left: exert });
         }
+    }
+
+    /// Whether an attack tax is in effect (CR 508.1h).
+    fn has_attack_tax(&self) -> bool {
+        self.active_rule_statics().iter().any(|(_, _, e)| {
+            matches!(
+                e,
+                kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::AttackTax { .. })
+            )
+        })
+    }
+
+    /// The generic mana `attacker` costs to attack `defending` (or that
+    /// player's planeswalker `planeswalker`), CR 508.1h.
+    fn attack_tax(
+        &self,
+        attacker: ObjectId,
+        defending: PlayerId,
+        planeswalker: Option<ObjectId>,
+    ) -> u32 {
+        if planeswalker.is_some_and(|pw| {
+            self.chars(pw)
+                .is_none_or(|c| !c.is(kiln_types::CardType::Planeswalker))
+        }) {
+            return 0;
+        }
+        self.active_rule_statics()
+            .iter()
+            .filter_map(|(source, controller, e)| match e {
+                kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::AttackTax {
+                    generic,
+                    attackers,
+                    planeswalkers,
+                }) if *controller == defending
+                    && (planeswalker.is_none() || *planeswalkers)
+                    && self.matches_filter(attacker, attackers, *controller, Some(*source)) =>
+                {
+                    Some(*generic)
+                }
+                _ => None,
+            })
+            .sum()
+    }
+
+    /// Whether `p` can pay `total` generic mana without the mana abilities
+    /// of `tapping` (attackers that become tapped, CR 508.1f).
+    fn attack_tax_payable(&self, p: PlayerId, total: u32, tapping: &[ObjectId]) -> bool {
+        let sources: Vec<crate::mana::Source> = self
+            .mana_sources(p, None)
+            .into_iter()
+            .filter(|s| tapping.binary_search(&s.object).is_err())
+            .collect();
+        crate::mana::payable(
+            &crate::effects::mana_req(&format!("{{{total}}}")),
+            &self.usable_pool(p, None),
+            &sources,
+        )
+    }
+
+    /// CR 508.1i-j: the active player pays the locked-in attack tax.
+    fn pay_attack_tax(&mut self, p: PlayerId, total: u32) {
+        let Some((source, _, _)) = self.active_rule_statics().into_iter().find(|(_, _, e)| {
+            matches!(
+                e,
+                kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::AttackTax { .. })
+            )
+        }) else {
+            return;
+        };
+        let Some(o) = self.obj(source) else { return };
+        let ctx = crate::effects::EffectCtx::new(
+            crate::effects::AbilityRef {
+                def: o.def,
+                ability: 0,
+            },
+            source,
+            p,
+        );
+        let cost = [kiln_cards::ir::CostPart::Mana(format!("{{{total}}}"))];
+        self.tasks
+            .push(Task::Effect(Box::new(crate::effects::EffectTask::paying(
+                ctx, p, &cost,
+            ))));
     }
 
     /// The index of `id`'s "you may exert ~ as it attacks" ability, if it may

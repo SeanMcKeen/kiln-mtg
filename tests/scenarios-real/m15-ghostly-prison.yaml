@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ghostly Prison: creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you; with two lands, one attacker can pay and the second has no option to attack (CR 508.1h, 508.1j)"
+cr: ["508.1d", "508.1h", "508.1j"]
+verifies: ["Ghostly Prison"]
+players:
+  - battlefield: [Grizzly Bears, Memnite, Test Wastes, Test Wastes]
+  - battlefield: ["Ghostly Prison"]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Memnite doesn't attack"
+  - choose: "Pay with Test Wastes, Test Wastes"
+expect:
+  tapped: { Grizzly Bears: true, Memnite: false, "Test Wastes": true, "Test Wastes#2": true }

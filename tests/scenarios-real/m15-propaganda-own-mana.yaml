@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Propaganda: an attacker that taps to attack can't also tap for mana to pay (CR 508.1f, 508.1h)"
+cr: ["508.1d", "508.1h", "508.1j"]
+verifies: [Propaganda]
+players:
+  - battlefield: [Llanowar Elves, Test Wastes]
+  - battlefield: [Propaganda]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Llanowar Elves doesn't attack"
+  - pass_all
+expect:
+  life: { P2: 20 }

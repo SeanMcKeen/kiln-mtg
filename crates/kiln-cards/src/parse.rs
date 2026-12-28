@@ -13027,6 +13027,33 @@ fn static_line(line: &str) -> Option<Ability> {
     {
         return as_enters(ChoiceSpec::ColorOtherThan((*letter).into()), "chosen_color");
     }
+    // "creatures can't attack you unless their controller pays {2} for each
+    // creature they control that's attacking you" (Propaganda); "… you or
+    // planeswalkers you control … for each of those creatures" (CR 508.1h).
+    if let Some((group, rest)) = l_owned.split_once(" can't attack you") {
+        let (planeswalkers, rest) = match rest.strip_prefix(" or planeswalkers you control") {
+            Some(r) => (true, r),
+            None => (false, rest),
+        };
+        let each = if planeswalkers {
+            " for each of those creatures"
+        } else {
+            " for each creature they control that's attacking you"
+        };
+        if let Some(rest) = rest.strip_prefix(" unless their controller pays {")
+            && let Some((n, tail)) = rest.split_once('}')
+            && let Ok(generic) = n.parse::<u32>()
+            && tail == each
+            && let Some(attackers) = plural_group(group)
+            && attackers.types == ["creature"]
+        {
+            return fixed(StaticEffect::Rule(RuleMod::AttackTax {
+                generic,
+                attackers,
+                planeswalkers,
+            }));
+        }
+    }
     match l_owned.as_str() {
         // CR 509.1b: an evasion ability.
         "~ can't be blocked" => return Some(Ability::Keyword(Keyword::CantBeBlocked)),

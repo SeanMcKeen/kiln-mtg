@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Archon of Absolution: flying, protection from white; creatures can't attack you or planeswalkers you control unless their controller pays {1} for each of those creatures (CR 508.1h, 508.1j)"
+cr: ["508.1d", "508.1h", "508.1j"]
+verifies: ["Archon of Absolution"]
+players:
+  - battlefield: [Grizzly Bears, Memnite, Test Wastes]
+  - battlefield: ["Archon of Absolution"]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Memnite doesn't attack"
+  - choose: "Pay with Test Wastes"
+expect:
+  tapped: { Grizzly Bears: true, Memnite: false, "Test Wastes": true }

@@ -7635,6 +7635,20 @@ fn static_effect(s: &StaticEffect) -> String {
                 _ => "block",
             }
         ),
+        StaticEffect::Rule(RuleMod::AttackTax {
+            generic,
+            attackers,
+            planeswalkers,
+        }) => format!(
+            "{} can't attack you{} unless their controller pays {{{generic}}} for each {}",
+            filter_phrase(attackers, true),
+            if *planeswalkers { " or planeswalkers you control" } else { "" },
+            if *planeswalkers {
+                "of those creatures"
+            } else {
+                "creature they control that's attacking you"
+            }
+        ),
         StaticEffect::Rule(RuleMod::TopRevealed) => {
             "play with the top card of your library revealed".into()
         }
