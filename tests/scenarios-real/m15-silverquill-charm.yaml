@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Silverquill Charm: choose one: each opponent loses 3 life and you gain 3 life (CR 700.2)"
+cr: ["700.2", "119.3"]
+verifies: [Silverquill Charm]
+players:
+  - battlefield: [Plains, Swamp]
+    hand: [Silverquill Charm]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Silverquill Charm"
+  - choose: "Mode 3"
+  - choose: "Pay with Plains, Swamp"
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

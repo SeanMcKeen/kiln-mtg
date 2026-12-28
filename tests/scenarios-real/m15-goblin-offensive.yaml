@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Goblin Offensive: create X 1/1 Goblins (CR 107.3a)"
+cr: ["107.3a", "111.1"]
+verifies: [Goblin Offensive]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Goblin Offensive]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Goblin Offensive"
+  - choose: "Choose 2"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Goblin Token, Goblin Token] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Seek the Horizon: search for up to three basic land cards, put them into your hand (CR 701.23a)"
+cr: ["701.23a", "701.20a"]
+verifies: [Seek the Horizon]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Seek the Horizon]
+    library: [Island, Swamp, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seek the Horizon"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Island"
+  - choose: "Find Swamp"
+  - choose: "Find Plains"
+expect:
+  zones: { P1.hand: [Island, Swamp, Plains] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dreadwing Scavenger: whenever it enters or attacks, draw a card, then discard a card (CR 603.2)"
+cr: ["603.2", "701.9a"]
+verifies: [Dreadwing Scavenger]
+players:
+  - battlefield: [Island, Swamp, Test Wastes]
+    hand: [Dreadwing Scavenger]
+    library: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dreadwing Scavenger"
+  - choose: "Pay with Island, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite] }

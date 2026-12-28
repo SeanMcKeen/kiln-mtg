@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lunar Frenzy: target creature you control gets +X/+0 and gains first strike and trample (CR 107.3a)"
+cr: ["107.3a", "611.2c"]
+verifies: [Lunar Frenzy]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Memnite]
+    hand: [Lunar Frenzy]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lunar Frenzy"
+  - choose: "Choose 2"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [3, 1] }

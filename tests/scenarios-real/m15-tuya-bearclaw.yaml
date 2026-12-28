@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tuya Bearclaw: whenever it attacks, it gets +X/+X, X the greatest power among other creatures you control (CR 508.1m)"
+cr: ["508.1m", "611.2c"]
+verifies: [Tuya Bearclaw]
+players:
+  - battlefield: [Tuya Bearclaw, Serra Angel]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Tuya Bearclaw attacks P2"
+  - choose: "Serra Angel doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

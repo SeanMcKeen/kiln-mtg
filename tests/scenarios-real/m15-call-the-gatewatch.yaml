@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Call the Gatewatch: search for a planeswalker card, put it into your hand (CR 701.23a)"
+cr: ["701.23a", "701.20a"]
+verifies: [Call the Gatewatch]
+players:
+  - battlefield: [Plains, Test Wastes, Test Wastes]
+    hand: [Call the Gatewatch]
+    library: [Island, Saheeli Rai]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Call the Gatewatch"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Saheeli Rai"
+expect:
+  zones: { P1.hand: [Saheeli Rai] }

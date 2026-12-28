@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Transmogrant Altar: {2}, {T}, sacrifice a creature: create a 3/3 Zombie artifact creature (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Transmogrant Altar]
+players:
+  - battlefield: [Transmogrant Altar, Test Wastes, Test Wastes, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Transmogrant Altar ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Zombie Token: [3, 3] }
+  zones: { P1.graveyard: [Memnite] }

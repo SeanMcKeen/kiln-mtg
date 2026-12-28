@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Call a Surprise Witness: return target creature card with mana value 3 or less to the battlefield with a flying counter (CR 122.1b)"
+cr: ["122.1b", "400.7"]
+verifies: [Call a Surprise Witness]
+players:
+  - battlefield: [Plains, Test Wastes]
+    hand: [Call a Surprise Witness]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Call a Surprise Witness"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { flying: 1 } }

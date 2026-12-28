@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Coordinated Maneuver: choose one: damage equal to the creatures you control to target creature or planeswalker (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Coordinated Maneuver]
+players:
+  - battlefield: [Plains, Test Wastes, Memnite, Ornithopter]
+    hand: [Coordinated Maneuver]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Coordinated Maneuver"
+  - choose: "Mode 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

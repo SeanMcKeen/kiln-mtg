@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Splatter Technique: choose one: draw four cards (CR 700.2)"
+cr: ["700.2", "121.1"]
+verifies: [Splatter Technique]
+players:
+  - battlefield: [Island, Island, Mountain, Mountain, Test Wastes]
+    hand: [Splatter Technique]
+    library: [Memnite, Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Splatter Technique"
+  - choose: "Mode 1"
+  - choose: "Pay with Island, Island, Mountain, Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island, Swamp, Forest] }

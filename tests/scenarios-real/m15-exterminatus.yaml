@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Exterminatus: destroy all nonland permanents (CR 701.8a)"
+cr: ["701.8a", "611.2c"]
+verifies: [Exterminatus]
+players:
+  - battlefield: [Plains, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Exterminatus]
+  - battlefield: [Serra Angel, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Exterminatus"
+  - choose: "Pay with Plains, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Memnite, Exterminatus], P2.graveyard: [Serra Angel], P2.battlefield: [Forest] }

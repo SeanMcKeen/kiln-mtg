@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ephara's Dispersal: return target creature to its owner's hand; surveil 2 (CR 701.25a)"
+cr: ["701.25a", "400.7"]
+verifies: ["Ephara's Dispersal"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: ["Ephara's Dispersal"]
+    library: [Island, Swamp, Forest]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ephara's Dispersal"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Island"
+  - choose: "Stop"
+expect:
+  zones: { P2.hand: [Serra Angel], P1.graveyard: [Island, "Ephara's Dispersal"] }

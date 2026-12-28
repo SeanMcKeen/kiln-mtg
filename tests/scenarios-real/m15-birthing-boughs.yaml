@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Birthing Boughs: {4}, {T}: create a 2/2 Shapeshifter with changeling (CR 702.73a)"
+cr: ["702.73a", "111.1"]
+verifies: [Birthing Boughs]
+players:
+  - battlefield: [Birthing Boughs, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Birthing Boughs ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Shapeshifter Token: [2, 2] }

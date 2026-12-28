@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Commune with Evil: look at the top four, put one into your hand and the rest into your graveyard; gain 3 life (CR 401.4)"
+cr: ["119.3", "400.7"]
+verifies: [Commune with Evil]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    hand: [Commune with Evil]
+    library: [Memnite, Island, Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Commune with Evil"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Take Swamp"
+expect:
+  zones: { P1.hand: [Swamp], P1.library: [Plains] }
+  life: { P1: 23 }

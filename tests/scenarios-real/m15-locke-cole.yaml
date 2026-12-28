@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Locke Cole: whenever it deals combat damage to a player, draw a card, then discard a card (CR 510.3a)"
+cr: ["510.3a", "702.15b"]
+verifies: [Locke Cole]
+players:
+  - battlefield: [Locke Cole]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Locke Cole attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }
+  zones: { P1.graveyard: [Island] }

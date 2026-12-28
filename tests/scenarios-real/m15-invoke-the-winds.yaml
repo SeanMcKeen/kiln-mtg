@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Invoke the Winds: gain control of target artifact or creature; untap it (CR 613.1b)"
+cr: ["613.1b", "701.26b"]
+verifies: [Invoke the Winds]
+players:
+  - battlefield: [Island, Island, Island, Island, Test Wastes]
+    hand: [Invoke the Winds]
+  - battlefield: [{ card: Serra Angel, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Invoke the Winds"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Island, Island, Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Island, Island, Test Wastes, Serra Angel] }
+  tapped: { Serra Angel: false }

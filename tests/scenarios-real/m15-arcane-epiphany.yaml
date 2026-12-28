@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Arcane Epiphany: draw three cards (CR 121.1)"
+cr: ["121.1", "601.2f"]
+verifies: [Arcane Epiphany]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Arcane Epiphany]
+    library: [Memnite, Island, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arcane Epiphany"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island, Swamp] }

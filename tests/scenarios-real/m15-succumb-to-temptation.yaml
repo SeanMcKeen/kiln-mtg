@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Succumb to Temptation: you draw two cards and you lose 2 life (CR 121.1)"
+cr: ["121.1", "119.3"]
+verifies: [Succumb to Temptation]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes]
+    hand: [Succumb to Temptation]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Succumb to Temptation"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island] }
+  life: { P1: 18 }

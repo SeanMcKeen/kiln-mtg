@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hulldrifter: when it enters, draw two cards (CR 603.2)"
+cr: ["603.2", "121.1"]
+verifies: [Hulldrifter]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Hulldrifter]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hulldrifter"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island] }

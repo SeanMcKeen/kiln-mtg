@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cacophodon: enrage: untap target permanent (CR 120.3, 701.26b)"
+cr: ["120.3", "701.26b"]
+verifies: [Cacophodon]
+players:
+  - battlefield: [Cacophodon, Mountain, { card: Forest, tapped: true }]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Cacophodon (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Forest (P1)"
+  - pass_all
+expect:
+  tapped: { Forest: false }

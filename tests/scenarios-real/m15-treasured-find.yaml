@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Treasured Find: return target card from your graveyard to your hand; exile it (CR 400.7)"
+cr: ["400.7", "608.2n"]
+verifies: [Treasured Find]
+players:
+  - battlefield: [Swamp, Forest]
+    hand: [Treasured Find]
+    graveyard: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Treasured Find"
+  - choose: "Target Island"
+  - choose: "Pay with Swamp, Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], exile: [Treasured Find] }

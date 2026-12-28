@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Stormclaw Rager: {1}, sacrifice another creature or artifact: put a +1/+1 counter on it and draw a card (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Stormclaw Rager]
+players:
+  - battlefield: [Stormclaw Rager, Test Wastes, Memnite]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Stormclaw Rager ability 1"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  counters: { Stormclaw Rager: { "+1/+1": 1 } }
+  zones: { P1.hand: [Island] }

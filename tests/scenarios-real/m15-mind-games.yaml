@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mind Games: tap target artifact, creature, or land (CR 701.26a)"
+cr: ["701.26a", "702.27a"]
+verifies: [Mind Games]
+players:
+  - battlefield: [Island]
+    hand: [Mind Games]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mind Games"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  tapped: { Serra Angel: true }

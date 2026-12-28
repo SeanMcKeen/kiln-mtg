@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Shadow-Rite Priest: other Clerics you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Shadow-Rite Priest]
+players:
+  - battlefield: [Shadow-Rite Priest, Acolyte of Aclazotz]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Acolyte of Aclazotz: [2, 5], Shadow-Rite Priest: [2, 2] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kill! Maim! Burn!: choose one or more: destroy target creature (CR 700.2)"
+cr: ["700.2", "701.8a"]
+verifies: [Kill! Maim! Burn!]
+players:
+  - battlefield: [Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Kill! Maim! Burn!]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kill! Maim! Burn!"
+  - choose: "Mode 2"
+  - choose: "No more modes"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

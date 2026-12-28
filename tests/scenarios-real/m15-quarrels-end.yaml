@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Quarrel's End: as an additional cost, discard a card; draw two cards and create a 1/1 Human Soldier (CR 601.2b)"
+cr: ["601.2b", "121.1"]
+verifies: ["Quarrel's End"]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: ["Quarrel's End", Island]
+    library: [Memnite, Swamp]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Quarrel's End"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Swamp], P1.graveyard: [Island, "Quarrel's End"] }
+  pt: { Human Soldier Token: [1, 1] }

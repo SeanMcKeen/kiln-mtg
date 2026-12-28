@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Grazing Gladehart: landfall: you may gain 2 life (CR 207.2c)"
+cr: ["207.2c", "119.3"]
+verifies: [Grazing Gladehart]
+players:
+  - battlefield: [Grazing Gladehart]
+    hand: [Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 22 }

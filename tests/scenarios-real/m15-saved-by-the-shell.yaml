@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Saved by the Shell: put a +1/+1 counter on target creature you control (CR 122.1)"
+cr: ["122.1", "601.2f"]
+verifies: [Saved by the Shell]
+players:
+  - battlefield: [Forest, Test Wastes, Memnite]
+    hand: [Saved by the Shell]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Saved by the Shell"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  counters: { Memnite: { "+1/+1": 1 } }

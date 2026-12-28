@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Fangkeeper's Familiar: when it enters, choose one: you gain 3 life and surveil 3 (CR 700.2, 701.25a)"
+cr: ["700.2", "701.25a"]
+verifies: ["Fangkeeper's Familiar"]
+players:
+  - battlefield: [Swamp, Forest, Island, Test Wastes]
+    hand: ["Fangkeeper's Familiar"]
+    library: [Island, Swamp, Forest]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fangkeeper's Familiar"
+  - choose: "Pay with Swamp, Forest, Island, Test Wastes"
+  - pass_all
+  - choose: "Mode 1"
+  - pass_all
+  - choose: "Put into graveyard Island"
+  - choose: "Stop"
+expect:
+  life: { P1: 23 }
+  zones: { P1.graveyard: [Island] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Entrancing Melody: gain control of target creature with mana value X (CR 107.3a, 613.1b)"
+cr: ["107.3a", "613.1b"]
+verifies: [Entrancing Melody]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Entrancing Melody]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Entrancing Melody"
+  - choose: "Choose 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Test Wastes, Test Wastes, Grizzly Bears], P2.battlefield: [] }

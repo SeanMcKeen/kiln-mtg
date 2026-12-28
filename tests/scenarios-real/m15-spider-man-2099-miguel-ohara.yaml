@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spider-Man 2099, Miguel O'Hara: when it enters, return up to one target creature to its owner's hand (CR 603.2)"
+cr: ["603.2", "400.7"]
+verifies: ["Spider-Man 2099, Miguel O'Hara"]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Spider-Man 2099, Miguel O'Hara"]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spider-Man 2099, Miguel O'Hara"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Serra Angel] }

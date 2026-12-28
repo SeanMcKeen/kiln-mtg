@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Crypt of the Eternals: when it enters, you gain 1 life (CR 603.2)"
+cr: ["603.2", "119.3"]
+verifies: [Crypt of the Eternals]
+players:
+  - hand: [Crypt of the Eternals]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Crypt of the Eternals"
+  - pass_all
+expect:
+  life: { P1: 21 }

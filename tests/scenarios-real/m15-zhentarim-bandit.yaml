@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Zhentarim Bandit: whenever it attacks, you may pay 1 life; if you do, create a Treasure (CR 508.1m, 119.4)"
+cr: ["508.1m", "119.4"]
+verifies: [Zhentarim Bandit]
+players:
+  - battlefield: [Zhentarim Bandit]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Zhentarim Bandit attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 19 }
+  zones: { P1.battlefield: [Zhentarim Bandit, Treasure] }

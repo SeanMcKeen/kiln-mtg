@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Merchant of Venom: when it enters, each player sacrifices a creature of their choice (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Merchant of Venom]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Merchant of Venom]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Merchant of Venom"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Sacrifice Memnite (P1)"
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.graveyard: [Memnite] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Acolyte of Aclazotz: {T}, sacrifice another creature or artifact: each opponent loses 1 life and you gain 1 life (CR 602.2)"
+cr: ["602.2", "119.3"]
+verifies: [Acolyte of Aclazotz]
+players:
+  - battlefield: [Acolyte of Aclazotz, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Acolyte of Aclazotz ability 1"
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }
+  zones: { P1.graveyard: [Memnite] }

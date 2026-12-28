@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Vessel of Volatility: {1}{R}, sacrifice it: add {R}{R}{R}{R} (CR 106.4, 605.1a)"
+cr: ["106.4", "605.1a"]
+verifies: [Vessel of Volatility]
+players:
+  - battlefield: [Vessel of Volatility, Mountain, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vessel of Volatility for {R}{R}{R}{R}"
+  - choose: "Pay with Mountain, Test Wastes"
+expect:
+  pool: { P1: "{R}{R}{R}{R}" }

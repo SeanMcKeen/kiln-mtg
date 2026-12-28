@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "They Went This Way: search for a basic land card, put it onto the battlefield tapped; investigate (CR 701.16a)"
+cr: ["701.23a", "701.16a"]
+verifies: [They Went This Way]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [They Went This Way]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast They Went This Way"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Find Island"
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Island, Clue] }
+  tapped: { Island: true }

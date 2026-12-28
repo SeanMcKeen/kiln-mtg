@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Crawl from the Cellar: return target creature card from your graveyard to your hand; put a +1/+1 counter on up to one target Zombie (CR 115.1)"
+cr: ["115.1", "122.1"]
+verifies: [Crawl from the Cellar]
+players:
+  - battlefield: [Swamp, Walking Corpse]
+    hand: [Crawl from the Cellar]
+    graveyard: [Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crawl from the Cellar"
+  - choose: "Target Grizzly Bears"
+  - choose: "Target Walking Corpse (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }
+  counters: { Walking Corpse: { "+1/+1": 1 } }

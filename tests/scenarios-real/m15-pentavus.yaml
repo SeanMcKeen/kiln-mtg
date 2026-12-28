@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pentavus: {1}, remove a +1/+1 counter: create a 1/1 Pentavite with flying (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Pentavus]
+players:
+  - battlefield: [{ card: Pentavus, counters: { "+1/+1": 5 } }, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pentavus ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { Pentavite Token: [1, 1] }
+  counters: { Pentavus: { "+1/+1": 4 } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Implement of Combustion: {R}, sacrifice it: 1 damage to target player; when it is put into a graveyard, draw a card (CR 603.6c)"
+cr: ["603.6c", "120.3"]
+verifies: [Implement of Combustion]
+players:
+  - battlefield: [Implement of Combustion, Mountain]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Implement of Combustion ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Island] }

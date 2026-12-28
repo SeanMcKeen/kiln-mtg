@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Valor in Akros: whenever a creature you control enters, creatures you control get +1/+1 (CR 603.2)"
+cr: ["603.2", "611.2c"]
+verifies: [Valor in Akros]
+players:
+  - battlefield: [Valor in Akros]
+    hand: [Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memnite"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Memnite: [2, 2] }

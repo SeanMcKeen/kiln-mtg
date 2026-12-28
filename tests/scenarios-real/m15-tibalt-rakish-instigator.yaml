@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tibalt, Rakish Instigator: -2: create a 1/1 Devil (CR 606.4)"
+cr: ["606.4", "111.1"]
+verifies: ["Tibalt, Rakish Instigator"]
+players:
+  - battlefield: [{ card: "Tibalt, Rakish Instigator", counters: { loyalty: 5 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tibalt, Rakish Instigator ability 2"
+  - pass_all
+expect:
+  pt: { Devil Token: [1, 1] }
+  counters: { "Tibalt, Rakish Instigator": { loyalty: 3 } }

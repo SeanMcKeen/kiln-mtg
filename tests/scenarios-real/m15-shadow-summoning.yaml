@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shadow Summoning: create two tapped 1/1 Spirits with flying (CR 111.1)"
+cr: ["111.1"]
+verifies: [Shadow Summoning]
+players:
+  - battlefield: [Plains, Swamp]
+    hand: [Shadow Summoning]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shadow Summoning"
+  - choose: "Pay with Plains, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Swamp, Spirit Token, Spirit Token] }
+  tapped: { Spirit Token: true }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Omen of the Hunt: when it enters, you may search for a basic land card, put it onto the battlefield tapped (CR 701.23a)"
+cr: ["701.23a", "603.2"]
+verifies: [Omen of the Hunt]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes]
+    hand: [Omen of the Hunt]
+    library: [Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Omen of the Hunt"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Find Island"
+expect:
+  tapped: { Island: true }

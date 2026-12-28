@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Blaze: X damage to any target (CR 107.3a)"
+cr: ["107.3a", "120.3"]
+verifies: [Blaze]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes]
+    hand: [Blaze]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blaze"
+  - choose: "Choose 2"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 18 }

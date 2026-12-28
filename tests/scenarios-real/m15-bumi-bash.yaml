@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bumi Bash: choose one: damage equal to the lands you control to target creature (CR 700.2)"
+cr: ["700.2", "120.3"]
+verifies: [Bumi Bash]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Bumi Bash]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bumi Bash"
+  - choose: "Mode 1"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

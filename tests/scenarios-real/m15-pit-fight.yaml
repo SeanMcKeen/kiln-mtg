@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pit Fight: target creature you control fights another target creature (CR 701.14a)"
+cr: ["701.14a"]
+verifies: [Pit Fight]
+players:
+  - battlefield: [Mountain, Test Wastes, Grizzly Bears]
+    hand: [Pit Fight]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pit Fight"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Memnite (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Memnite] }

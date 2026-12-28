@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Call to Mind: return target instant or sorcery card from your graveyard to your hand (CR 400.7)"
+cr: ["400.7"]
+verifies: [Call to Mind]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Call to Mind]
+    graveyard: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Call to Mind"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Lightning Bolt] }

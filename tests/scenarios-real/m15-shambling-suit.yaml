@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Shambling Suit: power equal to the artifacts and/or enchantments you control (CR 604.3)"
+cr: ["604.3", "208.2"]
+verifies: [Shambling Suit]
+players:
+  - battlefield: [Shambling Suit, Bedlam, Memnite]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Shambling Suit: [3, 3] }
