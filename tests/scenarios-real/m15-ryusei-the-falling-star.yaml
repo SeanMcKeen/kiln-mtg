@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ryusei, the Falling Star: when it dies, 5 damage to each creature without flying (CR 603.6c)"
+cr: ["603.6c", "120.3"]
+verifies: ["Ryusei, the Falling Star"]
+players:
+  - hand: [Doom Blade]
+    battlefield: ["Ryusei, the Falling Star", Swamp, Test Wastes]
+  - battlefield: [Grizzly Bears, Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Ryusei, the Falling Star (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P2.battlefield: [Serra Angel] }

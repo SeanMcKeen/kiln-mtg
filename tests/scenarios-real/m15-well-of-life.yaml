@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Well of Life: at the beginning of your end step, if you control no untapped lands, you gain 2 life (CR 603.4)"
+cr: ["603.4", "513.1a"]
+verifies: [Well of Life]
+players:
+  - battlefield: [Well of Life, { card: Forest, tapped: true }]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

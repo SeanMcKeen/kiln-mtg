@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rhox Veteran: whenever it attacks, tap target creature an opponent controls (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: [Rhox Veteran]
+players:
+  - battlefield: [Rhox Veteran]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Rhox Veteran attacks P2"
+  - choose: "Put Rhox Veteran ability 2 on the stack"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

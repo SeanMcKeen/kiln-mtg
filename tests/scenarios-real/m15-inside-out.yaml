@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Inside Out: switch target creature's power and toughness; draw a card (CR 613.4d)"
+cr: ["613.4d", "121.1"]
+verifies: [Inside Out]
+players:
+  - hand: [Inside Out]
+    battlefield: [Hill Giant, Island, Test Wastes]
+    library: [Grizzly Bears]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Inside Out"
+  - choose: "Target Savannah Lions (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Savannah Lions: [1, 2] }
+  zones: { P1.hand: [Grizzly Bears] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Katara, Heroic Healer: when it enters, a +1/+1 counter on each other creature you control (CR 603.2)"
+cr: ["603.2", "122.1"]
+verifies: ["Katara, Heroic Healer"]
+players:
+  - hand: ["Katara, Heroic Healer"]
+    battlefield: [Grizzly Bears, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Katara, Heroic Healer"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 }, "Katara, Heroic Healer": {} }

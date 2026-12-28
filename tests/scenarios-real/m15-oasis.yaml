@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Oasis: {T}: prevent the next 1 damage to target creature this turn; the Bears survive a 2-damage Shock (CR 615.7)"
+cr: ["615.7"]
+verifies: [Oasis]
+players:
+  - hand: [Shock]
+    battlefield: [Oasis, Grizzly Bears, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Oasis ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Oasis, Grizzly Bears, Mountain] }

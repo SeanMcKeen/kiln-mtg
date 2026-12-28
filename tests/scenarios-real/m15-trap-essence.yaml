@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Trap Essence: counter target creature spell; two +1/+1 counters on up to one target creature; P2 casts Grizzly Bears and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Trap Essence]
+players:
+  - hand: [Trap Essence]
+    battlefield: [Savannah Lions, Forest, Island, Mountain]
+  - hand: [Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Grizzly Bears" }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Trap Essence"
+  - choose: "Target Grizzly Bears"
+  - choose: "Target Savannah Lions (P1)"
+  - choose: "Pay with Forest, Island, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  counters: { Savannah Lions: { "+1/+1": 2 } }

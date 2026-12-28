@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Drumbellower: untap all creatures you control during each other player's untap step (CR 502.3)"
+cr: ["502.3"]
+verifies: [Drumbellower]
+players:
+  - battlefield: [Drumbellower, { card: Grizzly Bears, tapped: true }]
+  - {}
+turn: { number: 2, active: P2, step: untap }
+script:
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }

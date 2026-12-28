@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wall of Junk: when it blocks, return it to its owner's hand at end of combat (CR 511.2)"
+cr: ["511.2", "603.7a"]
+verifies: [Wall of Junk]
+players:
+  - battlefield: [Wall of Junk]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - pass_all
+  - choose: "Wall of Junk blocks Grizzly Bears (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Wall of Junk], P1.battlefield: [] }

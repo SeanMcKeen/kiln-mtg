@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Elven Palisade: sacrifice a Forest, target attacking creature gets -3/-0 (CR 611.2c)"
+cr: ["611.2c"]
+verifies: [Elven Palisade]
+players:
+  - battlefield: [Elven Palisade, Forest]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Activate Elven Palisade ability 1"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  pt: { Hill Giant: [0, 3] }
+  zones: { P1.graveyard: [Forest] }

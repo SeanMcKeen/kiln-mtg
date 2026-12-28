@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Whimwader: can't attack unless defending player controls a blue permanent (CR 508.1c)"
+cr: ["508.1c"]
+verifies: [Whimwader]
+players:
+  - battlefield: [Whimwader, Grizzly Bears]
+  - battlefield: [Forest]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+expect:
+  decision: { player: P1, options_exclude: ["Whimwader attacks P2"] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wooden Sphere: whenever a player casts a green spell, you may pay {1}; if you do, you gain 1 life (CR 603.2)"
+cr: ["603.2", "608.2c"]
+verifies: [Wooden Sphere]
+players:
+  - hand: [Grizzly Bears]
+    battlefield: [Wooden Sphere, Forest, Forest, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  life: { P1: 21 }

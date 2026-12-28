@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Well of Discovery: at the beginning of your end step, if you control no untapped lands, draw a card (CR 603.4)"
+cr: ["603.4", "513.1a"]
+verifies: [Well of Discovery]
+players:
+  - battlefield: [Well of Discovery, { card: Forest, tapped: true }]
+    library: [Hill Giant, Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant] }

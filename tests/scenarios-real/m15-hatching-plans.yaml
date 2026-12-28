@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hatching Plans: when it is put into a graveyard from the battlefield, draw three cards (CR 603.6c)"
+cr: ["603.6c", "121.1"]
+verifies: [Hatching Plans]
+players:
+  - hand: [Disenchant]
+    battlefield: [Hatching Plans, Plains, Test Wastes]
+    library: [Grizzly Bears, Hill Giant, Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Disenchant"
+  - choose: "Target Hatching Plans (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears, Hill Giant, Storm Crow] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Jhessian Thief: whenever it deals combat damage to a player, draw a card (CR 510.3)"
+cr: ["510.3", "603.2"]
+verifies: [Jhessian Thief]
+players:
+  - battlefield: [Jhessian Thief]
+    library: [Hill Giant]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Jhessian Thief attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }
+  zones: { P1.hand: [Hill Giant] }

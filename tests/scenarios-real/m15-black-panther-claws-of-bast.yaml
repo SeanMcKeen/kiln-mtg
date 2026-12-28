@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Black Panther, Claws of Bast: whenever a creature you control attacks alone, a +1/+1 counter on it (CR 506.5)"
+cr: ["506.5", "603.2"]
+verifies: ["Black Panther, Claws of Bast"]
+players:
+  - battlefield: ["Black Panther, Claws of Bast"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Black Panther, Claws of Bast attacks P2"
+  - pass_all
+expect:
+  counters: { "Black Panther, Claws of Bast": { "+1/+1": 1 } }

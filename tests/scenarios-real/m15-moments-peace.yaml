@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Moment's Peace: prevent all combat damage this turn (CR 615.1)"
+cr: ["506.4", "608.2b"]
+verifies: ["Moment's Peace"]
+players:
+  - hand: ["Moment's Peace"]
+    battlefield: [Forest, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Moment's Peace"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20 }
+  step: postcombat_main

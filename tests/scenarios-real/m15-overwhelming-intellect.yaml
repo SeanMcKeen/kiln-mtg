@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Overwhelming Intellect: counter target creature spell; draw cards equal to its mana value; P2 casts Grizzly Bears and it is countered (CR 701.6a)"
+cr: ["701.6a", "608.2b"]
+verifies: [Overwhelming Intellect]
+players:
+  - hand: [Overwhelming Intellect]
+    battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Hill Giant, Storm Crow]
+  - hand: [Grizzly Bears]
+    battlefield: [Forest, Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Grizzly Bears" }
+  - { player: P2, choose: "Pay with Forest, Forest" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Overwhelming Intellect"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.hand: [Hill Giant, Storm Crow] }
