@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mycoloth: devour 2 (CR 702.82a)"
+cr: ["702.82a", "614.1c"]
+verifies: [Mycoloth]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Mycoloth]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mycoloth"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Sacrifice Memnite (P1)"
+expect:
+  counters: { Mycoloth: { "+1/+1": 2 } }
+  zones: { P1.graveyard: [Memnite] }

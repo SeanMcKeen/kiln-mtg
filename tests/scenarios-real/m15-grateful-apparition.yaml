@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Grateful Apparition: whenever it deals combat damage to a player or planeswalker, proliferate (CR 701.34a)"
+cr: ["701.34a", "510.3a"]
+verifies: [Grateful Apparition]
+players:
+  - battlefield: [Grateful Apparition, { card: Memnite, counters: { "+1/+1": 1 } }]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grateful Apparition attacks P2"
+  - choose: "Memnite doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Choose Memnite (P1)"
+expect:
+  counters: { Memnite: { "+1/+1": 2 } }

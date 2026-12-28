@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Brave the Sands: creatures you control have vigilance (CR 702.20b)"
+cr: ["702.20b", "509.1a"]
+verifies: [Brave the Sands]
+players:
+  - battlefield: [Brave the Sands, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }

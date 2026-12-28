@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Skysovereign, Consul Flagship: whenever it enters or attacks, 3 damage to target creature or planeswalker an opponent controls (CR 603.2)"
+cr: ["603.2", "120.3"]
+verifies: ["Skysovereign, Consul Flagship"]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: ["Skysovereign, Consul Flagship"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Skysovereign, Consul Flagship"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

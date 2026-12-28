@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Monumental Henge: enters tapped unless you control a Plains (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: [Monumental Henge]
+players:
+  - hand: [Monumental Henge]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Monumental Henge"
+expect:
+  tapped: { Monumental Henge: true }

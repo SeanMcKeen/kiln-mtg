@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tome of Legends: enters with a page counter (CR 614.1c, 122.1)"
+cr: ["614.1c", "122.1"]
+verifies: [Tome of Legends]
+players:
+  - battlefield: [Test Wastes, Test Wastes]
+    hand: [Tome of Legends]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tome of Legends"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Tome of Legends: { page: 1 } }

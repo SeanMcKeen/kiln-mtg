@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gold-Forged Thopteryx: flying, lifelink (CR 702.15b)"
+cr: ["702.15b", "702.9b"]
+verifies: [Gold-Forged Thopteryx]
+players:
+  - battlefield: [Gold-Forged Thopteryx]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Gold-Forged Thopteryx attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

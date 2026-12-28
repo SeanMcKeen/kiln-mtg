@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Yarok, the Desecrated: a permanent entering causes a triggered ability of a permanent you control to trigger an additional time (CR 603.2d)"
+cr: ["603.2d", "111.10a"]
+verifies: ["Yarok, the Desecrated"]
+players:
+  - battlefield: ["Yarok, the Desecrated", Test Wastes, Test Wastes]
+    hand: [Gold Pan]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gold Pan"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put Gold Pan ability 1 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Yarok, the Desecrated", Test Wastes, Test Wastes, Gold Pan, Treasure, Treasure] }

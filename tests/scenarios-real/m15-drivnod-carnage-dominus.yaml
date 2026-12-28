@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Drivnod, Carnage Dominus: a creature dying causes a triggered ability of a permanent you control to trigger an additional time (CR 603.2d)"
+cr: ["603.2d", "603.6c"]
+verifies: ["Drivnod, Carnage Dominus"]
+players:
+  - battlefield: ["Drivnod, Carnage Dominus", Scion of Opulence, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Scion of Opulence (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Put Scion of Opulence ability 1 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Drivnod, Carnage Dominus", Mountain, Treasure, Treasure] }

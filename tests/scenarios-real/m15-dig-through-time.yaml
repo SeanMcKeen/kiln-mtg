@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dig Through Time: look at the top seven, put two into your hand (CR 702.66a)"
+cr: ["702.66a", "401.4"]
+verifies: [Dig Through Time]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Dig Through Time]
+    library: [Memnite, Island]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dig Through Time"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island] }

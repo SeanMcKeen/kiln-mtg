@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Apex Altisaur: when it enters, it fights up to one target creature you don't control (CR 701.14a)"
+cr: ["701.14a", "603.2"]
+verifies: [Apex Altisaur]
+players:
+  - battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Apex Altisaur]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Apex Altisaur"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Serra Angel (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

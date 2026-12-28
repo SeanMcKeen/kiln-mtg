@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Qarsi Revenant: flying, deathtouch, lifelink (CR 702.15b)"
+cr: ["702.15b", "702.2b"]
+verifies: [Qarsi Revenant]
+players:
+  - battlefield: [Qarsi Revenant]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Qarsi Revenant attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

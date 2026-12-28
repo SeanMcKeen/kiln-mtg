@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "World Shaper: whenever it attacks, you may mill three cards (CR 508.1m, 701.17a)"
+cr: ["508.1m", "701.17a"]
+verifies: [World Shaper]
+players:
+  - battlefield: [World Shaper]
+    library: [Island, Swamp, Forest, Plains]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "World Shaper attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [Island, Swamp, Forest] }

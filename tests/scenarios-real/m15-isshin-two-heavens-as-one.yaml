@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Isshin, Two Heavens as One: a creature attacking causes a triggered ability of a permanent you control to trigger an additional time (CR 603.2d)"
+cr: ["603.2d", "508.1m"]
+verifies: ["Isshin, Two Heavens as One"]
+players:
+  - battlefield: ["Isshin, Two Heavens as One", Mardu Shadowspear]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Isshin, Two Heavens as One doesn't attack"
+  - choose: "Mardu Shadowspear attacks P2"
+  - choose: "Put Mardu Shadowspear ability 1 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Anim Pakal, Thousandth Moon: whenever you attack with non-Gnome creatures, put a +1/+1 counter on it, then create X tapped and attacking 1/1 Gnomes (CR 508.4)"
+cr: ["508.4", "508.1m"]
+verifies: ["Anim Pakal, Thousandth Moon"]
+players:
+  - battlefield: ["Anim Pakal, Thousandth Moon", Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Anim Pakal, Thousandth Moon doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Anim Pakal, Thousandth Moon": { "+1/+1": 1 } }
+  life: { P2: 17 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Eldrazi Conscription: enchanted creature gets +10/+10 (CR 303.4, 613.4c)"
+cr: ["303.4", "613.4c"]
+verifies: [Eldrazi Conscription]
+players:
+  - battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Memnite]
+    hand: [Eldrazi Conscription]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eldrazi Conscription"
+  - choose: "Target Memnite (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Memnite: [11, 11] }

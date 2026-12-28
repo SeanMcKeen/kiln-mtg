@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Susur Secundi, Void Altar: enters tapped (CR 614.1d)"
+cr: ["614.1d", "614.12"]
+verifies: ["Susur Secundi, Void Altar"]
+players:
+  - hand: ["Susur Secundi, Void Altar"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Susur Secundi, Void Altar"
+expect:
+  tapped: { "Susur Secundi, Void Altar": true }
