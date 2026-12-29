@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Future Sight: play a land from the top of your library (CR 305.1)"
+cr: ["601.3", "305.1", "401.5"]
+verifies: [Future Sight]
+players:
+  - battlefield: [Future Sight]
+    library: [Forest, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+expect:
+  zones: { P1.battlefield: [Future Sight, Forest], P1.library: [Island] }

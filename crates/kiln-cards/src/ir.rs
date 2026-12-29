@@ -1462,6 +1462,15 @@ pub enum RuleMod {
         /// Daya): no spells.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         lands_only: bool,
+        /// "You may cast creature spells from the top of your library"
+        /// (Elven Chorus): only spells with one of these card types; any
+        /// spell when empty.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        spell_types: Vec<String>,
+        /// "… cast … spells from the top of your library" with no "play
+        /// lands": lands can't be played from there (Elven Chorus).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        no_lands: bool,
     },
     /// "Play with the top card of your library revealed" (Oracle of Mul
     /// Daya; CR 400.2): every player may see it.

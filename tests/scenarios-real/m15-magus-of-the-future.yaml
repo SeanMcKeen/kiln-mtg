@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Magus of the Future: cast a spell from the top of your library (CR 601.3)"
+cr: ["601.3", "305.1", "401.5"]
+verifies: [Magus of the Future]
+players:
+  - battlefield: [Magus of the Future, Forest]
+    library: [Llanowar Elves, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Llanowar Elves"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Magus of the Future, Forest, Llanowar Elves], P1.library: [Island] }

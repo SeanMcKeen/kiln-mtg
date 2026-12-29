@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Garruk's Horde: a noncreature spell on top can't be cast from there (CR 601.3)"
+cr: ["601.3", "305.1", "401.5"]
+verifies: ["Garruk's Horde"]
+players:
+  - battlefield: ["Garruk's Horde", Mountain]
+    library: [Lightning Bolt, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Cast Lightning Bolt"] } }

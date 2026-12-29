@@ -4350,7 +4350,19 @@ impl Game {
                 ir::StaticEffect::Rule(ir::RuleMod::PlayFromTop {
                     spells_min_mana_value,
                     lands_only,
-                }) if land || (!lands_only && spells_min_mana_value.is_none_or(|n| mv >= n)) => {
+                    spell_types,
+                    no_lands,
+                }) if (land && !no_lands)
+                    || (!land
+                        && !lands_only
+                        && spells_min_mana_value.is_none_or(|n| mv >= n)
+                        && (spell_types.is_empty()
+                            || spell_types.iter().any(|t| {
+                                CardType::ALL
+                                    .iter()
+                                    .any(|ct| ct.word().eq_ignore_ascii_case(t) && def.is(*ct))
+                            }))) =>
+                {
                     normal = true;
                 }
                 _ => {}

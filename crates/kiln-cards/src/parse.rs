@@ -15081,6 +15081,26 @@ fn static_line(line: &str) -> Option<Ability> {
             return fixed(StaticEffect::Rule(RuleMod::PlayFromTop {
                 spells_min_mana_value: None,
                 lands_only: true,
+                spell_types: Vec::new(),
+                no_lands: false,
+            }));
+        }
+        // Future Sight (CR 601.3, 305.1).
+        "you may play lands and cast spells from the top of your library" => {
+            return fixed(StaticEffect::Rule(RuleMod::PlayFromTop {
+                spells_min_mana_value: None,
+                lands_only: false,
+                spell_types: Vec::new(),
+                no_lands: false,
+            }));
+        }
+        // Elven Chorus: creature spells, and no lands (CR 601.3).
+        "you may cast creature spells from the top of your library" => {
+            return fixed(StaticEffect::Rule(RuleMod::PlayFromTop {
+                spells_min_mana_value: None,
+                lands_only: false,
+                spell_types: vec!["creature".into()],
+                no_lands: true,
             }));
         }
         "you may play lands from your graveyard" => {

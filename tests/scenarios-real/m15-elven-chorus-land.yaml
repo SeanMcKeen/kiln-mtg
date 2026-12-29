@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Elven Chorus: a land on top can't be played from there (CR 305.1)"
+cr: ["601.3", "305.1", "401.5"]
+verifies: [Elven Chorus]
+players:
+  - battlefield: [Elven Chorus]
+    library: [Forest, Island]
+    hand: [Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_include: ["Play Plains"], options_exclude: ["Play Forest"] } }

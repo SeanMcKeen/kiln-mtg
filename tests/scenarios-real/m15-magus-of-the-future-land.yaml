@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Magus of the Future: play a land from the top of your library (CR 305.1)"
+cr: ["601.3", "305.1", "401.5"]
+verifies: [Magus of the Future]
+players:
+  - battlefield: [Magus of the Future]
+    library: [Forest, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+expect:
+  zones: { P1.battlefield: [Magus of the Future, Forest], P1.library: [Island] }

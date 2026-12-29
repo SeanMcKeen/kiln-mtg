@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Elven Chorus: cast a creature spell from the top of your library (CR 601.3)"
+cr: ["601.3", "305.1", "401.5"]
+verifies: [Elven Chorus]
+players:
+  - battlefield: [Elven Chorus, Forest]
+    library: [Llanowar Elves, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Llanowar Elves"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Elven Chorus, Forest, Llanowar Elves], P1.library: [Island] }

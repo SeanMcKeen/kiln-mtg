@@ -8786,7 +8786,26 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::PlayFromTop {
             spells_min_mana_value: None,
             lands_only: true,
-        }) => "you may play lands from the top of your library".into(),
+            spell_types,
+            no_lands: false,
+        }) if spell_types.is_empty() => "you may play lands from the top of your library".into(),
+        StaticEffect::Rule(RuleMod::PlayFromTop {
+            spells_min_mana_value: None,
+            lands_only: false,
+            spell_types,
+            no_lands: false,
+        }) if spell_types.is_empty() => {
+            "you may play lands and cast spells from the top of your library".into()
+        }
+        StaticEffect::Rule(RuleMod::PlayFromTop {
+            spells_min_mana_value: None,
+            lands_only: false,
+            spell_types,
+            no_lands: true,
+        }) if spell_types.len() == 1 => format!(
+            "you may cast {} spells from the top of your library",
+            spell_types[0]
+        ),
         StaticEffect::Rule(RuleMod::LookAtTop) => {
             "you may look at the top card of your library any time".into()
         }
