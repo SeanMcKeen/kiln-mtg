@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Soul Bleed: at the beginning of the upkeep of enchanted creature's controller, that player loses 1 life (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Soul Bleed]
+players:
+  - hand: ["Soul Bleed"]
+    battlefield: [Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Soul Bleed"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19, P1: 20 }

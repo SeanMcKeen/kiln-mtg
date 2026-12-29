@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Super Intelligence: at the beginning of the upkeep of enchanted creature's controller, that player draws a card (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Super Intelligence]
+players:
+  - hand: ["Super Intelligence"]
+    battlefield: [Island]
+  - battlefield: [Hill Giant]
+    library: [Memnite, Island]
+turn: { number: 2, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Super Intelligence"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.hand: [Memnite] }

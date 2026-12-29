@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Unstable Mutation: at the beginning of the upkeep of enchanted creature's controller, put a -1/-1 counter on that creature (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Unstable Mutation]
+players:
+  - hand: ["Unstable Mutation"]
+    battlefield: [Island]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Unstable Mutation"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Hill Giant: [5, 5] }

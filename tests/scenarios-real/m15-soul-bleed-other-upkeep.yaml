@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Soul Bleed: on your own creature, it doesn't trigger on another player's upkeep (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Soul Bleed]
+players:
+  - hand: [Soul Bleed]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Soul Bleed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20, P2: 20 }
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Test Wastes, Test Wastes, Soul Bleed] }

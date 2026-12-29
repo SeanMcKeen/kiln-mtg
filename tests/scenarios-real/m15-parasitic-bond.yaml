@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Parasitic Bond: at the beginning of the upkeep of enchanted creature's controller, it deals 2 damage to that player (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Parasitic Bond]
+players:
+  - hand: ["Parasitic Bond"]
+    battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Parasitic Bond"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18, P1: 20 }

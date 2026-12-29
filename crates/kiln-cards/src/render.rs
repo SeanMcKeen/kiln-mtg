@@ -62,6 +62,11 @@ pub fn canonical(text: &str) -> Vec<String> {
             "you control enchanted creature",
         );
     }
+    // "at the beginning of the upkeep of enchanted creature's controller,
+    // put a -1/-1 counter on that creature": the enchanted creature.
+    if lower.starts_with("at the beginning of the upkeep of enchanted creature's controller, ") {
+        lower = lower.replace(" that creature", " enchanted creature");
+    }
     // "destroy target creature. its owner gains 4 life" (Path of Peace):
     // the target's owner renders as "that player" (Recoil).
     lower = lower.replace(". its owner gains ", ". that player gains ");
@@ -1072,6 +1077,19 @@ fn ability(a: &Ability) -> String {
                 Some(Condition::ThisInGraveyard) => String::new(),
                 // Part of the trigger: rendered after it.
                 Some(Condition::WhileTriggered(_)) => String::new(),
+                // "at the beginning of the upkeep of enchanted creature's
+                // controller" (Stab Wound): part of the trigger.
+                Some(Condition::ActivePlayerControlsAttached)
+                    if matches!(
+                        t.trigger,
+                        Trigger::BeginningOf {
+                            step: StepName::Upkeep,
+                            whose: PlayerRel::Any
+                        }
+                    ) =>
+                {
+                    String::new()
+                }
                 // An intervening "if" (CR 603.4).
                 Some(c) => format!("if {}, ", activation_phrase(c)),
             };
@@ -1083,6 +1101,16 @@ fn ability(a: &Ability) -> String {
                     "whenever ~ attacks for the first time each turn".to_owned()
                 } else if let Some(Condition::WhileTriggered(w)) = &t.condition {
                     format!("{} while {}", trigger_of(t), activation_phrase(w))
+                } else if t.condition == Some(Condition::ActivePlayerControlsAttached)
+                    && matches!(
+                        t.trigger,
+                        Trigger::BeginningOf {
+                            step: StepName::Upkeep,
+                            whose: PlayerRel::Any
+                        }
+                    )
+                {
+                    "at the beginning of the upkeep of enchanted creature's controller".to_owned()
                 } else {
                     trigger_of(t)
                 },

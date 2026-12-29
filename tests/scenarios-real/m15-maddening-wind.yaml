@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Maddening Wind: at the beginning of the upkeep of enchanted creature's controller, it deals 2 damage to that player (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Maddening Wind]
+players:
+  - hand: ["Maddening Wind"]
+    battlefield: [Forest, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Maddening Wind"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18, P1: 20 }

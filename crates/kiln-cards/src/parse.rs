@@ -2047,6 +2047,9 @@ struct Ctx {
     /// An earlier clause put a target "into its owner's hand": "that player"
     /// is that card's owner (Recoil, Dinrova Horror).
     owner_named: bool,
+    /// "At the beginning of the upkeep of enchanted creature's controller":
+    /// "that creature" is the enchanted creature (Unstable Mutation).
+    attached_trigger: bool,
 }
 
 impl Ctx {
@@ -3064,6 +3067,9 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     }
     // What this Aura or Equipment is attached to (CR 303.4, 301.5).
     if c.lit("enchanted creature") || c.lit("equipped creature") {
+        return Some(ObjectSet::One(ObjectRef::AttachedTo));
+    }
+    if ctx.attached_trigger && c.lit("that creature") {
         return Some(ObjectSet::One(ObjectRef::AttachedTo));
     }
     // "whenever a land you control enters tapped, … untap that land" (Tiller
@@ -13060,11 +13066,28 @@ fn triggered(line: &str) -> Option<Ability> {
             },
             None => (&body[..split], None),
         };
-        if let Some(trigger) = trigger_phrase(head) {
+        // "at the beginning of the upkeep of enchanted creature's
+        // controller" (Stab Wound): each upkeep, but only that player's
+        // (Dance of the Dead's condition).
+        let attached_upkeep = matches!(
+            head,
+            "the beginning of the upkeep of enchanted creature's controller"
+                | "the beginning of the upkeep of enchanted permanent's controller"
+        );
+        let phrase = if attached_upkeep {
+            Some(Trigger::BeginningOf {
+                step: StepName::Upkeep,
+                whose: PlayerRel::Any,
+            })
+        } else {
+            trigger_phrase(head)
+        };
+        if let Some(trigger) = phrase {
             let mut ctx = Ctx {
                 trigger: true,
                 about_other: trigger_about_other(&trigger),
                 about_either: trigger_about_either(&trigger),
+                attached_trigger: attached_upkeep,
                 ..Ctx::default()
             };
             let mut rest = &body[split + 2..];
@@ -13129,6 +13152,12 @@ fn triggered(line: &str) -> Option<Ability> {
                     return None;
                 }
                 condition = Some(Condition::WhileTriggered(Box::new(w)));
+            }
+            if attached_upkeep {
+                if condition.is_some() {
+                    return None;
+                }
+                condition = Some(Condition::ActivePlayerControlsAttached);
             }
             // "you may pay {2}. if you do, return ~ from your graveyard to
             // your hand" (Vivi's Persistence): the ability works only from

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Stab Wound: at the beginning of the upkeep of enchanted creature's controller, that player loses 2 life (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Stab Wound]
+players:
+  - hand: ["Stab Wound"]
+    battlefield: [Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Stab Wound"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18, P1: 20 }
+  pt: { Hill Giant: [1, 1] }
