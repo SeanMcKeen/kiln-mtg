@@ -10042,11 +10042,25 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         let mut probe = *c;
         if probe.lit(" unless its controller pays ") {
             let cost = probe.mana()?;
+            // "… pays {1} for each card in your graveyard" (Countervailing
+            // Winds; CR 118.12): the amount as the ability resolves.
+            let mut each = probe;
+            let cost = if each.lit(" for each ")
+                && let Some(q) = for_each_qty(&mut each)
+            {
+                probe = each;
+                CostPart::ManaRepeated {
+                    mana: cost,
+                    times: Quantity::Expr(q),
+                }
+            } else {
+                CostPart::Mana(cost)
+            };
             *c = probe;
             let t = ctx.last()?;
             return Some(Effect::Unless {
                 payer: PlayerRef::ControllerOf(ObjectRef::Target(t)),
-                cost: vec![CostPart::Mana(cost)],
+                cost: vec![cost],
                 effect: Box::new(Effect::Counter(what)),
             });
         }
@@ -16251,6 +16265,14 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     // Domain (CR 207.2c).
     if c.lit("basic land type among lands you control") {
         return Some(QuantityExpr::Domain);
+    }
+    // "for each card in your graveyard" (Countervailing Winds).
+    if c.lit("card in your graveyard") {
+        return Some(QuantityExpr::Count(ObjectFilter {
+            zone: Some(ZoneName::Graveyard),
+            owner: PlayerRel::You,
+            ..ObjectFilter::default()
+        }));
     }
     // "for each creature that attacked this turn" (CR 508.1).
     if c.lit("creature that attacked this turn") {

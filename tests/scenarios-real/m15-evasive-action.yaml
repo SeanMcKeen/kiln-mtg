@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Evasive Action: three basic land types: the controller can't pay {3}, so it's countered (CR 118.12)"
+cr: ["118.12", "701.6a"]
+verifies: [Evasive Action]
+players:
+  - battlefield: [Mountain, Island, Island]
+    hand: [Lightning Bolt]
+  - battlefield: [Island, Plains, Swamp]
+    hand: [Evasive Action]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: "Cast Evasive Action" }
+  - choose: Target Lightning Bolt
+  - choose: "Pay with Island, Plains"
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: [Lightning Bolt] }

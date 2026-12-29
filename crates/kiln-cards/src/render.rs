@@ -1803,6 +1803,14 @@ fn costs(c: &[CostPart]) -> String {
     c.iter()
         .map(|p| match p {
             CostPart::Mana(m) => m.to_lowercase(),
+            CostPart::ManaRepeated {
+                mana,
+                times: Quantity::Expr(e),
+            } if for_each_text(e).is_some() => format!(
+                "{} for each {}",
+                mana.to_lowercase(),
+                for_each_text(e).unwrap_or_default()
+            ),
             CostPart::Tap => "{t}".into(),
             CostPart::Untap => "{q}".into(),
             CostPart::TapAttached => "tap enchanted creature".into(),
@@ -7379,6 +7387,16 @@ fn for_each_text_q(q: &Quantity) -> Option<String> {
 /// What "for each" counts, as text (see the parser's `for_each_qty`).
 fn for_each_text(e: &QuantityExpr) -> Option<String> {
     Some(match e {
+        QuantityExpr::Count(f)
+            if *f
+                == (ObjectFilter {
+                    zone: Some(ZoneName::Graveyard),
+                    owner: PlayerRel::You,
+                    ..ObjectFilter::default()
+                }) =>
+        {
+            "card in your graveyard".into()
+        }
         QuantityExpr::Count(f) if f.zone.is_none() => filter_phrase(f, false),
         // "creature card in your graveyard" (Golgari Grave-Troll).
         QuantityExpr::Count(f)

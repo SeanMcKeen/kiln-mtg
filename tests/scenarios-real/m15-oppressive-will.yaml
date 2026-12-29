@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Oppressive Will: two other cards in your hand: the controller pays {2} (CR 118.12)"
+cr: ["118.12", "701.6a"]
+verifies: [Oppressive Will]
+players:
+  - battlefield: [Mountain, Island, Island]
+    hand: [Lightning Bolt]
+  - battlefield: [Island, Island, Island]
+    hand: [Oppressive Will, Plains, Plains]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: "Cast Oppressive Will" }
+  - choose: Target Lightning Bolt
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - { player: P1, choose: Pay }
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  life: { P2: 17 }

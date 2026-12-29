@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ancestral Tribute: gain 2 life for each card in your graveyard (the spell itself is on the stack, not counted; CR 119.1, 608.2h)"
+cr: ["119.1", "608.2h"]
+verifies: [Ancestral Tribute]
+players:
+  - hand: [Ancestral Tribute]
+    battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+    graveyard: [Memnite, Ornithopter, Sol Ring]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ancestral Tribute"
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  life: { P1: 26 }
+  zones: { P1.graveyard: [Memnite, Ornithopter, Sol Ring, Ancestral Tribute] }

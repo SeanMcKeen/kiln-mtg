@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Archangel's Light: gain 2 life for each card in your graveyard, then shuffle your graveyard into your library (CR 119.1, 701.24a)"
+cr: ["119.1", "701.24a"]
+verifies: ["Archangel's Light"]
+players:
+  - hand: ["Archangel's Light"]
+    battlefield: [Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+    graveyard: [Memnite, Ornithopter, Sol Ring]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Archangel's Light"
+  - choose: "Pay with Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains"
+  - pass_all
+expect:
+  life: { P1: 26 }
+  zones: { P1.graveyard: ["Archangel's Light"] }

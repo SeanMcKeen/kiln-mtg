@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Countervailing Winds: three cards in your graveyard: the controller can't pay {3}, so it's countered (CR 118.12)"
+cr: ["118.12", "701.6a"]
+verifies: [Countervailing Winds]
+players:
+  - battlefield: [Mountain, Island, Island]
+    hand: [Lightning Bolt]
+  - battlefield: [Island, Island, Island]
+    hand: [Countervailing Winds]
+    graveyard: [Memnite, Ornithopter, Sol Ring]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: Cast Lightning Bolt
+  - choose: Target P2
+  - choose: Pay with Mountain
+  - pass: 1
+  - { player: P2, choose: "Cast Countervailing Winds" }
+  - choose: Target Lightning Bolt
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: [Lightning Bolt] }
