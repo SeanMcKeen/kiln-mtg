@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Paupers' Cage: an opponent with two or fewer cards in hand takes 2 damage (CR 603.4)"
+cr: ["603.4", "503.1a"]
+verifies: ["Paupers' Cage"]
+players:
+  - battlefield: ["Paupers' Cage"]
+  - hand: [Island]
+    library: [Island]
+turn: { number: 5, active: P2, step: upkeep }
+script:
+  - pass_all
+expect:
+  life: { P2: 18 }

@@ -3180,6 +3180,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     {
         return "choose target card in a graveyard other than a basic land card. search its owner's graveyard, hand, and library for any number of cards with the same name as that card and exile them. then that player shuffles".into();
     }
+    if *e == crate::parse::damage_each_other_opponent() {
+        return "~ deals that much damage to each other opponent".into();
+    }
     // Snort.
     if let Effect::ForEachPlayer {
         players: PlayerRel::Any,
@@ -7195,6 +7198,19 @@ fn trigger_raw(tr: &Trigger) -> String {
             "whenever a {} deals combat damage to an opponent",
             filter_phrase(what, false)
         ),
+        Trigger::CombatDamageToPlayer {
+            one_or_more: false,
+            any_damage: false,
+            what,
+            to: PlayerRel::Opponent,
+        } if *what
+            == (ObjectFilter {
+                this: true,
+                ..ObjectFilter::default()
+            }) =>
+        {
+            "whenever ~ deals combat damage to an opponent".into()
+        }
         Trigger::Enters(f) if f.tapped == Some(true) && !f.this => {
             let mut g = f.clone();
             g.tapped = None;
@@ -7517,6 +7533,23 @@ fn activation_phrase(c: &Condition) -> String {
         ),
         Condition::CreatedTokenThisTurn => "you created a token this turn".into(),
         Condition::ItHadCounters => "it had counters on it".into(),
+        Condition::Not(inner)
+            if matches!(
+                &**inner,
+                Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::CardsInHand(PlayerRef::Triggering)),
+                    Quantity::Fixed(n)
+                ) if *n >= 1
+            ) =>
+        {
+            let Condition::AtLeast(_, Quantity::Fixed(n)) = &**inner else {
+                unreachable!()
+            };
+            format!(
+                "that player has {} or fewer cards in hand",
+                number_word(u32::try_from(*n - 1).unwrap_or(0))
+            )
+        }
         // "you control an Urza's Mine and an Urza's Power-Plant".
         Condition::All(v)
             if v.len() == 2

@@ -6325,6 +6325,9 @@ impl Game {
             Condition::PlayerIsOpponent(p) => self.player_ref(ctx, p).is_some_and(|q| {
                 self.player_rel(kiln_cards::ir::PlayerRel::Opponent, ctx.controller, q)
             }),
+            Condition::PlayersDiffer(a, b) => {
+                matches!((self.player_ref(ctx, a), self.player_ref(ctx, b)), (Some(x), Some(y)) if x != y)
+            }
             Condition::WhileTriggered(w) => self.condition(ctx, w),
             Condition::YourTurn => self.turn.active == ctx.controller,
             Condition::YourUpkeep => {

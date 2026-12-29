@@ -3928,6 +3928,9 @@ pub enum Condition {
     /// "[player] is an opponent" of the ability's controller (Snort's
     /// "each opponent who discarded their hand this way").
     PlayerIsOpponent(PlayerRef),
+    /// The two players are different players ("each other opponent": not
+    /// the one the trigger is about; Grenzo's Ruffians).
+    PlayersDiffer(PlayerRef, PlayerRef),
     /// "Whenever [event] while [condition]": part of the trigger event,
     /// checked only as it happens, not again on resolution as an
     /// intervening "if" is (CR 603.4; Moonshadow).

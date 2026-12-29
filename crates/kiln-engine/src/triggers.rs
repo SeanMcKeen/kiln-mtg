@@ -1507,11 +1507,19 @@ impl Game {
                     source: by,
                     target: crate::state::Target::Player(p),
                     combat: true,
-                    ..
+                    amount,
                 },
             ) => (self.player_rel(*to, you, *p)
-                && self.matches_filter(*by, what, you, Some(source)))
-            .then(|| seen(Some(*by), Some(*p))),
+                && if what.this {
+                    *by == source
+                } else {
+                    self.matches_filter(*by, what, you, Some(source))
+                })
+            // "that much damage" is the damage dealt (Hydra Omnivore).
+            .then(|| TriggerInfo {
+                amount: Some(*amount),
+                ..seen(Some(*by), Some(*p))
+            }),
             // CR 716.2a: this Class's level became N.
             (Trigger::BecomesClassLevel(n), Event::ClassLevel { object, level })
                 if *object == source && level == n =>

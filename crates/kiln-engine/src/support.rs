@@ -1429,6 +1429,10 @@ fn activated_extras(x: &kiln_cards::ir::ActivatedAbility) -> Check {
 fn condition(c: &Condition) -> Check {
     match c {
         Condition::PlayerIsOpponent(p) => player(p),
+        Condition::PlayersDiffer(a, b) => {
+            player(a)?;
+            player(b)
+        }
         Condition::WhileTriggered(w) => condition(w),
         Condition::ControlCommander
         | Condition::CameUnderControlSinceLastUpkeep

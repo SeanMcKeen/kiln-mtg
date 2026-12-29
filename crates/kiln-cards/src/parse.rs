@@ -8742,6 +8742,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "whenever ~ deals combat damage to an opponent, it deals that much
+    // damage to each other opponent" (Grenzo's Ruffians; CR 120.3).
+    let mut probe = *c;
+    if ctx.trigger
+        && ctx.targets.is_empty()
+        && (probe.lit("it deals that much damage to each other opponent")
+            || probe.lit("~ deals that much damage to each other opponent"))
+    {
+        *c = probe;
+        return Some(damage_each_other_opponent());
+    }
     // "whenever a creature you control attacks, that creature deals 1 damage
     // to each opponent" (Ingris): the attacker is the source (CR 120.2b).
     let mut probe = *c;
@@ -13013,6 +13024,14 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         Trigger::DealsCombatDamageToPlayerOrPlaneswalker(this)
     } else if c.lit("~ deals combat damage to a player") {
         Trigger::DealsCombatDamageToPlayer(this)
+    } else if c.lit("~ deals combat damage to an opponent") {
+        // CR 510.3a; "that player" is the damaged opponent.
+        Trigger::CombatDamageToPlayer {
+            one_or_more: false,
+            any_damage: false,
+            what: this,
+            to: PlayerRel::Opponent,
+        }
     } else if c.lit("~ deals combat damage to a creature") {
         Trigger::DealsCombatDamageToCreature(this)
     } else if c.lit("~ leaves the battlefield") {
@@ -16667,6 +16686,18 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
         ));
     }
     let mut c = Cur::new(text);
+    // "if that player has two or fewer cards in hand" (Lavaborn Muse; an
+    // intervening "if", CR 603.4): the triggering player's hand.
+    if c.lit("that player has ") {
+        let n = c.number()?;
+        if c.lit(" or fewer cards in hand") && c.done() {
+            return Some(Condition::Not(Box::new(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::CardsInHand(PlayerRef::Triggering)),
+                Quantity::Fixed(n + 1),
+            ))));
+        }
+        return None;
+    }
     if c.lit("there are ") {
         let n = c.number()?;
         if c.lit(" or more cards in your graveyard") && c.done() {
@@ -17002,6 +17033,22 @@ fn enters_tapped_if(l: &str) -> Option<Ability> {
         instead: Effect::EntersTapped,
         condition: Some(*cond),
     }))
+}
+
+/// "~ deals that much damage to each other opponent": each opponent but the
+/// triggering player, in APNAP order (CR 101.4).
+pub(crate) fn damage_each_other_opponent() -> Effect {
+    Effect::ForEachPlayer {
+        players: PlayerRel::Opponent,
+        effect: Box::new(Effect::If {
+            condition: Condition::PlayersDiffer(PlayerRef::Each, PlayerRef::Triggering),
+            then: Box::new(Effect::DealDamage {
+                to: Recipient::Player(PlayerRef::Each),
+                amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
+            }),
+            otherwise: None,
+        }),
+    }
 }
 
 /// The condition under which "enters tapped unless [text]" applies: when

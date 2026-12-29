@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Grenzo's Ruffians: melee makes it 3/3; that much damage to each other opponent (CR 510.3a)"
+cr: ["510.3a", "120.3", "101.4"]
+verifies: ["Grenzo's Ruffians"]
+players:
+  - battlefield: ["Grenzo's Ruffians"]
+  - {}
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grenzo's Ruffians attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P1: 20, P2: 17, P3: 17 } }

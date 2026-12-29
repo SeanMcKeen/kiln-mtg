@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Amarant Coral: combat damage to one opponent is dealt to each other opponent too (CR 510.3a)"
+cr: ["510.3a", "120.3", "101.4"]
+verifies: [Amarant Coral]
+players:
+  - battlefield: ["Amarant Coral"]
+  - {}
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Amarant Coral attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P1: 20, P2: 15, P3: 15 } }

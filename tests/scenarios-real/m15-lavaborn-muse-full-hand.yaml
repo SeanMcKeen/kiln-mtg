@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Lavaborn Muse: with three cards in hand the opponent takes no damage (CR 603.4)"
+cr: ["603.4", "503.1a"]
+verifies: [Lavaborn Muse]
+players:
+  - battlefield: ["Lavaborn Muse"]
+  - hand: [Island, Island, Island]
+    library: [Island]
+turn: { number: 5, active: P2, step: upkeep }
+script:
+  - pass_all
+expect:
+  life: { P2: 20 }

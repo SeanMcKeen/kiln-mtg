@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Davriel, Rogue Shadowmage: an opponent with one or fewer cards in hand takes 2 damage (CR 603.4)"
+cr: ["603.4", "503.1a"]
+verifies: ["Davriel, Rogue Shadowmage"]
+players:
+  - battlefield: ["Davriel, Rogue Shadowmage"]
+  - hand: [Island]
+    library: [Island]
+turn: { number: 5, active: P2, step: upkeep }
+script:
+  - pass_all
+expect:
+  life: { P2: 18 }
