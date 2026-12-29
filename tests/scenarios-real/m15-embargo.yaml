@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Embargo: nonland permanents don't untap; lands do (CR 502.3)"
+cr: ["502.3"]
+verifies: [Embargo]
+players:
+  - battlefield: [Embargo, { card: Sol Ring, tapped: true }, { card: Forest, tapped: true }]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: []
+    library: [Test Wastes]
+turn: { number: 5, active: P2, step: end }
+script:
+  - pass_all
+expect:
+  tapped: { Sol Ring: true, Forest: false }
+  step: upkeep

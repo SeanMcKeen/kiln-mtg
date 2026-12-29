@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Juntu Stakes: creatures with power 1 or less don't untap (CR 502.3)"
+cr: ["502.3"]
+verifies: [Juntu Stakes]
+players:
+  - battlefield: [Juntu Stakes, { card: Llanowar Elves, tapped: true }, { card: Grizzly Bears, tapped: true }]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: []
+    library: [Test Wastes]
+turn: { number: 5, active: P2, step: end }
+script:
+  - pass_all
+expect:
+  tapped: { Llanowar Elves: true, Grizzly Bears: false }
+  step: upkeep

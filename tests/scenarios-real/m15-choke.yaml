@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Choke: Islands don't untap during their controllers' untap steps; other lands do (CR 502.3)"
+cr: ["502.3"]
+verifies: [Choke]
+players:
+  - battlefield: [Choke, { card: Island, tapped: true }, { card: Mountain, tapped: true }]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: []
+    library: [Test Wastes]
+turn: { number: 5, active: P2, step: end }
+script:
+  - pass_all
+expect:
+  tapped: { Island: true, Mountain: false }
+  step: upkeep

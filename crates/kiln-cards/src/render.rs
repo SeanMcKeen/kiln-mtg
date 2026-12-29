@@ -8698,6 +8698,10 @@ fn static_effect(s: &StaticEffect) -> String {
             filter_phrase(per, *colors).replacen("another ", "other ", 1)
         ),
         StaticEffect::DoesntUntap(f) if f.this => "~ doesn't untap during your untap step".into(),
+        StaticEffect::DoesntUntap(f) if !f.attached && f.controller == PlayerRel::Any => format!(
+            "{} don't untap during their controllers' untap steps",
+            filter_phrase(f, true)
+        ),
         StaticEffect::DoesntUntap(f) => format!(
             "{} doesn't untap during its controller's untap step",
             filter_phrase(f, false)

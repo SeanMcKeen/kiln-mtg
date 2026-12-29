@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crackdown: nonwhite creatures with power 3 or greater don't untap (CR 502.3)"
+cr: ["502.3"]
+verifies: [Crackdown]
+players:
+  - battlefield: [Crackdown, { card: Hill Giant, tapped: true }, { card: Serra Angel, tapped: true }, { card: Grizzly Bears, tapped: true }]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: []
+    library: [Test Wastes]
+turn: { number: 5, active: P2, step: end }
+script:
+  - pass_all
+expect:
+  tapped: { Hill Giant: true, Serra Angel: false, Grizzly Bears: false }
+  step: upkeep

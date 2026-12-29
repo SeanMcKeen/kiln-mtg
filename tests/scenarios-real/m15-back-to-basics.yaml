@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Back to Basics: nonbasic lands don't untap; basic lands do (CR 502.3, 205.4c)"
+cr: ["502.3", "205.4c"]
+verifies: [Back to Basics]
+players:
+  - battlefield: [Back to Basics, { card: Ancient Tomb, tapped: true }, { card: Forest, tapped: true }]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: []
+    library: [Test Wastes]
+turn: { number: 5, active: P2, step: end }
+script:
+  - pass_all
+expect:
+  tapped: { Ancient Tomb: true, Forest: false }
+  step: upkeep

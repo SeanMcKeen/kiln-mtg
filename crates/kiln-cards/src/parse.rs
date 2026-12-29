@@ -16790,8 +16790,13 @@ fn static_line(line: &str) -> Option<Ability> {
             condition: None,
         }));
     }
-    // CR 502.3.
-    if c.lit(" doesn't untap during its controller's untap step") {
+    // CR 502.3. "Islands don't untap during their controllers' untap
+    // steps" (Choke).
+    if c.lit(" doesn't untap during its controller's untap step")
+        || (affected.controller == PlayerRel::Any
+            && !affected.attached
+            && c.lit(" don't untap during their controllers' untap steps"))
+    {
         return c.done().then_some(Ability::Static(StaticAbility {
             effect: StaticEffect::DoesntUntap(affected),
             condition: None,
