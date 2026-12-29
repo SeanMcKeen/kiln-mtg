@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Neutralize the Guards: creatures target opponent controls get -1/-1; surveil 2 (CR 701.25a)"
+cr: ["611.2c", "701.25a"]
+verifies: [Neutralize the Guards]
+players:
+  - hand: [Neutralize the Guards]
+    battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Savannah Lions, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Neutralize the Guards"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Test Wastes"
+  - choose: "Stop"
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }
+  pt: { Hill Giant: [2, 2] }

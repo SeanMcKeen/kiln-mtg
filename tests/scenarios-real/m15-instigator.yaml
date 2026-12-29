@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Instigator: {1}{B}{B}, {T}, discard a card: creatures target player controls attack this turn if able (CR 508.1d)"
+cr: ["508.1d", "602.2"]
+verifies: [Instigator]
+players:
+  - hand: [Island]
+    battlefield: [Instigator, Grizzly Bears, Swamp, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Instigator ability 1"
+  - choose: "Target P1"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Grizzly Bears doesn't attack"], options_include: ["Grizzly Bears attacks P2"] } }
+expect:
+  zones: { P1.graveyard: [Island] }

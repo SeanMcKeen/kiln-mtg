@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gnashing of Teeth: mode 2: creatures target player controls get -1/-1 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [Gnashing of Teeth]
+players:
+  - hand: [Gnashing of Teeth]
+    battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gnashing of Teeth"
+  - choose: "Mode 2"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }

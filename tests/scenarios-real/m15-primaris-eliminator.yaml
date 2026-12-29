@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Primaris Eliminator: when it enters, mode 2: creatures target player controls get -2/-2 (CR 700.2)"
+cr: ["700.2", "603.6a"]
+verifies: [Primaris Eliminator]
+players:
+  - hand: [Primaris Eliminator]
+    battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Primaris Eliminator"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Mode 2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

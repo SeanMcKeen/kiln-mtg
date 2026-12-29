@@ -6493,6 +6493,12 @@ fn replace_phrase(s: &str, p: &str, with: &str) -> String {
 fn subject(o: &ObjectSet, targets: &[TargetSpec]) -> String {
     match o {
         ObjectSet::All(f) => filter_phrase(f, true),
+        // "creatures target player controls get -2/-2" (Arms of Hadar).
+        ObjectSet::ControlledBy { who, filter } => format!(
+            "{} {} controls",
+            filter_phrase(filter, true),
+            player(who, targets)
+        ),
         other => objects(other, targets),
     }
 }

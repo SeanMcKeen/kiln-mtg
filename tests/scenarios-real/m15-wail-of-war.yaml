@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wail of War: mode 1: creatures target opponent controls get -1/-1 (CR 700.2)"
+cr: ["700.2", "611.2c"]
+verifies: [Wail of War]
+players:
+  - hand: [Wail of War]
+    battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wail of War"
+  - choose: "Mode 1"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }

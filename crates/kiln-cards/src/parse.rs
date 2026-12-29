@@ -3120,6 +3120,10 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
     let mut probe = *c;
     if let Some((f, true)) = filter(&mut probe) {
         *c = probe;
+        // "creatures target player controls get -2/-2" (Arms of Hadar).
+        if let Some(who) = controlled_by(c, ctx, &f) {
+            return Some(ObjectSet::ControlledBy { who, filter: f });
+        }
         return Some(ObjectSet::All(f));
     }
     target(c, ctx).map(|t| ObjectSet::One(ObjectRef::Target(t)))

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Quick Draw: target creature you control gets +1/+1 and first strike; creatures target opponent controls lose first strike (CR 611.2c)"
+cr: ["611.2c", "702.7b"]
+verifies: [Quick Draw]
+players:
+  - hand: [Quick Draw]
+    battlefield: [Grizzly Bears, Mountain]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Quick Draw"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
