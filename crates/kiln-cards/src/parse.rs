@@ -3240,6 +3240,19 @@ fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {
     if c.word("you") {
         return Some(PlayerRef::You);
     }
+    // "destroy target creature. its owner gains 4 life" (Path of Peace):
+    // the target's owner (not "its owner's hand", read elsewhere).
+    let mut probe = *c;
+    if probe.lit("its owner gains ")
+        && let Some(t) = ctx.last()
+        && matches!(
+            ctx.targets.get(usize::from(t)).map(|s| &s.what),
+            Some(TargetKind::Object(_))
+        )
+    {
+        c.lit("its owner");
+        return Some(PlayerRef::OwnerOf(ObjectRef::Target(t)));
+    }
     if c.lit("its controller") {
         // "whenever enchanted land becomes tapped, its controller …": the
         // triggering object's controller.
@@ -7323,6 +7336,39 @@ fn sentence_effect(s: &str, ctx: &mut Ctx) -> Option<Effect> {
             },
         ]));
     }
+    // "each player discards their hand, then draws seven cards" (Wheel of
+    // Fortune): every player discards, then every player draws (CR 101.4).
+    if let Some(rest) = s.strip_prefix("each player discards their hand, then draws ") {
+        let mut c = Cur::new(rest);
+        let n = draw_amount(&mut c)?;
+        if !c.done() {
+            return None;
+        }
+        return Some(Effect::Seq(vec![
+            Effect::ForEachPlayer {
+                players: PlayerRel::Any,
+                effect: Box::new(Effect::Discard {
+                    who: PlayerRef::Each,
+                    what: DiscardSpec::Hand,
+                }),
+            },
+            Effect::ForEachPlayer {
+                players: PlayerRel::Any,
+                effect: Box::new(Effect::Draw {
+                    who: PlayerRef::Each,
+                    amount: Quantity::Fixed(n),
+                }),
+            },
+        ]));
+    }
+    // "each player shuffles their graveyard into their library" (Survive;
+    // CR 701.24a).
+    if s == "each player shuffles their graveyard into their library" {
+        return Some(Effect::ForEachPlayer {
+            players: PlayerRel::Any,
+            effect: Box::new(crate::ir::shuffle_graveyard_into_library(PlayerRef::Each)),
+        });
+    }
     None
 }
 
@@ -11024,7 +11070,16 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
 /// a subject, as "you may have [subject] [verb]" reads.
 fn inflect_first_verb(text: &str) -> Option<String> {
     let first = [
-        " deal ", " get ", " gain ", " lose ", " fight ", " return ", " block ",
+        " deal ",
+        " get ",
+        " gain ",
+        " lose ",
+        " fight ",
+        " return ",
+        " block ",
+        " discard ",
+        " mill ",
+        " sacrifice ",
     ]
     .iter()
     .filter_map(|v| text.find(v).map(|i| (i, *v)))
@@ -15024,6 +15079,22 @@ fn static_line(line: &str) -> Option<Ability> {
             power,
             toughness,
         };
+        // "enchanted creature gets -2/-0 and loses all abilities" (Mystic
+        // Subdual; layer 6, CR 613.1f).
+        let mut probe = c;
+        if (probe.lit(" and loses all abilities") || probe.lit(" and lose all abilities"))
+            && probe.done()
+        {
+            return Some(Ability::Static(StaticAbility {
+                effect: StaticEffect::Multi(vec![
+                    pump,
+                    StaticEffect::LoseAllAbilities {
+                        affected: affected.clone(),
+                    },
+                ]),
+                condition: None,
+            }));
+        }
         // "equipped creature gets +10/+10 and loses flying" (Colossus Hammer).
         if c.lit(" and lose ") || c.lit(" and loses ") {
             let keyword = keyword_list(&mut c)?;
@@ -15158,6 +15229,17 @@ fn static_line(line: &str) -> Option<Ability> {
                 condition: None,
             }));
         }
+    }
+    // "enchanted creature loses all abilities" (layer 6, CR 613.1f).
+    let mut probe = c;
+    if (probe.lit(" loses all abilities") || probe.lit(" lose all abilities"))
+        && probe.done()
+        && affected.attached
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::LoseAllAbilities { affected },
+            condition: None,
+        }));
     }
     // CR 502.3.
     if c.lit(" doesn't untap during its controller's untap step") {

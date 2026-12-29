@@ -768,7 +768,7 @@ impl Game {
         let mut owner: Vec<Option<usize>> = vec![None; remaining.len()];
         for d in 0..deficits.len() {
             let mut seen = vec![false; remaining.len()];
-            if !self.match_deficit(d, &deficits, remaining, &mut owner, &mut seen) {
+            if !self.match_deficit(d, &deficits, remaining, chosen, &mut owner, &mut seen) {
                 return false;
             }
         }
@@ -780,15 +780,29 @@ impl Game {
         d: usize,
         deficits: &[ObjectId],
         remaining: &[ObjectId],
+        chosen: &[(ObjectId, ObjectId)],
         owner: &mut [Option<usize>],
         seen: &mut [bool],
     ) -> bool {
+        let a = deficits[d];
         for (c, &cand) in remaining.iter().enumerate() {
-            if seen[c] || !self.can_block(cand, deficits[d]) {
+            // A creature blocks an attacker at most once (CR 509.1a): a
+            // slot of a creature already blocking `a`, or of one another
+            // slot already matched to `a`, can't fill `a`'s deficit (an
+            // "any number of creatures" blocker has several slots).
+            if seen[c]
+                || !self.can_block(cand, a)
+                || chosen.contains(&(cand, a))
+                || remaining.iter().enumerate().any(|(c2, &r)| {
+                    c2 != c && r == cand && owner[c2].is_some_and(|o| deficits[o] == a)
+                })
+            {
                 continue;
             }
             seen[c] = true;
-            if owner[c].is_none_or(|o| self.match_deficit(o, deficits, remaining, owner, seen)) {
+            if owner[c]
+                .is_none_or(|o| self.match_deficit(o, deficits, remaining, chosen, owner, seen))
+            {
                 owner[c] = Some(d);
                 return true;
             }

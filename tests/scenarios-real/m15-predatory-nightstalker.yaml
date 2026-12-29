@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Predatory Nightstalker: when it enters, you may have target opponent sacrifice a creature (CR 701.21a)"
+cr: ["603.5", "701.21a"]
+verifies: [Predatory Nightstalker]
+players:
+  - hand: [Predatory Nightstalker]
+    battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Predatory Nightstalker"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

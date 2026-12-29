@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Runehorn Hellkite: {5}{R}, exile it from your graveyard: each player discards their hand, then draws seven (CR 602.2)"
+cr: ["602.2", "101.4"]
+verifies: [Runehorn Hellkite]
+players:
+  - hand: [Island]
+    graveyard: [Runehorn Hellkite]
+    battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - hand: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Runehorn Hellkite ability 2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Runehorn Hellkite], P1.graveyard: [Island], P2.graveyard: [Forest] }

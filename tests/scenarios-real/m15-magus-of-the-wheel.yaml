@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Magus of the Wheel: {1}{R}, {T}, sacrifice it: each player discards their hand, then draws seven cards (CR 101.4)"
+cr: ["101.4", "701.9a"]
+verifies: [Magus of the Wheel]
+players:
+  - hand: [Island]
+    battlefield: [Magus of the Wheel, Mountain, Test Wastes]
+  - hand: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Magus of the Wheel ability 1"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island, Magus of the Wheel], P2.graveyard: [Forest] }

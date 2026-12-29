@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ironfist Crusher: it can block any number of creatures, but alone it can't block a menace attacker (CR 702.111b, 509.1a)"
+cr: ["702.111b", "509.1a"]
+verifies: [Ironfist Crusher]
+players:
+  - battlefield: [Mayhem Patrol, Khenra Scrapper]
+  - battlefield: [Ironfist Crusher]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Mayhem Patrol attacks P2"
+  - choose: "Khenra Scrapper attacks P2"
+  - choose: "Don't exert Khenra Scrapper"
+  - choose: "Target Mayhem Patrol (P1)"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Mayhem Patrol: true, Khenra Scrapper: true, Ironfist Crusher: false }

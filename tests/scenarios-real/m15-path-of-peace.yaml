@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Path of Peace: destroy target creature; its owner gains 4 life (CR 701.8a)"
+cr: ["701.8a", "119.1"]
+verifies: [Path of Peace]
+players:
+  - hand: ["Path of Peace"]
+    battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Path of Peace"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }
+  life: { P2: 24, P1: 20 }

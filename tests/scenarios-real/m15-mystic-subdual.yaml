@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mystic Subdual: the enchanted creature gets a penalty and loses all abilities (CR 613.1f)"
+cr: ["613.1f", "613.4c"]
+verifies: [Mystic Subdual]
+players:
+  - hand: [Mystic Subdual]
+    battlefield: [Innocence Kami, Plains, Island, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mystic Subdual"
+  - choose: "Target Innocence Kami (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Activate Innocence Kami ability 1"] } }
+expect:
+  pt: { Innocence Kami: [0, 3] }

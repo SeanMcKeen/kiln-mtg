@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dragon Mage: combat damage to a player makes each player discard their hand, then draw seven (CR 510.3)"
+cr: ["510.3", "101.4"]
+verifies: [Dragon Mage]
+players:
+  - battlefield: [Dragon Mage]
+    hand: [Island]
+  - hand: [Forest]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Dragon Mage attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island], P2.graveyard: [Forest] }
+  life: { P2: 15 }

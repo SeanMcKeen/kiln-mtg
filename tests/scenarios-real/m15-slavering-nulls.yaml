@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Slavering Nulls: combat damage to a player, with a Swamp, lets you have that player discard (CR 603.4)"
+cr: ["603.4", "701.9a"]
+verifies: [Slavering Nulls]
+players:
+  - battlefield: [Slavering Nulls, Swamp]
+  - hand: [Forest]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Slavering Nulls attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Forest] }

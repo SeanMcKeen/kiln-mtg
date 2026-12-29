@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Duskmourn's Domination: you control the enchanted creature; it gets -3/-0 and loses all abilities (CR 613.1f)"
+cr: ["613.1b", "613.1f"]
+verifies: ["Duskmourn's Domination"]
+players:
+  - hand: ["Duskmourn's Domination"]
+    battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Duskmourn's Domination"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, "Duskmourn's Domination", Hill Giant] }
+  pt: { Hill Giant: [0, 3] }

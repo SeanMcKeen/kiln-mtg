@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Brutal Nightstalker: when it enters, you may have target opponent discard a card (CR 603.5)"
+cr: ["603.5", "701.9a"]
+verifies: [Brutal Nightstalker]
+players:
+  - hand: [Brutal Nightstalker]
+    battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - hand: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Brutal Nightstalker"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Forest] }

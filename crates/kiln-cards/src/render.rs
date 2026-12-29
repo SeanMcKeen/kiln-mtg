@@ -62,6 +62,9 @@ pub fn canonical(text: &str) -> Vec<String> {
             "you control enchanted creature",
         );
     }
+    // "destroy target creature. its owner gains 4 life" (Path of Peace):
+    // the target's owner renders as "that player" (Recoil).
+    lower = lower.replace(". its owner gains ", ". that player gains ");
     // "reveal those cards" (Cultivate) is "reveal them" (Troop of Ponies).
     lower = lower.replace(", reveal those cards,", ", reveal them,");
     // "As long as ~ is untapped, [static]" (K-9, Mark I) means "[static] as
@@ -3744,6 +3747,34 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => 0,
             };
             format!("each player shuffles their hand and graveyard into their library, then draws {n} cards")
+        }
+        // "each player discards their hand, then draws seven cards" (Wheel
+        // of Fortune).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [
+                Effect::ForEachPlayer { players: PlayerRel::Any, effect: a },
+                Effect::ForEachPlayer { players: PlayerRel::Any, effect: b },
+            ] if matches!(&**a, Effect::Discard { who: PlayerRef::Each, what: DiscardSpec::Hand })
+                && matches!(&**b, Effect::Draw { who: PlayerRef::Each, amount: Quantity::Fixed(_) })) =>
+        {
+            let n = match &v[1] {
+                Effect::ForEachPlayer { effect, .. } => match &**effect {
+                    Effect::Draw { amount: Quantity::Fixed(n), .. } => *n,
+                    _ => 0,
+                },
+                _ => 0,
+            };
+            format!(
+                "each player discards their hand, then draws {n} {}",
+                if n == 1 { "card" } else { "cards" }
+            )
+        }
+        // "each player shuffles their graveyard into their library" (Survive).
+        Effect::ForEachPlayer {
+            players: PlayerRel::Any,
+            effect,
+        } if **effect == crate::ir::shuffle_graveyard_into_library(PlayerRef::Each) => {
+            "each player shuffles their graveyard into their library".into()
         }
         Effect::Seq(v)
             if matches!(v.as_slice(), [Effect::DealDamage { to: Recipient::Each(f), .. }, Effect::ForEachPlayer { players: PlayerRel::Any, effect: inner }]
@@ -7587,6 +7618,9 @@ fn static_effect(s: &StaticEffect) -> String {
             affected,
             keyword: k,
         } => format!("{} have {}", filter_phrase(affected, true), keyword(k)),
+        StaticEffect::LoseAllAbilities { affected } => {
+            format!("{} lose all abilities", filter_phrase(affected, true))
+        }
         // Encroaching Mycosynth.
         StaticEffect::AddTypes {
             affected,
@@ -7734,6 +7768,18 @@ fn static_effect(s: &StaticEffect) -> String {
                 "{} get {power:+}/{toughness:+} and {}",
                 filter_phrase(affected, true),
                 keyword(k).trim_start_matches("~ ")
+            ),
+            // "enchanted creature gets -2/-0 and loses all abilities".
+            [
+                StaticEffect::Pump {
+                    affected,
+                    power,
+                    toughness,
+                },
+                StaticEffect::LoseAllAbilities { affected: b },
+            ] if affected == b => format!(
+                "{} get {power:+}/{toughness:+} and lose all abilities",
+                filter_phrase(affected, true)
             ),
             [
                 StaticEffect::Pump {

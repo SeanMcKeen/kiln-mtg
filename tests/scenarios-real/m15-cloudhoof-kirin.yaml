@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Cloudhoof Kirin: whenever you cast a Spirit or Arcane spell, you may have target player mill X, its mana value (CR 701.17a)"
+cr: ["701.17a", "603.2"]
+verifies: [Cloudhoof Kirin]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Cloudhoof Kirin, Mountain]
+  - library: [Hill Giant, Storm Crow]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Cloudhoof Kirin (P1)"
+  - choose: "Pay with Mountain"
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

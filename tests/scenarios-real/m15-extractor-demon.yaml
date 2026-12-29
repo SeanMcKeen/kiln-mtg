@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Extractor Demon: whenever another creature leaves the battlefield, you may have target player mill two (CR 603.6c)"
+cr: ["603.6c", "701.17a"]
+verifies: [Extractor Demon]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Extractor Demon, Grizzly Bears, Mountain]
+  - library: [Hill Giant, Storm Crow, Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Hill Giant, Storm Crow] }
