@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rouse the Mob: two targets cost one strive payment more; both get the bonus (CR 601.2f)"
+cr: ["601.2f", "601.2c"]
+verifies: [Rouse the Mob]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Grizzly Bears, Savannah Lions]
+    hand: [Rouse the Mob]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rouse the Mob"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Savannah Lions (P1)"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2], Savannah Lions: [4, 1] }

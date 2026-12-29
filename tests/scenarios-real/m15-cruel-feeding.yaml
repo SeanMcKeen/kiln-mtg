@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Cruel Feeding: two targets cost one strive payment more; both get the bonus (CR 601.2f)"
+cr: ["601.2f", "601.2c"]
+verifies: [Cruel Feeding]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Grizzly Bears, Savannah Lions]
+    hand: [Cruel Feeding]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cruel Feeding"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Savannah Lions (P1)"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2], Savannah Lions: [3, 1] }

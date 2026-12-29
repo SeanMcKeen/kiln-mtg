@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rouse the Mob: one target costs only the mana cost (CR 601.2f)"
+cr: ["601.2f", "601.2c"]
+verifies: [Rouse the Mob]
+players:
+  - battlefield: [Mountain, Grizzly Bears, Savannah Lions]
+    hand: [Rouse the Mob]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rouse the Mob"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2], Savannah Lions: [2, 1] }

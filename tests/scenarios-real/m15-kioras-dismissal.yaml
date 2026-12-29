@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kiora's Dismissal: returns two target enchantments to their owners' hands, for {U} more (CR 601.2f)"
+cr: ["601.2f", "601.2c"]
+verifies: ["Kiora's Dismissal"]
+players:
+  - battlefield: [Island, Island]
+    hand: ["Kiora's Dismissal"]
+  - battlefield: [Glorious Anthem, Bad Moon]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kiora's Dismissal"
+  - choose: "Target Glorious Anthem (P2)"
+  - choose: "Target Bad Moon (P2)"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Glorious Anthem, Bad Moon], P2.battlefield: [] }

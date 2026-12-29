@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Blinding Flare: two target creatures can't block this turn, for {R} more (CR 601.2f)"
+cr: ["601.2f", "601.2c"]
+verifies: [Blinding Flare]
+players:
+  - battlefield: [Mountain, Mountain, Grizzly Bears]
+    hand: [Blinding Flare]
+  - battlefield: [Hill Giant, Craw Wurm]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blinding Flare"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

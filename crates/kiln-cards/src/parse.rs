@@ -330,6 +330,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     let mut out = ParsedFace::default();
     let mut spell: Option<SpellAbility> = None;
     let mut extra_costs: Vec<CostPart> = Vec::new();
+    let mut per_target: Vec<CostPart> = Vec::new();
     let mut cost_options: Vec<Vec<CostPart>> = Vec::new();
     let mut reduction: Option<Quantity> = None;
     let mut alt_costs: Vec<CostPart> = Vec::new();
@@ -512,6 +513,22 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             && let Some(mut cost) = alt_cost_text(cost_text)
         {
             alt_costs.append(&mut cost);
+            out.lines.push((line, true));
+            continue;
+        }
+        // Strive: "~ costs {2}{w} more to cast for each target beyond the
+        // first" (Ajani's Presence; CR 601.2f): mana, on an instant or
+        // sorcery.
+        if is_spell
+            && per_target.is_empty()
+            && let Some(cost) = line
+                .trim_end_matches('.')
+                .strip_prefix("~ costs ")
+                .and_then(|r| r.strip_suffix(" more to cast for each target beyond the first"))
+                .and_then(cost_list)
+                .filter(|c| !c.is_empty() && c.iter().all(|p| matches!(p, CostPart::Mana(_))))
+        {
+            per_target = cost;
             out.lines.push((line, true));
             continue;
         }
@@ -889,6 +906,7 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
     match spell {
         Some(mut s) => {
             s.additional_costs = extra_costs;
+            s.per_extra_target = per_target;
             s.additional_cost_options = cost_options;
             s.cost_reduction = reduction;
             s.cast_condition = cast_only;

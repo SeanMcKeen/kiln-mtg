@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Desperate Stand: two targets cost one strive payment more; both get the bonus (CR 601.2f)"
+cr: ["601.2f", "601.2c"]
+verifies: [Desperate Stand]
+players:
+  - battlefield: [Mountain, Mountain, Plains, Plains, Grizzly Bears, Savannah Lions]
+    hand: [Desperate Stand]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Desperate Stand"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Savannah Lions (P1)"
+  - choose: "Pay with Mountain, Mountain, Plains, Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2], Savannah Lions: [4, 1] }

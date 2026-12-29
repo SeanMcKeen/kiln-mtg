@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Consign to Dust: destroys two target artifacts and/or enchantments, for {2}{G} more (CR 601.2f)"
+cr: ["601.2f", "601.2c"]
+verifies: [Consign to Dust]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Forest, Forest]
+    hand: [Consign to Dust]
+  - battlefield: [Sol Ring, Glorious Anthem]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Consign to Dust"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Target Glorious Anthem (P2)"
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring, Glorious Anthem], P2.battlefield: [] }
