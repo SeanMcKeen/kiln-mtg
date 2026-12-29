@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Commencement of Festivities: combat damage to creatures is still dealt (CR 615.1a)"
+cr: ["615.1a", "510.2"]
+verifies: [Commencement of Festivities]
+players:
+  - battlefield: [Hill Giant, Forest, Forest]
+    hand: [Commencement of Festivities]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Commencement of Festivities"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Hill Giant attacks P2"
+  - pass_all
+  - choose: "Grizzly Bears blocks Hill Giant (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  life: { P2: 20 }

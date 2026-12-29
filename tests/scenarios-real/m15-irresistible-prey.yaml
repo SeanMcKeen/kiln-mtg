@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Irresistible Prey: target creature must be blocked this turn if able; draw a card (CR 509.1c)"
+cr: ["509.1c", "611.2a"]
+verifies: [Irresistible Prey]
+players:
+  - battlefield: [Hill Giant, Forest]
+    hand: [Irresistible Prey]
+    library: [Island]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Irresistible Prey"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Hill Giant attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Grizzly Bears blocks Hill Giant (P1)"], options_exclude: ["Grizzly Bears doesn't block"] } }

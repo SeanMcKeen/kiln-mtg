@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Defend the Hearth: prevent all combat damage that would be dealt to players this turn (CR 615.1a)"
+cr: ["615.1a", "510.2"]
+verifies: [Defend the Hearth]
+players:
+  - battlefield: [Hill Giant, Forest, Forest]
+    hand: [Defend the Hearth]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Defend the Hearth"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Hill Giant attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }

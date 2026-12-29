@@ -1593,6 +1593,16 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             l = l.replace(from, to);
         }
     }
+    // "target creature gets +3/+3 until end of turn and must be blocked this
+    // turn if able" (Compelled Duel): the same creature, as Enlarge's two
+    // sentences say it. Only for one target: "each creature you control …"
+    // (Joraga Invocation) has no "it".
+    if l.starts_with("target creature ") && !l.contains(". ") {
+        l = l.replace(
+            " until end of turn and must be blocked this turn if able",
+            " until end of turn. it must be blocked this turn if able",
+        );
+    }
     for this in [
         "this creature",
         "this artifact",
@@ -10852,6 +10862,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("prevent all combat damage that would be dealt this turn") {
         return Some(Effect::PreventAllCombatDamage);
     }
+    if c.lit("prevent all combat damage that would be dealt to players this turn") {
+        return Some(Effect::PreventAllCombatDamageToPlayers);
+    }
     // "prevent the next 3 damage that would be dealt to any target this
     // turn", "prevent all damage that would be dealt to target creature this
     // turn" (CR 615.7).
@@ -11193,6 +11206,24 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
         ctx.targets.truncate(mark);
     }
+    // "target creature must be blocked this turn if able" (CR 509.1c): the
+    // static "must be blocked if able" until end of turn (CR 611.2a).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(what) = objects(&mut probe, ctx)
+        && probe.lit(" must be blocked this turn if able")
+    {
+        *c = probe;
+        return Some(Effect::GainAbility {
+            what,
+            ability: Box::new(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(RuleMod::MustBeBlocked),
+                condition: None,
+            })),
+            permanent: false,
+        });
+    }
+    ctx.targets.truncate(mark);
     // "<objects> can't block this turn" / "can't be blocked this turn".
     let mut probe = *c;
     if let Some(what) = objects(&mut probe, ctx) {

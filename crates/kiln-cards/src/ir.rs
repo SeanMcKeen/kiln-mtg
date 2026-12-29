@@ -2636,6 +2636,9 @@ pub enum Effect {
     },
     /// "Prevent all combat damage that would be dealt this turn" (Fog; CR 615.1a).
     PreventAllCombatDamage,
+    /// "Prevent all combat damage that would be dealt to players this turn"
+    /// (Defend the Hearth; CR 615.1a): creatures still take theirs.
+    PreventAllCombatDamageToPlayers,
     /// "[object] deals damage equal to [amount] to [recipient]" from another
     /// source than this one (bite: "target creature you control deals damage
     /// equal to its power to target creature you don't control"; CR 120.1).

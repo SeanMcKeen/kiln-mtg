@@ -5443,6 +5443,21 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let rest = line.strip_prefix("~ can't be blocked except by ").unwrap_or(&line);
             format!("{} can't be blocked this turn except by {rest}", subject(what, t))
         }
+        // Compelled Duel.
+        Effect::GainAbility {
+            what,
+            ability,
+            permanent: false,
+        } if matches!(
+            &**ability,
+            crate::ir::Ability::Static(crate::ir::StaticAbility {
+                effect: StaticEffect::Rule(crate::ir::RuleMod::MustBeBlocked),
+                condition: None,
+            })
+        ) =>
+        {
+            format!("{} must be blocked this turn if able", subject(what, t))
+        }
         // Taunting Challenge.
         Effect::GainAbility {
             what,
@@ -5772,6 +5787,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::Ninjutsu => "<ninjutsu>".into(),
         Effect::PreventAllCombatDamage => {
             "prevent all combat damage that would be dealt this turn".into()
+        }
+        Effect::PreventAllCombatDamageToPlayers => {
+            "prevent all combat damage that would be dealt to players this turn".into()
         }
         Effect::PreventDamage { target, amount } => {
             let who = target_phrase(t, *target);

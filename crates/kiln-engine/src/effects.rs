@@ -2235,6 +2235,15 @@ impl Game {
             Effect::PreventAllCombatDamage => {
                 self.prevention.push((None, u32::MAX, true));
             }
+            // A shield for each player, ending in the cleanup step with the
+            // rest (CR 615.1a, 514.2).
+            Effect::PreventAllCombatDamageToPlayers => {
+                let players: Vec<PlayerId> = self.players.iter().map(|p| p.id).collect();
+                for p in players {
+                    self.prevention
+                        .push((Some(Target::Player(p)), u32::MAX, true));
+                }
+            }
             Effect::PreventDamage { target, amount } => {
                 let n = amount.as_ref().map_or(u32::MAX, |q| self.amount(&t.ctx, q));
                 if let Some(&to) = t

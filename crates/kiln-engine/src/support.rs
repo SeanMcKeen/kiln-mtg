@@ -856,6 +856,7 @@ fn effect(e: &Effect) -> Check {
         Effect::ProtectionFromChosenColor { what, .. } => set(what),
         Effect::PreventDamage { amount, .. } => amount.as_ref().map_or(Ok(()), quantity),
         Effect::PreventAllCombatDamage
+        | Effect::PreventAllCombatDamageToPlayers
         | Effect::SuspendThis(_)
         | Effect::CastForMadness
         | Effect::ForetellThis

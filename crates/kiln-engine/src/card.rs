@@ -5287,7 +5287,11 @@ impl CardPool {
         self.has_rule_statics |= def
             .abilities
             .iter()
-            .any(|a| matches!(a, Ability::Static(s) if crate::layers::is_rule_static(&s.effect)));
+            .any(|a| matches!(a, Ability::Static(s) if crate::layers::is_rule_static(&s.effect)))
+            // "target creature … must be blocked this turn if able" (Compelled
+            // Duel): a rule static granted until end of turn.
+            || serde_json::to_string(&def.abilities)
+                .is_ok_and(|j| j.contains("\"must_be_blocked\""));
         self.has_zone_replacements |= def.abilities.iter().any(|a| {
             matches!(a, Ability::Replacement(r)
                 if (crate::support::is_exile_instead(&r.instead)

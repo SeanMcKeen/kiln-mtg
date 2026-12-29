@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "King Harald's Revenge: target creature gets +1/+1 per creature you control and trample; it must be blocked (CR 509.1c)"
+cr: ["509.1c", "611.2a"]
+verifies: ["King Harald's Revenge"]
+players:
+  - battlefield: [Hill Giant, Forest, Forest, Forest]
+    hand: [King Harald's Revenge]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast King Harald's Revenge"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Hill Giant attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Grizzly Bears blocks Hill Giant (P1)"], options_exclude: ["Grizzly Bears doesn't block"] } }

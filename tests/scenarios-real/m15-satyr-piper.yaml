@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Satyr Piper: {3}{G}: target creature must be blocked this turn if able (CR 509.1c)"
+cr: ["509.1c", "611.2a"]
+verifies: [Satyr Piper]
+players:
+  - battlefield: [Hill Giant, Satyr Piper, Forest, Forest, Forest, Forest]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Satyr Piper ability 1"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Hill Giant attacks P2"
+  - choose: "Satyr Piper doesn't attack"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Grizzly Bears blocks Hill Giant (P1)"], options_exclude: ["Grizzly Bears doesn't block"] } }

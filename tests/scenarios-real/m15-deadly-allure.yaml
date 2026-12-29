@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Deadly Allure: target creature gains deathtouch and must be blocked this turn if able (CR 509.1c)"
+cr: ["509.1c", "611.2a"]
+verifies: [Deadly Allure]
+players:
+  - battlefield: [Hill Giant, Swamp]
+    hand: [Deadly Allure]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deadly Allure"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Hill Giant attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Grizzly Bears blocks Hill Giant (P1)"], options_exclude: ["Grizzly Bears doesn't block"] } }
