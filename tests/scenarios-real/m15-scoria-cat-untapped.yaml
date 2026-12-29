@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Scoria Cat: no bonus while you control an untapped land (CR 604.1)"
+cr: ["604.1", "613.4c"]
+verifies: [Scoria Cat]
+players:
+  - battlefield: [Scoria Cat, { card: Mountain, tapped: true }, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+expect:
+  pt: { Scoria Cat: [3, 3] }

@@ -1854,6 +1854,20 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     if let Some(a) = crew(line) {
         return Some(LineIr::Abilities(vec![a]));
     }
+    // "~ attacks or blocks each combat if able" (Relentless Raptor; CR
+    // 508.1d, 509.1c): both requirements, each where it can apply.
+    if line.trim_end_matches('.') == "~ attacks or blocks each combat if able" {
+        let rule = |r| {
+            Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(r),
+                condition: None,
+            })
+        };
+        return Some(LineIr::Abilities(vec![
+            rule(RuleMod::AttacksEachCombat),
+            rule(RuleMod::BlocksEachCombat),
+        ]));
+    }
     // "[if ~ hasn't been exerted this turn, ]you may exert ~ as it attacks.
     // when you do, [effect]" (CR 701.43d, 607.2h).
     {
@@ -15469,6 +15483,21 @@ fn static_line(line: &str) -> Option<Ability> {
                     }),
                     Quantity::Fixed(n),
                 )
+            } else if let Some(rest) = tail.strip_prefix("no ") {
+                // "~ gets +2/+1 as long as you control no untapped lands"
+                // (Spur Grappler; CR 604.1).
+                let mut c = Cur::new(rest);
+                let (mut f, true) = filter(&mut c)? else {
+                    return None;
+                };
+                if !c.done() || f.controller != PlayerRel::Any {
+                    return None;
+                }
+                f.controller = PlayerRel::You;
+                Condition::Not(Box::new(Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::Count(f)),
+                    Quantity::Fixed(1),
+                )))
             } else {
                 let mut c = Cur::new(tail);
                 // "as long as you control a Swamp / another Human" (CR 604.1).

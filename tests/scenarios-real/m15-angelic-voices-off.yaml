@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Angelic Voices: a nonartifact, nonwhite creature turns the bonus off (CR 604.1)"
+cr: ["604.1", "613.4c"]
+verifies: [Angelic Voices]
+players:
+  - battlefield: [Angelic Voices, Savannah Lions, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+expect:
+  pt: { Savannah Lions: [2, 1], Grizzly Bears: [2, 2] }

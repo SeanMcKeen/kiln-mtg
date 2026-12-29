@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Relentless Raptor: attacks each combat if able on your turn (CR 508.1d)"
+cr: ["508.1d"]
+verifies: [Relentless Raptor]
+players:
+  - battlefield: [Relentless Raptor]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, options_include: ["Relentless Raptor attacks P2"], options_exclude: ["Relentless Raptor doesn't attack"] } }

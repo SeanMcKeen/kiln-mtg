@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Spur Grappler: gets a bonus as long as you control no untapped lands (CR 604.1)"
+cr: ["604.1", "613.4c"]
+verifies: [Spur Grappler]
+players:
+  - battlefield: [Spur Grappler, { card: Mountain, tapped: true }]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+expect:
+  pt: { Spur Grappler: [4, 2] }

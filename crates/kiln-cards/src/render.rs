@@ -795,6 +795,20 @@ pub fn render_line(l: &LineIr) -> String {
 
 /// Renders abilities; consecutive keywords share a line, joined by commas.
 pub fn render_abilities(abilities: &[Ability]) -> String {
+    // Relentless Raptor.
+    if let [
+        Ability::Static(crate::ir::StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::AttacksEachCombat),
+            condition: None,
+        }),
+        Ability::Static(crate::ir::StaticAbility {
+            effect: StaticEffect::Rule(RuleMod::BlocksEachCombat),
+            condition: None,
+        }),
+    ] = abilities
+    {
+        return "~ attacks or blocks each combat if able".into();
+    }
     // "you may exert ~ as it attacks. when you do, …" (CR 701.43d).
     if let [
         Ability::Static(crate::ir::StaticAbility {
@@ -1456,6 +1470,13 @@ fn ability(a: &Ability) -> String {
             {
                 format!("as long as {}, {}", activation_phrase(c), static_effect(&s.effect))
             }
+            // "~ gets +2/+1 as long as you control no untapped lands" (Spur
+            // Grappler).
+            Some(c) if activation_phrase(c).starts_with("you control no ") => format!(
+                "{} as long as {}",
+                static_effect(&s.effect),
+                activation_phrase(c)
+            ),
             Some(c) => format!("<{c:?}> {}", static_effect(&s.effect)),
         },
         Ability::Replacement(r) => match (&r.event, &r.instead) {

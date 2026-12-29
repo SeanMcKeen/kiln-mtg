@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Iron Golem: attacks each combat if able on your turn (CR 508.1d)"
+cr: ["508.1d"]
+verifies: [Iron Golem]
+players:
+  - battlefield: [Iron Golem]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, options_include: ["Iron Golem attacks P2"], options_exclude: ["Iron Golem doesn't attack"] } }

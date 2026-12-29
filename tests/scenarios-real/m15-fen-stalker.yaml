@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fen Stalker: fear as long as you control no untapped lands, so a green creature can't block it (CR 702.36b)"
+cr: ["702.36b", "604.1"]
+verifies: [Fen Stalker]
+players:
+  - battlefield: [Fen Stalker, { card: Mountain, tapped: true }]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Fen Stalker attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
