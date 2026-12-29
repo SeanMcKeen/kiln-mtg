@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Solfatara: target player can't play lands this turn (CR 305.2b)"
+cr: ["305.2b"]
+verifies: [Solfatara]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Solfatara, Forest]
+    library: [Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Solfatara"
+  - choose: "Target P1"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Play Forest"] } }

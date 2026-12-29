@@ -1774,12 +1774,17 @@ impl Game {
             }
             // "power and toughness are each equal to the number of …" (CR 604.3).
             if let Part::Static(StaticEffect::SetBasePt {
-                power: power @ (BasePt::Count(_) | BasePt::Printed | BasePt::Domain),
-                toughness: toughness @ (BasePt::Count(_) | BasePt::Printed | BasePt::Domain),
+                power:
+                    power @ (BasePt::Count(_) | BasePt::Printed | BasePt::Domain | BasePt::YourLife),
+                toughness:
+                    toughness @ (BasePt::Count(_) | BasePt::Printed | BasePt::Domain | BasePt::YourLife),
                 ..
             }) = part
-                && (matches!(power, BasePt::Count(_) | BasePt::Domain)
-                    || matches!(toughness, BasePt::Count(_) | BasePt::Domain))
+                && (matches!(power, BasePt::Count(_) | BasePt::Domain | BasePt::YourLife)
+                    || matches!(
+                        toughness,
+                        BasePt::Count(_) | BasePt::Domain | BasePt::YourLife
+                    ))
             {
                 let this = l.source.map(|(s, _)| s);
                 let count = |f: &ObjectFilter| {
@@ -1853,6 +1858,8 @@ impl Game {
                 let stat = |b: &BasePt| match b {
                     BasePt::Count(f) => Some(count(f)),
                     BasePt::Domain => Some(domain()),
+                    // CR 604.3: the controller's life total (it may be negative).
+                    BasePt::YourLife => Some(life_i32(self.player(l.controller).life)),
                     _ => None,
                 };
                 let (p, t) = (stat(power), stat(toughness));
@@ -1875,10 +1882,27 @@ impl Game {
                 power_only,
                 colors,
                 domain,
+                life,
                 each,
                 ..
             }) = part
             {
+                // "~ gets -x/-x, where x is your life total" (Death's
+                // Shadow): a negative total is used as it is (CR 107.1b).
+                if *life {
+                    let n = life_i32(self.player(l.controller).life);
+                    let [dp, dt] = each.unwrap_or([1, 1]);
+                    for id in set {
+                        if let Some(i) = board.pos(*id) {
+                            board.touched[i] = true;
+                            let c = &mut board.chars[i];
+                            c.power = c.power.map(|p| p.saturating_add(n.saturating_mul(dp)));
+                            c.toughness =
+                                c.toughness.map(|t| t.saturating_add(n.saturating_mul(dt)));
+                        }
+                    }
+                    continue;
+                }
                 let this = l.source.map(|(s, _)| s);
                 let matching = board
                     .ids
@@ -2214,6 +2238,7 @@ impl Game {
                     | BasePt::Printed
                     | BasePt::TotalPowerOfLinked(_)
                     | BasePt::Domain
+                    | BasePt::YourLife
                     | BasePt::CountLinked(_) => 0,
                 };
                 if *power != BasePt::Printed {
@@ -2624,4 +2649,10 @@ impl TypeWords {
             not_supertypes: supers(&f.not_supertypes),
         }
     }
+}
+
+/// A life total as a power/toughness value (CR 107.1b: negative stays
+/// negative), clamped to the i32 range.
+fn life_i32(life: i64) -> i32 {
+    i32::try_from(life.clamp(i64::from(i32::MIN), i64::from(i32::MAX))).unwrap_or(0)
 }

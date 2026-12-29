@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "The Last Ride: gets -X/-X for your life total; paying 2 life to draw makes it bigger (CR 613.4c, 119.4)"
+cr: ["613.4c", "119.4"]
+verifies: [The Last Ride]
+players:
+  - battlefield: [The Last Ride, Grizzly Bears, Swamp, Swamp, Swamp]
+    life: 10
+    library: [Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate The Last Ride ability 2"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: "Activate The Last Ride ability 3"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P1: 8 }
+  pt: { The Last Ride: [5, 5] }

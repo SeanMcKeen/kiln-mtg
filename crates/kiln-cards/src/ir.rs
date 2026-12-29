@@ -1092,6 +1092,11 @@ pub enum StaticEffect {
         /// `per`, not the number of objects.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         domain: bool,
+        /// "~ gets -x/-x, where x is your life total" (Death's Shadow; CR
+        /// 107.1b): the controller's life total, not a count of `per`; a
+        /// negative total counts as negative.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        life: bool,
         /// The change per object when it isn't +1/+1 or +1/+0: "gets -1/-1
         /// for each card in your hand" (Dread Slag), "+2/+2 for each Aura
         /// attached to it" (Kor Spiritdancer). Overrides `power_only`.
@@ -1630,6 +1635,9 @@ pub enum PlayerRuleKind {
     CreaturesUntargetableBySpells(kiln_types::Colors),
     /// "[player] can't cast spells" (Silence, Orim's Chant).
     CantCastSpells,
+    /// "[player] can't play lands this turn" (Solfatara; CR 305.2b): no
+    /// land plays at all.
+    CantPlayLands,
     /// "[player] can't activate planeswalkers' loyalty abilities" (Revel in
     /// Silence; CR 606.3).
     CantActivateLoyalty,
@@ -1706,6 +1714,8 @@ pub enum BasePt {
     /// "the number of basic land types among lands you control" (domain;
     /// CR 207.2c, 604.3).
     Domain,
+    /// "… each equal to your life total" (Serra Avatar; CR 604.3).
+    YourLife,
 }
 
 // ---- effects -----------------------------------------------------------------

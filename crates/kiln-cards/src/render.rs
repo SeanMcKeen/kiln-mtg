@@ -5700,6 +5700,12 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             until_end_of_turn: true,
             for_rest_of_game: false,
         } => "you may play an additional land this turn".into(),
+        Effect::PlayerRule {
+            who,
+            rule: PlayerRuleKind::CantPlayLands,
+            until_end_of_turn: true,
+            for_rest_of_game: false,
+        } => format!("{} can't play lands this turn", player(who, t)),
         Effect::Draw { who, amount } if equal_qty(amount).is_some() => {
             let s = player(who, t);
             format!("{s} {} cards equal to {}", verb(&s, "draw"), equal_qty(amount).unwrap_or_default())
@@ -8475,6 +8481,17 @@ fn static_effect(s: &StaticEffect) -> String {
             }
             _ => format!("<{s:?}>"),
         },
+        StaticEffect::PumpPer {
+            affected,
+            life: true,
+            each: Some([-1, -1]),
+            ..
+        } if affected.this => "~ gets -x/-x, where x is your life total".into(),
+        StaticEffect::SetBasePt {
+            affected,
+            power: crate::ir::BasePt::YourLife,
+            toughness: crate::ir::BasePt::YourLife,
+        } if affected.this => "~'s power and toughness are each equal to your life total".into(),
         StaticEffect::PumpPer {
             affected,
             power_only,

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Pardic Miner: sacrifice it: target player can't play lands this turn (CR 305.2b)"
+cr: ["305.2b"]
+verifies: [Pardic Miner]
+players:
+  - battlefield: [Pardic Miner]
+    hand: [Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_include: ["Play Forest"] } }
+  - choose: "Activate Pardic Miner ability 1"
+  - choose: "Target P1"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority, options_exclude: ["Play Forest"] } }
+expect:
+  zones: { P1.graveyard: [Pardic Miner] }

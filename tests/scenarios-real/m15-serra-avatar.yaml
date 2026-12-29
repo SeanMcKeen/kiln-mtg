@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Serra Avatar: power and toughness are each equal to your life total (CR 604.3)"
+cr: ["604.3"]
+verifies: [Serra Avatar]
+players:
+  - battlefield: [Serra Avatar]
+    life: 25
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+expect:
+  pt: { Serra Avatar: [25, 25] }

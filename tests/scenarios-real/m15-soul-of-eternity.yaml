@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Soul of Eternity: power and toughness are each equal to your life total (CR 604.3)"
+cr: ["604.3"]
+verifies: [Soul of Eternity]
+players:
+  - battlefield: [Soul of Eternity]
+    life: 31
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+expect:
+  pt: { Soul of Eternity: [31, 31] }

@@ -10575,6 +10575,21 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         return Some(Effect::Seq(vec![mine, theirs]));
     }
     ctx.targets.truncate(mark);
+    // "target player can't play lands this turn" (Solfatara; CR 305.2b).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(who) = player(&mut probe, ctx)
+        && probe.lit(" can't play lands this turn")
+    {
+        *c = probe;
+        return Some(Effect::PlayerRule {
+            who,
+            rule: PlayerRuleKind::CantPlayLands,
+            until_end_of_turn: true,
+            for_rest_of_game: false,
+        });
+    }
+    ctx.targets.truncate(mark);
     // "you may play an additional land this turn" (Explore; CR 305.2).
     if c.lit("you may play an additional land this turn") {
         return Some(Effect::PlayerRule {
@@ -15622,6 +15637,26 @@ fn static_line(line: &str) -> Option<Ability> {
             });
         }
     }
+    // Serra Avatar (CR 604.3).
+    if l == "~'s power and toughness are each equal to your life total" {
+        return fixed(StaticEffect::SetBasePt {
+            affected: this,
+            power: crate::ir::BasePt::YourLife,
+            toughness: crate::ir::BasePt::YourLife,
+        });
+    }
+    // Death's Shadow (CR 613.4c, 107.1b).
+    if l == "~ gets -x/-x, where x is your life total" {
+        return fixed(StaticEffect::PumpPer {
+            affected: this,
+            per: ObjectFilter::default(),
+            power_only: false,
+            colors: false,
+            domain: false,
+            life: true,
+            each: Some([-1, -1]),
+        });
+    }
     // "~'s power and toughness are each equal to the number of lands you
     // control" (CR 604.3).
     if let Some(rest) = l.strip_prefix("~'s power and toughness are each equal to the number of ") {
@@ -16251,6 +16286,7 @@ fn static_line(line: &str) -> Option<Ability> {
                     power_only: standard && toughness == 0,
                     colors,
                     domain,
+                    life: false,
                     each: (!standard).then_some([power, toughness]),
                 },
                 condition: None,

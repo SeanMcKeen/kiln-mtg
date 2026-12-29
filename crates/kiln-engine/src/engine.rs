@@ -5619,6 +5619,10 @@ impl Game {
 
     /// Lands `p` may play this turn (CR 305.2): one, plus additional ones.
     pub(crate) fn land_plays(&self, p: PlayerId) -> u32 {
+        // CR 305.2b: "can't play lands this turn" (Solfatara).
+        if self.has_player_rule(p, ir::PlayerRuleKind::CantPlayLands) {
+            return 0;
+        }
         let mut n = 1;
         // "You may play an additional land this turn" (CR 305.2).
         let extra = |r: &ir::PlayerRuleKind| match r {

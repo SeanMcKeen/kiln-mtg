@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Death's Shadow: gets -X/-X, where X is your life total (CR 613.4c, 107.1b)"
+cr: ["613.4c", "107.1b"]
+verifies: ["Death's Shadow"]
+players:
+  - battlefield: ["Death's Shadow"]
+    life: 8
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+expect:
+  pt: { "Death's Shadow": [5, 5] }
