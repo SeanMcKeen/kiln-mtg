@@ -51,6 +51,109 @@ pub struct Library {
     cards: BTreeMap<OracleId, LibraryCard>,
 }
 
+/// The marker in `Coverage::Verified::tests` for a card verified by its
+/// constructs rather than by a scenario of its own (ADR-0017).
+pub const CONSTRUCT_VERIFIED: &str = "constructs";
+
+/// Fields whose string values are free text (names, types, mana symbols),
+/// not IR choices: their presence is a construct, their value isn't.
+const FREE_TEXT: [&str; 14] = [
+    "name",
+    "card",
+    "named",
+    "text",
+    "types",
+    "not_types",
+    "subtypes",
+    "not_subtypes",
+    "supertypes",
+    "not_supertypes",
+    "chosen_subtype",
+    "land_type",
+    "creature_type",
+    "spell_types",
+];
+
+/// The IR constructs `def` uses (ADR-0017): every field path of its
+/// serialized abilities, with enum variants, flags and identifier values,
+/// but not numbers or free text. Two cards with the same constructs differ
+/// only in amounts, names and types, which the engine handles generically.
+pub fn constructs(def: &CardDef) -> BTreeSet<String> {
+    fn ident(s: &str) -> bool {
+        !s.is_empty()
+            && s.len() <= 48
+            && s.bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+    }
+    fn empty(v: &serde_json::Value) -> bool {
+        match v {
+            serde_json::Value::Null | serde_json::Value::Bool(false) => true,
+            serde_json::Value::Array(a) => a.is_empty(),
+            serde_json::Value::Object(m) => m.is_empty(),
+            serde_json::Value::String(s) => s.is_empty(),
+            _ => false,
+        }
+    }
+    fn walk(ctx: &str, v: &serde_json::Value, out: &mut BTreeSet<String>) {
+        match v {
+            serde_json::Value::Object(m) => {
+                for (k, x) in m {
+                    if empty(x) {
+                        continue;
+                    }
+                    out.insert(format!("{ctx}/{k}"));
+                    let free = FREE_TEXT.contains(&k.as_str());
+                    match x {
+                        serde_json::Value::Bool(true) => {
+                            out.insert(format!("{ctx}/{k}=true"));
+                        }
+                        serde_json::Value::String(s) if !free && ident(s) => {
+                            out.insert(format!("{ctx}/{k}={s}"));
+                        }
+                        serde_json::Value::Array(a) if !free => {
+                            for e in a {
+                                match e {
+                                    serde_json::Value::String(s) if ident(s) => {
+                                        out.insert(format!("{ctx}/{k}={s}"));
+                                    }
+                                    _ => walk(k, e, out),
+                                }
+                            }
+                        }
+                        serde_json::Value::Object(_) => walk(k, x, out),
+                        _ => {}
+                    }
+                }
+            }
+            serde_json::Value::Array(a) => {
+                for e in a {
+                    walk(ctx, e, out);
+                }
+            }
+            serde_json::Value::String(s) if ident(s) => {
+                out.insert(format!("{ctx}={s}"));
+            }
+            _ => {}
+        }
+    }
+    let mut out = BTreeSet::new();
+    let faces = std::iter::once(def)
+        .chain(def.back_face.as_deref())
+        .chain(def.split_faces.iter())
+        .chain(def.fused_face.as_deref());
+    for d in faces {
+        if let Ok(v) = serde_json::to_value(&d.abilities) {
+            walk("ability", &v, &mut out);
+        }
+        if let Some(e) = &d.enchant
+            && let Ok(v) = serde_json::to_value(e)
+        {
+            walk("enchant", &v, &mut out);
+        }
+    }
+    out
+}
+
 fn unsupported(id: OracleId, reasons: Vec<UnsupportedSpan>) -> CardDefinition {
     CardDefinition {
         oracle_id: id,
@@ -72,7 +175,9 @@ impl Library {
                 let card = Self::define(rec, by_name.get(rec.name.as_str()).copied(), verified);
                 cards.insert(rec.oracle_id, card);
             }
-            Library { cards }
+            let mut lib = Library { cards };
+            lib.promote_by_constructs();
+            lib
         };
         // The parser and the renderer lint recurse with the card's text; a
         // thread with room for the deepest card (debug frames are large, and
@@ -88,6 +193,30 @@ impl Library {
                 Err(_) => build(),
             }
         })
+    }
+
+    /// ADR-0017: a parser-built card whose IR (already matched against its
+    /// Oracle text by the renderer lint) uses only constructs that some
+    /// scenario-verified card uses is verified by those constructs.
+    fn promote_by_constructs(&mut self) {
+        let mut covered = BTreeSet::new();
+        for c in self.cards.values() {
+            if let (Coverage::Verified { .. }, Some(def)) = (&c.definition.coverage, &c.def) {
+                covered.extend(constructs(def));
+            }
+        }
+        for c in self.cards.values_mut() {
+            if c.definition.coverage == Coverage::Parsed
+                && matches!(c.definition.provenance, Provenance::Parser { .. })
+                && let Some(def) = &c.def
+                && constructs(def).is_subset(&covered)
+            {
+                c.definition.coverage = Coverage::Verified {
+                    tests: vec![CONSTRUCT_VERIFIED.into()],
+                    since: "ADR-0017".into(),
+                };
+            }
+        }
     }
 
     fn define(

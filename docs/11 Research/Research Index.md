@@ -2,7 +2,7 @@
 type: index
 status: living
 tags: [research, index]
-updated: 2026-11-06
+updated: 2026-12-29
 ---
 
 # Research Index
@@ -55,3 +55,5 @@ LaunchServices/bootstrap failures are recorded separately from successful builds
 - [[Secure LAN Transport]] — implemented TLS/WebSocket host/client, trust research, exact bounds and remaining native Join/credential-store slice.
 
 - [[Native Guest Profiles]] — implemented nonsecret durable references, OS leases, pending-action publication/recovery and ordered native storage controller; SQLite WAL fix and next actor/GUI contract.
+
+- [[Card Long Tail Throughput]] — why the card tail is flat (one card per parser template), verification by construct (ADR-0017), and bulk IR generation behind deterministic gates (Q79).

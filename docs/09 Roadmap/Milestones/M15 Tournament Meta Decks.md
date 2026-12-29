@@ -3,7 +3,7 @@ type: milestone
 status: in-progress
 milestone: M15
 tags: [milestone, cards, cedh, coverage]
-updated: 2026-12-21
+updated: 2026-12-29
 ---
 
 # M15: Tournament Meta Decks
@@ -460,6 +460,7 @@ The headline goal is every official card and interaction. After the meta decks:
 3. **Remaining mechanics from M11's open item:** face-down (cloak, manifest; morph and disguise are done), day/night, initiative and dungeons, the Ring tempts you, Attractions and stickers, restart and subgames.
 4. **Then [[M12 More Formats & Bindings]].**
 5. **Q53:** decide whether one hand-written scenario per card scales to 32k cards, or whether a second trust tier is needed (parsed + renderer lint + generated smoke scenario + fuzz). Any such tier would be a new ADR next to ADR-0007, not a change to it.
+   - **Decided 2026-12-29: [[ADR-0017 Construct-Level Card Verification]].** One scenario per card doesn't scale: the tail is flat, about one card per parser template ([[Card Long Tail Throughput]]). A parser-built card is now verified when every IR construct it uses is used by a scenario-verified card. 1,239 parsed cards were promoted at once (verified 15,226 to 16,465 of 32,199). From part 388 on, a part writes a scenario only for a new construct. Bulk IR generation for the wording-only part of the tail waits on Q79.
 
 ## Related
 [[cEDH Meta Snapshot 2026-11]] · [[M11 Full Card Pool]] · [[M13 Goal-Directed Play]] · [[Coverage Report]] · [[ADR-0007 Card Definition Approach]] · [[Roadmap]]

@@ -2,7 +2,7 @@
 type: index
 status: living
 tags: [adr, index]
-updated: 2026-11-03
+updated: 2026-12-29
 ---
 
 # ADR Index
@@ -27,3 +27,4 @@ A live table is in `Decisions.base`. New ADRs use the [[ADR Template]]. Accepted
 | [[ADR-0014 Search AI Design]] | Own-decision SO-ISMCTS, greedy playouts, integer PUCT | ✅ accepted 2026-10-28 (M9) |
 | [[ADR-0015 Goal-Directed Play]] | Progress budget instead of once-a-turn guards, engine-verified win lines, evaluation v2, learned integer weights | 📝 proposed 2026-11-02 (M13) |
 | [[ADR-0016 Visual Workbench and Shared Runtime]] | Rust workspace service, desktop workbench, subscription terminal agents, logs/reports and future play | ✅ accepted 2026-11-03; desktop measurements pending (M14) |
+| [[ADR-0017 Construct-Level Card Verification]] | A parser-built card is verified when every IR construct it uses has a scenario-verified card; supersedes ADR-0007's scenario-per-card rule | ✅ accepted 2026-12-29 (M15) |

@@ -31,7 +31,9 @@ pub enum Coverage {
     Unsupported { reasons: Vec<UnsupportedSpan> },
     /// Has IR, not yet verified by tests.
     Parsed,
-    /// Every ability has at least one passing scenario test.
+    /// Every ability has at least one passing scenario test, or (ADR-0017)
+    /// the parser-built IR uses only constructs that scenario-verified
+    /// cards use; then `tests` is `["constructs"]`.
     Verified { tests: Vec<String>, since: String },
 }
 

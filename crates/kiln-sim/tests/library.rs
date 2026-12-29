@@ -55,7 +55,25 @@ fn overrides_win_parser_fills_in_and_gaps_are_named() {
         "{:?}",
         giant.definition
     );
-    assert_eq!(giant.definition.coverage, Coverage::Parsed);
+    // It has no abilities, so it uses no construct a scenario must cover:
+    // verified by its (empty) set of constructs (ADR-0017).
+    assert_eq!(
+        giant.definition.coverage,
+        Coverage::Verified {
+            tests: vec![kiln_sim::library::CONSTRUCT_VERIFIED.into()],
+            since: "ADR-0017".into(),
+        }
+    );
+
+    // A parser card using a construct no verified card uses stays parsed:
+    // only Thassa's Oracle is verified here, and it has no mana ability.
+    let elves = card("Llanowar Elves");
+    assert!(
+        matches!(elves.definition.provenance, Provenance::Parser { .. }),
+        "{:?}",
+        elves.definition
+    );
+    assert_eq!(elves.definition.coverage, Coverage::Parsed);
 
     // A card neither an override nor the parser covers stays unsupported,
     // and the reason says why.

@@ -2,7 +2,7 @@
 type: design
 status: draft
 tags: [card-data, model]
-updated: 2026-10-20
+updated: 2026-12-29
 ---
 
 # Card Data Model
@@ -45,6 +45,7 @@ pub enum Coverage {
 
 ## Coverage rules
 - **`Verified`** requires at least one scenario test per ability, exercising its main behaviour (see [[CR-Cited Scenario Tests]]). Cards in the [[Curated cEDH Core Pool]] also require their Tricky Interactions entries to pass.
+- **Construct-verified** ([[ADR-0017 Construct-Level Card Verification]]): a parser-built card that passed the renderer lint is also `Verified` when every IR construct it uses (field paths, variants, flags; not numbers or names) is used by a scenario-verified card. Its `tests` list holds `constructs`. Override cards still need their own scenario.
 - Errata (an Oracle text change) or a bug report demotes a card to **`Parsed`**.
 - **Experiments gate on coverage** (FR-S8). By default they refuse non-verified cards. `--allow-unverified` runs anyway, but stamps the report with a warning and the list of cards ([[Validity & Caveats]]).
 
