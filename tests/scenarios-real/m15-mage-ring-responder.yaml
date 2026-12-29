@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mage-Ring Responder: whenever it attacks, 7 damage to target creature defending player controls (CR 603.2)"
+cr: ["603.2"]
+verifies: [Mage-Ring Responder]
+players:
+  - battlefield: [Mage-Ring Responder]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Mage-Ring Responder attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

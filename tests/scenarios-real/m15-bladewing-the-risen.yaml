@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Bladewing the Risen: when it enters, you may return target Dragon permanent card from your graveyard to the battlefield (CR 603.6a)"
+cr: ["603.6a"]
+verifies: [Bladewing the Risen]
+players:
+  - hand: [Bladewing the Risen]
+    battlefield: [Swamp, Swamp, Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Mordant Dragon]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bladewing the Risen"
+  - choose: "Pay with Swamp, Swamp, Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Mordant Dragon"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Bladewing the Risen, Mordant Dragon] }

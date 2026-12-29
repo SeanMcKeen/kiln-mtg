@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Greater Harvester: combat damage to a player makes that player sacrifice two permanents (CR 510.3)"
+cr: ["510.3", "701.21a"]
+verifies: [Greater Harvester]
+players:
+  - battlefield: [Greater Harvester]
+  - battlefield: [Forest, Quicksand]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Greater Harvester attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest, Quicksand] }
+  life: { P2: 15 }

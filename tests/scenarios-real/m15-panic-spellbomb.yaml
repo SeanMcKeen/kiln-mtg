@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Panic Spellbomb: when it goes to the graveyard from the battlefield, you may pay {R}; if you do, draw a card (CR 603.6c)"
+cr: ["603.6c"]
+verifies: [Panic Spellbomb]
+players:
+  - battlefield: [Panic Spellbomb, Mountain]
+    library: [Hill Giant]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Panic Spellbomb ability 1"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Mountain"
+expect:
+  zones: { P1.hand: [Hill Giant], P1.graveyard: [Panic Spellbomb] }

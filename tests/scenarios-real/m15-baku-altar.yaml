@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Baku Altar: whenever you cast a Spirit or Arcane spell, you may put a ki counter on it (CR 603.2)"
+cr: ["603.2"]
+verifies: [Baku Altar]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Baku Altar, Grizzly Bears, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Baku Altar: { ki: 1 } }

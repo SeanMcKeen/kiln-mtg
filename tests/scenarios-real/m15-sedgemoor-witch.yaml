@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sedgemoor Witch: magecraft: whenever you cast an instant or sorcery, create a 1/1 Pest (CR 603.2)"
+cr: ["603.2"]
+verifies: [Sedgemoor Witch]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Sedgemoor Witch, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Sedgemoor Witch, Mountain, Pest Token] }

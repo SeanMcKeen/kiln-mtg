@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Feed the Pack: at your end step, you may sacrifice a nontoken creature; create 2/2 Wolves equal to its toughness (CR 603.2)"
+cr: ["603.2"]
+verifies: [Feed the Pack]
+players:
+  - battlefield: [Feed the Pack, Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Feed the Pack, Wolf Token, Wolf Token, Wolf Token], P1.graveyard: [Hill Giant] }

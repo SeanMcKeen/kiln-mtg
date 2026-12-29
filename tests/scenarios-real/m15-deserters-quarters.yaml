@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Deserter's Quarters: {6}, {T}: tap target creature (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: ["Deserter's Quarters"]
+players:
+  - battlefield: ["Deserter's Quarters", Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Deserter's Quarters ability 2"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

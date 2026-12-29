@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Savior of the Small: survival: at your second main phase, if tapped, return target creature card with mana value 3 or less to your hand (CR 603.4)"
+cr: ["603.4", "505.1"]
+verifies: [Savior of the Small]
+players:
+  - battlefield: [Savior of the Small]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Savior of the Small attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

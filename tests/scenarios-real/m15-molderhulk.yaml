@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Molderhulk: undergrowth costs {1} less per creature card in your graveyard; when it enters, return target land card (CR 601.2f)"
+cr: ["601.2f", "603.6a"]
+verifies: [Molderhulk]
+players:
+  - hand: [Molderhulk]
+    battlefield: [Swamp, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Forest, Hill Giant, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Molderhulk"
+  - choose: "Pay with Swamp, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Forest"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Hill Giant, Grizzly Bears], P1.battlefield: [Swamp, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Molderhulk, Forest] }

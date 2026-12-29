@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Tishana, Voice of Thunder: power and toughness equal to the cards in your hand (CR 604.3)"
+cr: ["604.3"]
+verifies: ["Tishana, Voice of Thunder"]
+players:
+  - hand: [Hill Giant, Storm Crow]
+    battlefield: ["Tishana, Voice of Thunder"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Tishana, Voice of Thunder": [2, 2] }

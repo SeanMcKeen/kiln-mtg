@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Sporoloth Ancient: at the beginning of your upkeep, put a spore counter on it (CR 603.2)"
+cr: ["603.2"]
+verifies: [Sporoloth Ancient]
+players:
+  - battlefield: [Sporoloth Ancient]
+  - {}
+turn: { number: 3, active: P1, step: untap }
+script:
+  - pass_all
+expect:
+  counters: { Sporoloth Ancient: { spore: 1 } }

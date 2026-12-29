@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Pilfering Imp: {1}{B}, {T}, sacrifice it: target opponent discards a nonland card you choose (CR 701.9a)"
+cr: ["701.9a", "602.5d"]
+verifies: [Pilfering Imp]
+players:
+  - battlefield: [Pilfering Imp, Swamp, Test Wastes]
+  - hand: [Hill Giant, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pilfering Imp ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P2.hand: [Forest] }

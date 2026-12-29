@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Balduvian Dead: {2}{R}, exile a creature card from your graveyard: create a 3/1 Graveborn with haste (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Balduvian Dead]
+players:
+  - battlefield: [Balduvian Dead, Mountain, Test Wastes, Test Wastes]
+    graveyard: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Balduvian Dead ability 1"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Balduvian Dead, Mountain, Test Wastes, Test Wastes, Graveborn Token], exile: [Hill Giant] }

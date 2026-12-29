@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Dramatic Finale: creature tokens get +1/+1; a nontoken creature dying creates a 2/1 Inkling with flying (CR 603.6c)"
+cr: ["603.6c", "613.4c"]
+verifies: [Dramatic Finale]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Dramatic Finale, Grizzly Bears, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Inkling Token: [3, 2] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Mycologist: at the beginning of your upkeep, put a spore counter on it (CR 603.2)"
+cr: ["603.2"]
+verifies: [Mycologist]
+players:
+  - battlefield: [Mycologist]
+  - {}
+turn: { number: 3, active: P1, step: untap }
+script:
+  - pass_all
+expect:
+  counters: { Mycologist: { spore: 1 } }

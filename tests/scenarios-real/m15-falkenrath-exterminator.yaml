@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Falkenrath Exterminator: whenever it deals combat damage to a player, a +1/+1 counter on it (CR 510.3)"
+cr: ["510.3"]
+verifies: [Falkenrath Exterminator]
+players:
+  - battlefield: [Falkenrath Exterminator]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Falkenrath Exterminator attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Falkenrath Exterminator: { "+1/+1": 1 } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Alela, Artful Provocateur: whenever you cast an artifact spell, create a 1/1 Faerie with flying, which gets +1/+0 (CR 603.2)"
+cr: ["603.2", "613.4c"]
+verifies: ["Alela, Artful Provocateur"]
+players:
+  - hand: [Ornithopter]
+    battlefield: ["Alela, Artful Provocateur"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ornithopter"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Faerie Token: [2, 1], Ornithopter: [1, 2] }

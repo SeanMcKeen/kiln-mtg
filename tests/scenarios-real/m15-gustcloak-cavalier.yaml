@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gustcloak Cavalier: whenever it attacks, you may tap target creature (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: [Gustcloak Cavalier]
+players:
+  - battlefield: [Gustcloak Cavalier]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Gustcloak Cavalier attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  tapped: { Hill Giant: true }

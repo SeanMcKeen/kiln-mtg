@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Tentative Connection: gain control of target creature until end of turn; untap it; haste (CR 613.1b)"
+cr: ["613.1b"]
+verifies: [Tentative Connection]
+players:
+  - hand: [Tentative Connection]
+    battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tentative Connection"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Hill Giant] }
+  tapped: { Hill Giant: false }

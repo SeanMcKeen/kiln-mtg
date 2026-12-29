@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "The Haunt of Hightower: whenever it attacks, defending player discards; a card going to their graveyard grows it (CR 603.2)"
+cr: ["603.2"]
+verifies: [The Haunt of Hightower]
+players:
+  - battlefield: [The Haunt of Hightower]
+  - hand: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "The Haunt of Hightower attacks P2"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }
+  counters: { The Haunt of Hightower: { "+1/+1": 1 } }

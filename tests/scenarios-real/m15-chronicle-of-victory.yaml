@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Chronicle of Victory: choose a creature type; those creatures get +2/+2, first strike and trample (CR 613.4c)"
+cr: ["613.4c", "205.3m"]
+verifies: [Chronicle of Victory]
+players:
+  - hand: [Chronicle of Victory]
+    battlefield: [Grizzly Bears, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chronicle of Victory"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Bear"
+expect:
+  pt: { Grizzly Bears: [4, 4] }

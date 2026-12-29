@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Necromaster Dragon: combat damage to a player, you may pay {2}; if you do, a 2/2 Zombie and each opponent mills two (CR 510.3)"
+cr: ["510.3", "701.17a"]
+verifies: [Necromaster Dragon]
+players:
+  - battlefield: [Necromaster Dragon, Test Wastes, Test Wastes]
+  - library: [Hill Giant, Storm Crow]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Necromaster Dragon attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes"
+expect:
+  zones: { P1.battlefield: [Necromaster Dragon, Test Wastes, Test Wastes, Zombie Token], P2.graveyard: [Hill Giant, Storm Crow] }

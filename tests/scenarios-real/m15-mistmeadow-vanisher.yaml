@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mistmeadow Vanisher: whenever it becomes tapped, exile up to one target nonland, nontoken permanent until the next end step (CR 603.7a)"
+cr: ["603.7a", "603.2"]
+verifies: [Mistmeadow Vanisher]
+players:
+  - battlefield: [Mistmeadow Vanisher]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Mistmeadow Vanisher attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }

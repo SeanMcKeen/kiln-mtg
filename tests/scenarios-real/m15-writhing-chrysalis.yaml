@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Writhing Chrysalis: when you cast it, create two 0/1 Eldrazi Spawn (CR 603.2)"
+cr: ["603.2"]
+verifies: [Writhing Chrysalis]
+players:
+  - hand: [Writhing Chrysalis]
+    battlefield: [Mountain, Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Writhing Chrysalis"
+  - choose: "Pay with Mountain, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Eldrazi Spawn Token, Eldrazi Spawn Token] }

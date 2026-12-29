@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Rienne, Angel of Rebirth: other multicolored creatures you control get +1/+0 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: ["Rienne, Angel of Rebirth"]
+players:
+  - battlefield: ["Rienne, Angel of Rebirth", Feisty Spikeling, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Feisty Spikeling: [3, 1], Grizzly Bears: [2, 2] }

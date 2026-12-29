@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scrappy Bruiser: whenever it attacks, up to one target attacking creature gets +2/+0 and trample (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Scrappy Bruiser]
+players:
+  - battlefield: [Scrappy Bruiser, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Scrappy Bruiser attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

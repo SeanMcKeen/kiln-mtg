@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Liliana's Devotee: Zombies get +1/+0; at your end step, if a creature died, you may pay {1}{B} for a 2/2 Zombie (CR 603.4)"
+cr: ["603.4", "613.4c"]
+verifies: ["Liliana's Devotee"]
+players:
+  - hand: [Doom Blade]
+    battlefield: ["Liliana's Devotee", Swamp, Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Swamp, Test Wastes"
+expect:
+  pt: { Zombie Token: [3, 2] }
