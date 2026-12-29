@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Anep, Vizier of Hazoret: exert it as it attacks; when you do, exile the top two cards, playable until the end of your next turn (CR 701.43a)"
+cr: ["701.43a", "406.3"]
+verifies: ["Anep, Vizier of Hazoret"]
+players:
+  - battlefield: ["Anep, Vizier of Hazoret"]
+    library: [Hill Giant, Storm Crow]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Anep, Vizier of Hazoret attacks P2"
+  - choose: "Exert Anep, Vizier of Hazoret"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant, Storm Crow] }

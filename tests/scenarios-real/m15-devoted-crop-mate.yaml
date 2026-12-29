@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Devoted Crop-Mate: exert it as it attacks; when you do, return target creature card with mana value 2 or less to the battlefield (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Devoted Crop-Mate]
+players:
+  - battlefield: [Devoted Crop-Mate]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Devoted Crop-Mate attacks P2"
+  - choose: "Exert Devoted Crop-Mate"
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Devoted Crop-Mate, Grizzly Bears] }

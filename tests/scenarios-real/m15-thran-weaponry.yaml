@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Thran Weaponry: {2}, {T}: all creatures get +2/+2 for as long as it remains tapped (CR 611.2b)"
+cr: ["611.2b", "602.2"]
+verifies: [Thran Weaponry]
+players:
+  - battlefield: [Thran Weaponry, Grizzly Bears, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Thran Weaponry ability 3"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4], Hill Giant: [5, 5] }

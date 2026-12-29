@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Elena, Turk Recruit: when it enters, return target non-Assassin historic card from your graveyard to your hand (CR 603.6a)"
+cr: ["603.6a", "700.6"]
+verifies: ["Elena, Turk Recruit"]
+players:
+  - hand: ["Elena, Turk Recruit"]
+    battlefield: [Plains, Test Wastes, Test Wastes]
+    graveyard: [Ornithopter]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Elena, Turk Recruit"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Ornithopter"
+  - pass_all
+expect:
+  zones: { P1.hand: [Ornithopter] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Trapped in the Screen: when it enters, exile target creature an opponent controls until it leaves (CR 610.3)"
+cr: ["610.3", "603.6a"]
+verifies: [Trapped in the Screen]
+players:
+  - hand: [Trapped in the Screen]
+    battlefield: [Plains, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trapped in the Screen"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }

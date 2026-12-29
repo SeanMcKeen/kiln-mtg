@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Soul Swallower: delirium: at your upkeep, with four card types in your graveyard, three +1/+1 counters (CR 603.4)"
+cr: ["603.4", "700.4"]
+verifies: [Soul Swallower]
+players:
+  - battlefield: [Soul Swallower]
+    graveyard: [Forest, Hill Giant, Lightning Bolt, Ornithopter]
+  - {}
+turn: { number: 3, active: P1, step: untap }
+script:
+  - pass_all
+expect:
+  counters: { Soul Swallower: { "+1/+1": 3 } }

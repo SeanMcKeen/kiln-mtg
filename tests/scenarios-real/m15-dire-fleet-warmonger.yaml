@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dire Fleet Warmonger: at the beginning of combat, you may sacrifice another creature; if you do, it gets +2/+2 and trample (CR 603.2)"
+cr: ["603.2"]
+verifies: [Dire Fleet Warmonger]
+players:
+  - battlefield: [Dire Fleet Warmonger, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Dire Fleet Warmonger: [5, 5] }
+  zones: { P1.graveyard: [Grizzly Bears] }

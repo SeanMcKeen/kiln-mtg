@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nighthowl Pursuer: ferocious: whenever it attacks while you control power 4+, it gets +2/+2 (CR 603.4)"
+cr: ["603.4"]
+verifies: [Nighthowl Pursuer]
+players:
+  - battlefield: [Nighthowl Pursuer, Bag End Porter]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Nighthowl Pursuer attacks P2"
+  - choose: "Bag End Porter doesn't attack"
+  - pass_all
+expect:
+  pt: { Nighthowl Pursuer: [3, 3] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Nikko-Onna: when it enters, destroy target enchantment (CR 603.6a)"
+cr: ["603.6a", "701.8a"]
+verifies: [Nikko-Onna]
+players:
+  - hand: [Nikko-Onna]
+    battlefield: [Plains, Test Wastes, Test Wastes]
+  - battlefield: [Sunken City]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Nikko-Onna"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Sunken City (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sunken City] }

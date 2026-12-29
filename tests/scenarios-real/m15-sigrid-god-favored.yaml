@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Sigrid, God-Favored: flash; when it enters, exile up to one target attacking creature until it leaves (CR 610.3)"
+cr: ["610.3", "702.8a"]
+verifies: ["Sigrid, God-Favored"]
+players:
+  - hand: ["Sigrid, God-Favored"]
+    battlefield: [Plains, Plains, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Sigrid, God-Favored"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }
+  life: { P1: 20 }

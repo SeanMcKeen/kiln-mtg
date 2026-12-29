@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tethmos High Priest: heroic: return target creature card with mana value 2 or less from your graveyard to the battlefield (CR 603.2)"
+cr: ["603.2"]
+verifies: [Tethmos High Priest]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Tethmos High Priest, Mountain]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Tethmos High Priest (P1)"
+  - choose: "Pay with Mountain"
+  - choose: "Target Grizzly Bears"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Tethmos High Priest, Mountain, Grizzly Bears] }

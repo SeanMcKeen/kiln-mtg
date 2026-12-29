@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kiri-Onna: when it enters, return target creature to its owner's hand (CR 603.6a)"
+cr: ["603.6a", "400.7"]
+verifies: [Kiri-Onna]
+players:
+  - hand: [Kiri-Onna]
+    battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kiri-Onna"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant] }

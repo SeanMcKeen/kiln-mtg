@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Beetle, Legacy Criminal: {1}{U}, exile it from your graveyard: a +1/+1 counter on target creature; it gains flying (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: ["Beetle, Legacy Criminal"]
+players:
+  - battlefield: [Grizzly Bears, Island, Test Wastes]
+    graveyard: ["Beetle, Legacy Criminal"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Beetle, Legacy Criminal ability 2"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }
+  zones: { exile: ["Beetle, Legacy Criminal"] }

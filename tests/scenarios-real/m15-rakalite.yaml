@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Rakalite: {2}: prevent the next 1 damage to any target; Hill Giant survives Lightning Bolt (CR 615.7)"
+cr: ["615.7"]
+verifies: [Rakalite]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Rakalite, Hill Giant, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rakalite ability 1"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Rakalite, Hill Giant, Mountain, Test Wastes, Test Wastes] }

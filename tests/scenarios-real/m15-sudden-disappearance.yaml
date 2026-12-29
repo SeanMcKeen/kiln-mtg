@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Sudden Disappearance: exile all nonland permanents target player controls until the next end step (CR 603.7a)"
+cr: ["603.7a", "406.3"]
+verifies: [Sudden Disappearance]
+players:
+  - hand: [Sudden Disappearance]
+    battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant, Ornithopter, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sudden Disappearance"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant, Ornithopter], P2.battlefield: [Forest] }

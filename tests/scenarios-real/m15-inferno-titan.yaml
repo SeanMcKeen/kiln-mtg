@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Inferno Titan: {R}: it gets +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Inferno Titan]
+players:
+  - battlefield: [Inferno Titan, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Inferno Titan ability 1"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Inferno Titan: [7, 6] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Nick Valentine, Private Eye: whenever another artifact creature you control dies, you may investigate (CR 701.16a)"
+cr: ["701.16a", "603.6c"]
+verifies: ["Nick Valentine, Private Eye"]
+players:
+  - hand: [Doom Blade]
+    battlefield: ["Nick Valentine, Private Eye", Ornithopter, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: ["Nick Valentine, Private Eye", Swamp, Test Wastes, Clue] }

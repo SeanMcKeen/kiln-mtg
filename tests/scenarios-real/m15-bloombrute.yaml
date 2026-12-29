@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bloombrute: whenever you gain life, draw a card, once each turn (CR 603.2)"
+cr: ["603.2"]
+verifies: [Bloombrute]
+players:
+  - battlefield: [Bloombrute, Rejuvenation Chamber]
+    library: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Rejuvenation Chamber ability 2"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Body Dropper: {B}{R}, sacrifice another creature: menace; sacrificing puts a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2", "602.2"]
+verifies: [Body Dropper]
+players:
+  - battlefield: [Body Dropper, Grizzly Bears, Swamp, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Body Dropper ability 2"
+  - choose: "Pay with Swamp, Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Body Dropper: { "+1/+1": 1 } }
+  zones: { P1.graveyard: [Grizzly Bears] }

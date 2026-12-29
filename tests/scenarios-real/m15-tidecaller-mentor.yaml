@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tidecaller Mentor: threshold: when it enters with seven or more graveyard cards, return up to one target nonland permanent (CR 603.4)"
+cr: ["603.4", "702.178a"]
+verifies: [Tidecaller Mentor]
+players:
+  - hand: [Tidecaller Mentor]
+    battlefield: [Island, Swamp, Test Wastes]
+    graveyard: [Forest, Forest, Forest, Forest, Forest, Forest, Forest]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tidecaller Mentor"
+  - choose: "Pay with Island, Swamp, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant] }

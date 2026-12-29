@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Somberwald Alpha: whenever a creature you control becomes blocked, it gets +1/+1 (CR 509.3c)"
+cr: ["509.3c"]
+verifies: [Somberwald Alpha]
+players:
+  - battlefield: [Somberwald Alpha, Grizzly Bears]
+  - battlefield: [Savannah Lions]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Somberwald Alpha doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Savannah Lions blocks Grizzly Bears (P1)" }
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
