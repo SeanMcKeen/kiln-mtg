@@ -43,6 +43,21 @@ pub struct Counts {
     /// Supported cards by provenance.
     pub from_overrides: u64,
     pub from_parser: u64,
+    /// Verified cards verified by their constructs (ADR-0017), not by a
+    /// scenario of their own.
+    pub by_constructs: u64,
+}
+
+/// An IR construct no verified card uses, and the parsed cards waiting on
+/// it (ADR-0017).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct UncoveredConstruct {
+    pub construct: String,
+    /// Parsed cards that use it, by name.
+    pub cards: Vec<String>,
+    /// How many of them it's the only uncovered construct of: a scenario
+    /// covering it verifies these.
+    pub sole: u64,
 }
 
 /// Every deck card's definition.
@@ -226,7 +241,13 @@ impl Library {
     ) -> LibraryCard {
         let id = rec.oracle_id;
         let done = |provenance: Provenance, def: CardDef| {
-            let coverage = if verified.contains(&rec.name) {
+            // A scenario may name a two-faced card by its front face, as
+            // decklists do (Beloved Beggar for Beloved Beggar // Generous Soul).
+            let front_named = rec
+                .name
+                .split_once(" // ")
+                .is_some_and(|(front, _)| verified.contains(front));
+            let coverage = if verified.contains(&rec.name) || front_named {
                 Coverage::Verified {
                     tests: Vec::new(),
                     since: "M3".into(),
@@ -354,6 +375,11 @@ impl Library {
             let Some(c) = self.get(rec.oracle_id) else {
                 continue;
             };
+            if let Coverage::Verified { tests, .. } = &c.definition.coverage
+                && tests.iter().any(|t| t == CONSTRUCT_VERIFIED)
+            {
+                n.by_constructs += 1;
+            }
             match c.definition.coverage.level() {
                 CoverageLevel::Verified => n.verified += 1,
                 CoverageLevel::Parsed => n.parsed += 1,
@@ -366,6 +392,57 @@ impl Library {
             }
         }
         n
+    }
+
+    /// The constructs that keep parser-built parsed cards from being
+    /// verified (ADR-0017), most cards unlocked first.
+    pub fn uncovered_constructs(
+        &self,
+        db: &CardDb,
+        filter: impl Fn(&CardRecord) -> bool,
+    ) -> Vec<UncoveredConstruct> {
+        let mut covered = BTreeSet::new();
+        for c in self.cards.values() {
+            if let (Coverage::Verified { tests, .. }, Some(def)) = (&c.definition.coverage, &c.def)
+                && !tests.iter().any(|t| t == CONSTRUCT_VERIFIED)
+            {
+                covered.extend(constructs(def));
+            }
+        }
+        let mut by: BTreeMap<String, (BTreeSet<String>, u64)> = BTreeMap::new();
+        for rec in db.cards().iter().filter(|c| filter(c)) {
+            let Some(c) = self.get(rec.oracle_id) else {
+                continue;
+            };
+            let Some(def) = &c.def else { continue };
+            if c.definition.coverage != Coverage::Parsed
+                || !matches!(c.definition.provenance, Provenance::Parser { .. })
+            {
+                continue;
+            }
+            let missing: Vec<String> = constructs(def).difference(&covered).cloned().collect();
+            let sole = u64::from(missing.len() == 1);
+            for m in missing {
+                let e = by.entry(m).or_default();
+                e.0.insert(c.name.clone());
+                e.1 += sole;
+            }
+        }
+        let mut v: Vec<UncoveredConstruct> = by
+            .into_iter()
+            .map(|(construct, (cards, sole))| UncoveredConstruct {
+                construct,
+                cards: cards.into_iter().collect(),
+                sole,
+            })
+            .collect();
+        v.sort_by(|a, b| {
+            b.sole
+                .cmp(&a.sole)
+                .then(b.cards.len().cmp(&a.cards.len()))
+                .then(a.construct.cmp(&b.construct))
+        });
+        v
     }
 
     /// The most common unsupported reasons over the cards `filter` accepts.

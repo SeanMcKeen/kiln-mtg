@@ -2164,7 +2164,8 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     if let Some(k) = keyword_line(line) {
         return Some(LineIr::Abilities(k));
     }
-    if let Some(a) = triggered(line) {
+    if let Some(mut a) = triggered(line) {
+        other_means_triggering(&mut a);
         return Some(LineIr::Abilities(vec![a]));
     }
     if let Some(a) = activated(line) {
@@ -12157,6 +12158,45 @@ fn multiplier_line(l: &str) -> Option<RuleMod> {
         }
         _ => return None,
     })
+}
+
+/// In a trigger of the permanent an Equipment or Aura is attached to
+/// ("whenever equipped creature attacks alone"), "other" in a count means
+/// other than that permanent, the trigger's "it", not the Equipment.
+fn other_means_triggering(a: &mut Ability) {
+    fn walk(v: &mut serde_json::Value, in_count: bool) {
+        match v {
+            serde_json::Value::Object(m) => {
+                if in_count && m.get("other") == Some(&serde_json::Value::Bool(true)) {
+                    m.remove("other");
+                    m.insert("not_triggering".into(), true.into());
+                }
+                for (k, c) in m.iter_mut() {
+                    walk(c, k == "count");
+                }
+            }
+            serde_json::Value::Array(a) => a.iter_mut().for_each(|c| walk(c, false)),
+            _ => {}
+        }
+    }
+    let Ability::Triggered(t) = a else { return };
+    let Ok(trigger) = serde_json::to_value(&t.trigger) else {
+        return;
+    };
+    let attached = trigger
+        .as_object()
+        .and_then(|m| m.values().next())
+        .and_then(|b| b.get("attached"))
+        == Some(&serde_json::Value::Bool(true));
+    if !attached {
+        return;
+    }
+    if let Ok(mut v) = serde_json::to_value(&t.effect) {
+        walk(&mut v, false);
+        if let Ok(e) = serde_json::from_value(v) {
+            t.effect = e;
+        }
+    }
 }
 
 /// Names what an effect's unnamed exiles exile "exiled" (CR 607.2a).

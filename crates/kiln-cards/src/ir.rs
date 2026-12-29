@@ -3532,6 +3532,12 @@ pub struct ObjectFilter {
     /// objects such a filter scans, so its "other" means the target.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub not_target: Option<u8>,
+    /// "other" in a trigger of the creature an Equipment or Aura is attached
+    /// to: not the triggering object ("Whenever equipped creature attacks
+    /// alone, it gets +1/+1 … for each other creature you control", Sigil
+    /// of Valor). The source isn't a creature; "it" is.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub not_triggering: bool,
     /// Any of these card types ("artifact or enchantment").
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub types: Vec<String>,

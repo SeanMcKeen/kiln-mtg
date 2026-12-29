@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Abigale, Poet Laureate: casting a creature spell makes it prepared; the copy of Heroic Stanza puts a +1/+1 counter on target creature (CR 722.3a, 722.3c)"
+cr: ["722.3a", "722.3c", "603.2"]
+verifies: ["Abigale, Poet Laureate // Heroic Stanza"]
+players:
+  - battlefield: ["Abigale, Poet Laureate // Heroic Stanza", Forest, Forest, Plains, Test Wastes]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Cast Heroic Stanza"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }
+  zones: { exile: [] }

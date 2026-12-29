@@ -2439,7 +2439,7 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         );
     }
     let mut words: Vec<String> = Vec::new();
-    if f.other || f.not_target.is_some() {
+    if f.other || f.not_target.is_some() || f.not_triggering {
         words.push(if plural { "other" } else { "another" }.into());
     }
     if f.attacking {
@@ -2741,13 +2741,14 @@ fn card_phrase_n(f: &ObjectFilter, plural: bool) -> String {
 /// "each other creature you control".
 fn each_phrase(f: &ObjectFilter) -> String {
     let mut g = f.clone();
-    let other = if g.other || g.not_target.is_some() {
+    let other = if g.other || g.not_target.is_some() || g.not_triggering {
         "other "
     } else {
         ""
     };
     g.other = false;
     g.not_target = None;
+    g.not_triggering = false;
     format!("each {other}{}", filter_phrase(&g, false))
 }
 

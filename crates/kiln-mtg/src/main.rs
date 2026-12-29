@@ -156,6 +156,10 @@ enum DataCmd {
         /// With --dashboard: write the Markdown here instead of stdout.
         #[arg(long)]
         out: Option<PathBuf>,
+        /// List the IR constructs no scenario-verified card uses, with the
+        /// parsed cards each would verify (ADR-0017).
+        #[arg(long)]
+        constructs: bool,
         #[command(flatten)]
         db: DbArgs,
         #[arg(long)]
@@ -420,6 +424,40 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 println!("wrote {}", out.display());
             } else {
                 print!("{}", d.markdown());
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Data(DataCmd::Coverage {
+            format,
+            constructs: true,
+            next,
+            db,
+            json,
+            ..
+        }) => {
+            let (db, _) = db.load()?;
+            let lib = card_library(&db)?;
+            let legal = |c: &kiln_data::CardRecord| {
+                c.layout.is_deck_card() && c.legality(&format) != kiln_data::Legality::NotLegal
+            };
+            let v = lib.uncovered_constructs(&db, legal);
+            if json {
+                print_json(&v)?;
+            } else {
+                println!(
+                    "{} construct(s) no scenario-verified card uses (ADR-0017); sole = parsed cards a scenario for it verifies:",
+                    v.len()
+                );
+                for u in v.iter().take(next) {
+                    let names: Vec<&str> = u.cards.iter().take(4).map(String::as_str).collect();
+                    println!(
+                        "  sole {:>3}  cards {:>3}  {}  ({})",
+                        u.sole,
+                        u.cards.len(),
+                        u.construct,
+                        names.join(", ")
+                    );
+                }
             }
             Ok(ExitCode::SUCCESS)
         }
@@ -1037,8 +1075,9 @@ fn data_coverage(format: &str, deck: Option<&Path>, args: &DbArgs, json: bool) -
     } else {
         println!("Coverage of {total} {format}-legal cards in {}:", db.id());
         println!(
-            "  verified {} · parsed {} · unsupported {}  (supported from overrides {}, from the parser {})",
+            "  verified {} ({} by constructs, ADR-0017) · parsed {} · unsupported {}  (supported from overrides {}, from the parser {})",
             counts.verified,
+            counts.by_constructs,
             counts.parsed,
             counts.unsupported,
             counts.from_overrides,

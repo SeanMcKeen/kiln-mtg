@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Sigil of Valor: equipped creature attacking alone gets +1/+1 for each other creature you control (CR 506.5, 301.5a)"
+cr: ["506.5", "301.5a", "702.6a"]
+verifies: [Sigil of Valor]
+players:
+  - battlefield: [Sigil of Valor, Grizzly Bears, Memnite, Ornithopter, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sigil of Valor ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Memnite doesn't attack"
+  - choose: "Ornithopter doesn't attack"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

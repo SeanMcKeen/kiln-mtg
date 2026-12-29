@@ -1,0 +1,31 @@
+scenario: kiln-scenario/1
+name: "Jeering Homunculus: when it enters, you may goad target creature; on its controller's turn it must attack, and not the goader if able (CR 701.15a, 701.15b)"
+cr: ["701.15a", "701.15b", "508.1d"]
+verifies: [Jeering Homunculus]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Jeering Homunculus]
+  - battlefield: [Hill Giant]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jeering Homunculus"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - { check: { decision: { player: P2, kind: declare_attacker, options: ["Hill Giant attacks P3"] } } }
+expect:
+  result: in_progress

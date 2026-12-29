@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Oteclan Landmark: craft with artifact exiles one artifact card from the graveyard and returns it transformed (CR 702.167a, 702.167b)"
+cr: ["702.167a", "702.167b", "712.14a"]
+verifies: [Oteclan Landmark // Oteclan Levitator]
+players:
+  - battlefield: ["Oteclan Landmark // Oteclan Levitator", Mind Stone, Plains, Test Wastes, Test Wastes]
+    graveyard: [Sol Ring]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Oteclan Landmark ability 2"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - { check: { decision: { player: P1, options: ["Exile Mind Stone (P1)", "Exile Sol Ring"] } } }
+  - choose: "Exile Sol Ring"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Oteclan Levitator, Mind Stone, Plains, Test Wastes, Test Wastes], exile: [Sol Ring], P1.graveyard: [] }

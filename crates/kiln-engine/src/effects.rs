@@ -5823,6 +5823,7 @@ impl Game {
                                         .iter()
                                         .any(|(k, v)| k == name && v.contains(id))
                                 })
+                                && !(f.not_triggering && ctx.triggering_object == Some(*id))
                         })
                         .count(),
                 )

@@ -56,7 +56,18 @@ Option 2.
 - A new combination of known constructs is trusted without a scenario of its
   own. Interaction bugs are left to the fuzzer (invariants, replay checks,
   `--library` pools) and to the scenarios of the constructs themselves.
-- The verified count no longer means "has its own scenario". Coverage reports
-  should show the two kinds separately (follow-up).
+- The verified count no longer means "has its own scenario". `kiln data
+  coverage` shows how many are verified by constructs, and `kiln data
+  coverage --constructs` lists the uncovered constructs with the parsed cards
+  each would verify.
+- **Known limit: a construct's meaning can depend on context.** The first
+  scenarios written under this rule found one case. In "Whenever equipped
+  creature attacks alone, it gets +1/+1 … for each other creature you
+  control" (Sigil of Valor), "other" means other than the equipped creature,
+  but the IR said other than the source, the same construct a creature's own
+  "other" uses. The fix gave it its own construct (`not_triggering`), so the
+  rule can't trust it from another card's scenario. When IR reuses a field
+  for a different meaning, the fix is a distinct construct, not a new
+  scenario per card.
 
 **Accept by:** M15

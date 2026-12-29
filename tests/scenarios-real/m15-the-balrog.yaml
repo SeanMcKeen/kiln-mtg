@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "The Balrog, Flame of Udûn: when a legendary creature an opponent controls dies, it goes to the bottom of its owner's library (CR 603.6c, 700.4)"
+cr: ["603.6c", "700.4", "205.4a"]
+verifies: ["The Balrog, Flame of Udûn"]
+players:
+  - battlefield: ["The Balrog, Flame of Udûn", Mountain]
+    hand: [Lightning Bolt]
+    library: [Island]
+  - battlefield: ["Isamaru, Hound of Konda"]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Isamaru, Hound of Konda (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.library: [Island, "The Balrog, Flame of Udûn"], P2.graveyard: ["Isamaru, Hound of Konda"] }

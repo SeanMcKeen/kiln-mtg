@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Bogslither's Embrace: choose to blight 1 rather than pay {3} as the additional cost, then exile target creature (CR 601.2b, 601.2h, 701.68a)"
+cr: ["601.2b", "601.2h", "701.68a"]
+verifies: ["Bogslither's Embrace"]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Grizzly Bears]
+    hand: ["Bogslither's Embrace"]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bogslither's Embrace"
+  - { check: { decision: { player: P1, options: ["Blight 1", "Pay {3}"] } } }
+  - choose: "Blight 1"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }
+  pt: { Grizzly Bears: [1, 1] }
