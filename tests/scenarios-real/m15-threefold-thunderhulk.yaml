@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Threefold Thunderhulk: enters with three +1/+1 counters; when it enters, create Gnomes equal to its power (CR 111.1)"
+cr: ["111.1", "122.6"]
+verifies: [Threefold Thunderhulk]
+players:
+  - hand: [Threefold Thunderhulk]
+    battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Threefold Thunderhulk"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Threefold Thunderhulk: [3, 3], "Gnome Token#3": [1, 1] }

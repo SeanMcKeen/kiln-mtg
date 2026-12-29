@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Nadier, Agent of the Duskenel: when it leaves the battlefield, create Elf Warriors equal to its power (CR 603.10a)"
+cr: ["603.10a", "111.1"]
+verifies: ["Nadier, Agent of the Duskenel"]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: ["Nadier, Agent of the Duskenel", Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Nadier, Agent of the Duskenel (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { "Elf Warrior Token#3": [1, 1] }

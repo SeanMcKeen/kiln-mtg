@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Tyranid Invasion: create a number of 3/3 Tyranid Warriors with trample equal to the number of opponents you have (CR 611.2a)"
+cr: ["111.1", "102.3"]
+verifies: [Tyranid Invasion]
+players:
+  - hand: ["Tyranid Invasion"]
+    battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tyranid Invasion"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Tyranid Warrior Token: [3, 3] }

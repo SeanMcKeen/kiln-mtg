@@ -19,6 +19,14 @@ use crate::parse::LineIr;
 /// "whenever" is folded into "when".
 pub fn canonical(text: &str) -> Vec<String> {
     let mut lower = text.to_lowercase();
+    // "until end of turn, [effect]" reads as "[effect] until end of turn".
+    if lower.contains("until end of turn, ") {
+        lower = lower
+            .split(". ")
+            .map(|s| crate::parse::hoist_until_eot(s).unwrap_or_else(|| s.to_owned()))
+            .collect::<Vec<_>>()
+            .join(". ");
+    }
     // "each player returns all black and all red creature cards from their
     // graveyard to the battlefield" (Balthor) is every such card in every
     // graveyard returning under its owner's control.
@@ -6439,8 +6447,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 Quantity::Expr(QuantityExpr::Count(f)) => {
                     (&Quantity::Fixed(1), format!(" for {}", each_phrase(f)))
                 }
+                // "create a number of 1/1 red Goblin creature tokens equal
+                // to ~'s power" (Krenko, Tin Street Kingpin).
+                other @ Quantity::Expr(e)
+                    if !matches!(e, QuantityExpr::X) && equal_qty(other).is_some() =>
+                {
+                    (
+                        &Quantity::Fixed(2),
+                        format!(" equal to {}", equal_qty(other).unwrap_or_default()),
+                    )
+                }
                 other => (other, String::new()),
             };
+            let number_of = for_each.starts_with(" equal to ");
             let color = if colors.is_empty() {
                 "colorless".to_owned()
             } else {
@@ -6453,7 +6472,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let mut words = vec![
                 format!(
                     "create {}{}",
-                    qty(count),
+                    if number_of { "a number of".to_owned() } else { qty(count) },
                     if *tapped && !*attacking { " tapped" } else { "" }
                 ),
                 format!("{power}/{toughness}"),

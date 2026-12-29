@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Silverwing Squadron: when it attacks, create 2/2 Knights equal to the number of opponents you have (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: [Silverwing Squadron]
+players:
+  - battlefield: [Silverwing Squadron]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Silverwing Squadron attacks P2"
+  - pass_all
+expect:
+  pt: { Knight Token: [2, 2], Silverwing Squadron: [2, 2] }

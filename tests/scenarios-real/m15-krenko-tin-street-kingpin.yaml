@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Krenko, Tin Street Kingpin: when it attacks, a +1/+1 counter, then Goblins equal to its power (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Krenko, Tin Street Kingpin"]
+players:
+  - battlefield: ["Krenko, Tin Street Kingpin"]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Krenko, Tin Street Kingpin attacks P2"
+  - pass_all
+expect:
+  pt: { "Krenko, Tin Street Kingpin": [2, 3], "Goblin Token#2": [1, 1] }

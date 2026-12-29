@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Triumph of the Hordes: until end of turn, creatures you control get +1/+1 and gain trample and infect (CR 611.2a)"
+cr: ["611.2a", "613.4c"]
+verifies: [Triumph of the Hordes]
+players:
+  - hand: ["Triumph of the Hordes"]
+    battlefield: [Forest, Forest, Test Wastes, Test Wastes, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Triumph of the Hordes"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

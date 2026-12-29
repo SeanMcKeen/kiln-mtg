@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Aspirant's Ascent: until end of turn, target creature gets +1/+3 and gains flying and toxic 1 (CR 611.2a)"
+cr: ["611.2a", "613.4c"]
+verifies: ["Aspirant's Ascent"]
+players:
+  - hand: ["Aspirant's Ascent"]
+    battlefield: [Island, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Aspirant's Ascent"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 5] }

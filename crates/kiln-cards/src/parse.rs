@@ -1253,6 +1253,23 @@ fn where_x(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
 /// "[create a number of] treasure tokens equal to …".
 #[inline(never)]
 fn tokens_equal_to(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
+    // "create a number of 1/1 red goblin creature tokens equal to ~'s
+    // power" (Krenko, Tin Street Kingpin; CR 111.1).
+    let mut probe = *c;
+    if let Some(token) = creature_token(&mut probe, true)
+        && probe.lit(" equal to ")
+        && let Some(count) = equal_qty(&mut probe, ctx)
+    {
+        *c = probe;
+        return Some(Effect::CreateToken {
+            token,
+            count,
+            controller: PlayerRef::You,
+            attacking: false,
+            tapped: false,
+            remember: None,
+        });
+    }
     let name = ["treasure", "clue", "food", "blood", "gold"]
         .iter()
         .find(|t| c.word(t))?;
@@ -1344,6 +1361,30 @@ fn flavor_word(line: &str) -> bool {
 }
 
 /// Lowercases and replaces self-references with `~`.
+/// "until end of turn, [effect][, where x is …]" as "[effect] until end of
+/// turn[, where x is …]", for effects that last until end of turn (not
+/// "until end of turn, whenever …" or "…, you may …").
+pub(crate) fn hoist_until_eot(sentence: &str) -> Option<String> {
+    let (text, dot) = match sentence.strip_suffix('.') {
+        Some(t) => (t, "."),
+        None => (sentence, ""),
+    };
+    let rest = text.strip_prefix("until end of turn, ")?;
+    if ["if ", "whenever ", "you ", "double ", "any ", "spells "]
+        .iter()
+        .any(|p| rest.starts_with(p))
+        || rest.contains('"')
+        || rest.contains(" until ")
+    {
+        return None;
+    }
+    let (body, tail) = match rest.split_once(", where x is ") {
+        Some((b, w)) => (b, format!(", where x is {w}")),
+        None => (rest, String::new()),
+    };
+    Some(format!("{body} until end of turn{tail}{dot}"))
+}
+
 /// `line` with each whole-word, capitalized `face` (a one-word card name)
 /// replaced by "~", unless it's the verb of "[Name] target …".
 fn replace_own_name(line: &str, face: &str) -> String {
@@ -5554,6 +5595,11 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         }
     });
     for sentence in sentences {
+        // "until end of turn, creatures you control gain trample and get
+        // +x/+x, where x is …" (Overwhelming Stampede) is the same as with
+        // "until end of turn" after the effect (CR 611.2a).
+        let hoisted = hoist_until_eot(sentence);
+        let sentence = hoisted.as_deref().unwrap_or(sentence);
         // "search your library for a creature card, reveal it, then shuffle
         // and put that card on top" (Worldly Tutor; CR 701.24a): one search.
         if let Some(e) = tutor_to_top(sentence, ctx) {

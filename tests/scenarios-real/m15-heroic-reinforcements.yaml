@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Heroic Reinforcements: create two 1/1 Soldiers; until end of turn, creatures you control get +1/+1 and gain haste (CR 611.2a)"
+cr: ["611.2a", "613.4c"]
+verifies: [Heroic Reinforcements]
+players:
+  - hand: ["Heroic Reinforcements"]
+    battlefield: [Mountain, Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Heroic Reinforcements"
+  - choose: "Pay with Mountain, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Soldier Token#2": [2, 2] }

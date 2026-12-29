@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Titanic Ultimatum: until end of turn, creatures you control get +5/+5 and gain first strike, trample, and lifelink (CR 611.2a)"
+cr: ["611.2a", "613.4c"]
+verifies: [Titanic Ultimatum]
+players:
+  - hand: ["Titanic Ultimatum"]
+    battlefield: [Mountain, Mountain, Forest, Forest, Forest, Plains, Plains, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Titanic Ultimatum"
+  - choose: "Pay with Mountain, Mountain, Forest, Forest, Forest, Plains, Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [7, 7] }

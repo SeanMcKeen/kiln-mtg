@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Traitorous Instinct: gain control of target creature until end of turn, untap it; until end of turn it gets +2/+0 and gains haste (CR 611.2a)"
+cr: ["611.2a", "613.1b"]
+verifies: [Traitorous Instinct]
+players:
+  - hand: ["Traitorous Instinct"]
+    battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Traitorous Instinct"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Hill Giant: [5, 3] }
+  tapped: { Hill Giant: false }
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Hill Giant] }
