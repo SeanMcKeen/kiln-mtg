@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Vial of Poison: {1}, sacrifice it: target creature gains deathtouch; it kills its 3/3 blocker (CR 702.2b)"
+cr: ["702.2b", "704.5h"]
+verifies: [Vial of Poison]
+players:
+  - battlefield: [Vial of Poison, Grizzly Bears, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Grizzly Bears (P1)" }
+  - choose: "Activate Vial of Poison ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Jump: target creature gains flying; Hill Giant can't block it (CR 702.9b)"
+cr: ["702.9b", "509.1b"]
+verifies: [Jump]
+players:
+  - hand: ["Jump"]
+    battlefield: [Grizzly Bears, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Cast Jump"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

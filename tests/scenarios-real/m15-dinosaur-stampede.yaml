@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dinosaur Stampede: attacking creatures get a bonus (CR 611.2c)"
+cr: ["611.2c"]
+verifies: [Dinosaur Stampede]
+players:
+  - hand: [Dinosaur Stampede]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Cast Dinosaur Stampede"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

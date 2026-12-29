@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Rally the Forces: attacking creatures get +1/+0 and first strike (CR 702.7b)"
+cr: ["702.7b", "510.4"]
+verifies: [Rally the Forces]
+players:
+  - hand: [Rally the Forces]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes, Test Wastes]
+  - battlefield: [Savannah Lions]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Savannah Lions blocks Grizzly Bears (P1)" }
+  - choose: "Cast Rally the Forces"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }
+  pt: { Grizzly Bears: [3, 2] }

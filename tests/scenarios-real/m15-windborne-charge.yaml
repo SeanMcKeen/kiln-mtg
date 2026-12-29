@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Windborne Charge: two target creatures you control each get +2/+2 and flying (CR 611.2c)"
+cr: ["611.2c", "601.2c"]
+verifies: [Windborne Charge]
+players:
+  - hand: [Windborne Charge]
+    battlefield: [Grizzly Bears, Savannah Lions, Plains, Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Windborne Charge"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Savannah Lions (P1)"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4], Savannah Lions: [4, 3] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Kami of Tattered Shoji: whenever you cast a Spirit or Arcane spell, it gains flying (CR 702.9b)"
+cr: ["702.9b", "603.2"]
+verifies: [Kami of Tattered Shoji]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Kami of Tattered Shoji, Mountain]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Kami of Tattered Shoji attacks P2"
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Kami of Tattered Shoji (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

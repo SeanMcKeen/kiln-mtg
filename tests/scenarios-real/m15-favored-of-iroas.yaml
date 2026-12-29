@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Favored of Iroas: constellation: an enchantment entering gives it double strike (CR 702.4b)"
+cr: ["702.4b", "603.2"]
+verifies: [Favored of Iroas]
+players:
+  - hand: [Think Tank]
+    battlefield: [Favored of Iroas, Island, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Think Tank"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Favored of Iroas attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

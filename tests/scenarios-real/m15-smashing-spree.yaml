@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Smashing Spree: target attacking creature gets +3/+3 and trample (CR 611.2c)"
+cr: ["611.2c"]
+verifies: [Smashing Spree]
+players:
+  - hand: [Smashing Spree]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Cast Smashing Spree"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

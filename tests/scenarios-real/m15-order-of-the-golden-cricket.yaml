@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Order of the Golden Cricket: whenever it attacks, you may pay; if you do, it gains flying; Hill Giant can't block it (CR 702.9b)"
+cr: ["702.9b", "603.5"]
+verifies: [Order of the Golden Cricket]
+players:
+  - battlefield: [Order of the Golden Cricket, Plains]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Order of the Golden Cricket attacks P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Plains"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

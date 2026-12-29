@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Skyshaper: sacrifice it: creatures you control gain flying; Hill Giant can't block it (CR 702.9b)"
+cr: ["702.9b", "509.1b"]
+verifies: [Skyshaper]
+players:
+  - battlefield: ["Skyshaper", Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Activate Skyshaper ability 1"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Iron Lance: target creature gains first strike; it kills its blocker and survives (CR 702.7b)"
+cr: ["702.7b", "510.4"]
+verifies: [Iron Lance]
+players:
+  - battlefield: ["Iron Lance", Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Savannah Lions]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Savannah Lions blocks Grizzly Bears (P1)" }
+  - choose: "Activate Iron Lance ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }
+  pt: { Grizzly Bears: [2, 2] }

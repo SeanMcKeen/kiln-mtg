@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Kami of the Waning Moon: whenever you cast a Spirit or Arcane spell, target creature gains evasion (CR 702.36b)"
+cr: ["702.36b", "603.2"]
+verifies: [Kami of the Waning Moon]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Grizzly Bears, Kami of the Waning Moon, Mountain]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Kami of the Waning Moon doesn't attack"
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Arrogant Poet: whenever it attacks, you may pay; if you do, it gains flying; Hill Giant can't block it (CR 702.9b)"
+cr: ["702.9b", "603.5"]
+verifies: [Arrogant Poet]
+players:
+  - battlefield: [Arrogant Poet]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Arrogant Poet attacks P2"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 18 }

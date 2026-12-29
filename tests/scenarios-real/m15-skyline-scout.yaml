@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Skyline Scout: whenever it attacks, you may pay; if you do, it gains flying; Hill Giant can't block it (CR 702.9b)"
+cr: ["702.9b", "603.5"]
+verifies: [Skyline Scout]
+players:
+  - battlefield: [Skyline Scout, Plains, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Skyline Scout attacks P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Without Weakness: target creature you control gains indestructible; it survives Lightning Bolt (CR 702.12b)"
+cr: ["702.12b"]
+verifies: [Without Weakness]
+players:
+  - hand: [Without Weakness, Lightning Bolt]
+    battlefield: [Grizzly Bears, Swamp, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Without Weakness"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  zones: { P1.graveyard: [Without Weakness, Lightning Bolt] }

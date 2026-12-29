@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Magnetic Flux: artifact creatures you control gain flying; Hill Giant can't block (CR 702.9b)"
+cr: ["702.9b", "509.1b"]
+verifies: [Magnetic Flux]
+players:
+  - hand: ["Magnetic Flux"]
+    battlefield: [Memnite, Island, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Memnite attacks P2"
+  - choose: "Cast Magnetic Flux"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

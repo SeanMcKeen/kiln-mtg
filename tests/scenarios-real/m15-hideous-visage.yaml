@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Hideous Visage: creatures you control gain intimidate; Hill Giant can't block (CR 702.13b)"
+cr: ["702.13b", "509.1b"]
+verifies: [Hideous Visage]
+players:
+  - hand: [Hideous Visage]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hideous Visage"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }

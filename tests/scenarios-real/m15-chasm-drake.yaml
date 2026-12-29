@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Chasm Drake: whenever it attacks, another attacking creature gains flying; Hill Giant can't block it (CR 702.9b)"
+cr: ["702.9b", "603.2"]
+verifies: [Chasm Drake]
+players:
+  - battlefield: ["Chasm Drake", Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Chasm Drake attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

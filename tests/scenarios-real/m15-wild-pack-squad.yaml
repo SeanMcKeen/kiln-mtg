@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wild Pack Squad: at the beginning of combat, up to one target creature gains first strike and vigilance (CR 702.20b)"
+cr: ["702.20b", "603.2"]
+verifies: [Wild Pack Squad]
+players:
+  - battlefield: [Grizzly Bears, Wild Pack Squad]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Wild Pack Squad doesn't attack"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }

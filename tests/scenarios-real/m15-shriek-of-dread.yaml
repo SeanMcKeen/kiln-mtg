@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shriek of Dread: target creature gains fear; Hill Giant can't block it (CR 702.36b)"
+cr: ["702.36b", "509.1b"]
+verifies: [Shriek of Dread]
+players:
+  - hand: ["Shriek of Dread"]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Cast Shriek of Dread"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

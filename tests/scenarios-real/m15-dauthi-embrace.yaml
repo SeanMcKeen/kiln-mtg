@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dauthi Embrace: target creature gains shadow; Hill Giant can't block it (CR 702.28b)"
+cr: ["702.28b", "509.1b"]
+verifies: [Dauthi Embrace]
+players:
+  - battlefield: ["Dauthi Embrace", Grizzly Bears, Swamp, Swamp]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Activate Dauthi Embrace ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }
