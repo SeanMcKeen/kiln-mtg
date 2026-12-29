@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Soul Link: whenever enchanted creature is dealt damage, you gain that much life (CR 120.3)"
+cr: ["120.3", "603.2"]
+verifies: [Soul Link]
+players:
+  - hand: [Soul Link, Shock]
+    battlefield: [Plains, Swamp, Swamp, Mountain]
+  - battlefield: [Air Elemental]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Soul Link"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Plains, Swamp, Swamp"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22 }

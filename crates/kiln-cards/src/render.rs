@@ -7255,6 +7255,16 @@ fn trigger_raw(tr: &Trigger) -> String {
         {
             "whenever ~ is dealt damage".into()
         }
+        Trigger::DealtDamage(f)
+            if *f
+                == (ObjectFilter {
+                    types: vec!["creature".into()],
+                    attached: true,
+                    ..ObjectFilter::default()
+                }) =>
+        {
+            "whenever enchanted creature is dealt damage".into()
+        }
         Trigger::Dies(f) if f.other => format!("whenever {} dies", filter_phrase(f, false)),
         Trigger::Dies(f) => format!("whenever a {} dies", filter_phrase(f, false)),
         Trigger::Cast {

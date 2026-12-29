@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Molten Monstrosity: costs {X} less, X the greatest power among creatures you control (CR 601.2f)"
+cr: ["601.2f", "107.3"]
+verifies: [Molten Monstrosity]
+players:
+  - hand: [Molten Monstrosity]
+    battlefield: [Hill Giant, Mountain, Mountain, Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Molten Monstrosity"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Molten Monstrosity, Hill Giant, Mountain, Mountain, Mountain, Mountain, Mountain] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "The Great Henge: costs {X} less, X the greatest power among creatures you control (CR 601.2f)"
+cr: ["601.2f", "107.3"]
+verifies: [The Great Henge]
+players:
+  - hand: [The Great Henge]
+    battlefield: [Hill Giant, Grizzly Bears, Forest, Forest, Forest, Forest, Forest, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast The Great Henge"
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [The Great Henge, Hill Giant, Grizzly Bears, Forest, Forest, Forest, Forest, Forest, Forest] }

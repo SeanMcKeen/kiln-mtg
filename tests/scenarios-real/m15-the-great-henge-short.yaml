@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "The Great Henge: with only a 2-power creature, six lands aren't enough (CR 601.2f)"
+cr: ["601.2f", "107.3"]
+verifies: [The Great Henge]
+players:
+  - hand: [The Great Henge]
+    battlefield: [Grizzly Bears, Forest, Forest, Forest, Forest, Forest, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast The Great Henge] } }

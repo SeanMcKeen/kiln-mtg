@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Frozen Solid: when enchanted creature is dealt damage, destroy it (CR 120.3)"
+cr: ["120.3", "603.2"]
+verifies: [Frozen Solid]
+players:
+  - hand: [Frozen Solid, Shock]
+    battlefield: [Island, Island, Island, Mountain]
+  - battlefield: [Air Elemental]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Frozen Solid"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Air Elemental], P1.graveyard: [Frozen Solid, Shock] }

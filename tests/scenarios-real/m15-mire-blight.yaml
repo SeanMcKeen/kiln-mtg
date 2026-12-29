@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Mire Blight: when enchanted creature is dealt damage, destroy it (CR 120.3)"
+cr: ["120.3", "603.2"]
+verifies: [Mire Blight]
+players:
+  - hand: [Mire Blight, Shock]
+    battlefield: [Swamp, Mountain]
+  - battlefield: [Air Elemental]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mire Blight"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Air Elemental], P1.graveyard: [Mire Blight, Shock] }

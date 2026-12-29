@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ghalta the Unstoppable: costs {X} less, X the greatest power among creatures you control (CR 601.2f)"
+cr: ["601.2f", "107.3"]
+verifies: [Ghalta the Unstoppable]
+players:
+  - hand: [Ghalta the Unstoppable]
+    battlefield: [Air Elemental, Forest, Forest, Forest, Forest, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ghalta the Unstoppable"
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Ghalta the Unstoppable, Air Elemental, Forest, Forest, Forest, Forest, Forest] }

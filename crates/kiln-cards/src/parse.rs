@@ -527,6 +527,24 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             out.lines.push((line, true));
             continue;
         }
+        // "This spell costs {X} less to cast, where X is the greatest power
+        // among creatures you control" (The Great Henge; CR 601.2f, 107.3):
+        // generic mana only.
+        if reduction.is_none()
+            && let Some(rest) = line
+                .trim_end_matches('.')
+                .strip_prefix("~ costs {x} less to cast, where x is ")
+        {
+            let ctx = Ctx::default();
+            let mut c = Cur::new(rest);
+            if let Some(q @ Quantity::Expr(_)) = equal_qty(&mut c, &ctx)
+                && c.done()
+            {
+                reduction = Some(q);
+                out.lines.push((line, true));
+                continue;
+            }
+        }
         // "This spell costs {1} less to cast for each attacking creature you
         // control" (Embercleave; CR 601.2f): generic mana only.
         if reduction.is_none()
@@ -12831,6 +12849,15 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             ..ObjectFilter::default()
         }));
     }
+    // "when enchanted creature is dealt damage, destroy it" (Frozen Solid;
+    // CR 120.3): "it" is the creature.
+    if s == "enchanted creature is dealt damage" {
+        return Some(Trigger::DealtDamage(ObjectFilter {
+            types: vec!["creature".into()],
+            attached: true,
+            ..ObjectFilter::default()
+        }));
+    }
     if s == "you cast ~" {
         return Some(Trigger::Cast {
             by: PlayerRel::You,
@@ -13413,6 +13440,7 @@ fn trigger_about_other(t: &Trigger) -> bool {
         | Trigger::BecomesTapped(f)
         | Trigger::AttacksAlone(f)
         | Trigger::BecomesBlocked(f)
+        | Trigger::DealtDamage(f)
         // "when enchanted creature deals combat damage to a player,
         // sacrifice it" (Breath of Fury): the creature that dealt it.
         | Trigger::DealsCombatDamageToPlayer(f)

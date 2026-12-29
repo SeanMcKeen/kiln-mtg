@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Sleep Magic: it taps the creature; when the creature is dealt damage, sacrifice the Aura (CR 120.3)"
+cr: ["120.3", "603.2"]
+verifies: [Sleep Magic]
+players:
+  - hand: [Sleep Magic, Shock]
+    battlefield: [Island, Mountain]
+  - battlefield: [Air Elemental]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sleep Magic"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Air Elemental], P1.graveyard: [Sleep Magic, Shock] }
+  tapped: { Air Elemental: true }

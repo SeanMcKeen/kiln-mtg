@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Mortal Wound: when enchanted creature is dealt damage, destroy it (CR 120.3)"
+cr: ["120.3", "603.2"]
+verifies: [Mortal Wound]
+players:
+  - hand: [Mortal Wound, Shock]
+    battlefield: [Forest, Mountain]
+  - battlefield: [Air Elemental]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mortal Wound"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Air Elemental], P1.graveyard: [Mortal Wound, Shock] }
