@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Strength of the Coalition: kicked, +2/+2 and a +1/+1 counter on each creature you control (CR 702.33d)"
+cr: ["702.33d", "122.1"]
+verifies: [Strength of the Coalition]
+players:
+  - hand: [Strength of the Coalition]
+    battlefield: [Grizzly Bears, Forest, Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Strength of the Coalition"
+  - choose: "Kick"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Rabaroo Troop: landfall: it gains flying and you gain 1 life (CR 603.2)"
+cr: ["603.2"]
+verifies: [Rabaroo Troop]
+players:
+  - hand: [Plains]
+    battlefield: [Rabaroo Troop]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Plains"
+  - pass_all
+expect:
+  life: { P1: 21 }

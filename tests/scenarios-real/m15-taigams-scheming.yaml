@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Taigam's Scheming: surveil 5 (CR 701.25a)"
+cr: ["701.25a"]
+verifies: ["Taigam's Scheming"]
+players:
+  - hand: ["Taigam's Scheming"]
+    battlefield: [Island, Test Wastes]
+    library: [Memnite, Island, Opt, Ornithopter, Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Taigam's Scheming"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+  - choose: "Put into graveyard Island"
+  - choose: "Put into graveyard Opt"
+  - choose: "Put into graveyard Ornithopter"
+  - choose: "Stop"
+expect:
+  zones: { P1.graveyard: [Memnite, Island, Opt, Ornithopter, "Taigam's Scheming"] }

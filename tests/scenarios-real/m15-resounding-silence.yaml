@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Resounding Silence: exile target attacking creature (CR 406.3)"
+cr: ["406.3"]
+verifies: [Resounding Silence]
+players:
+  - hand: [Resounding Silence]
+    battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Resounding Silence"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }
+  life: { P1: 20 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Runic Shot: kicked, destroy target tapped creature and scry 2 (CR 702.33d)"
+cr: ["702.33d", "701.22a"]
+verifies: [Runic Shot]
+players:
+  - hand: [Runic Shot]
+    battlefield: [Plains, Island]
+    library: [Memnite, Island]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Runic Shot"
+  - choose: "Kick"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Island"
+  - pass_all
+  - choose: "Stop"
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Trade the Helm: exchange control of target creature you control and target creature an opponent controls (CR 701.12a)"
+cr: ["701.12a"]
+verifies: [Trade the Helm]
+players:
+  - hand: [Trade the Helm]
+    battlefield: [Grizzly Bears, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trade the Helm"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Hill Giant], P2.battlefield: [Grizzly Bears] }

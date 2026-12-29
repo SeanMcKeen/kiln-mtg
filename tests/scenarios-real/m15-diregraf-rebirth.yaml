@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Diregraf Rebirth: return target creature card from your graveyard to the battlefield (CR 400.7)"
+cr: ["400.7"]
+verifies: [Diregraf Rebirth]
+players:
+  - hand: [Diregraf Rebirth]
+    battlefield: [Swamp, Forest, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Diregraf Rebirth"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Swamp, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Forest, Test Wastes, Test Wastes, Test Wastes, Hill Giant] }

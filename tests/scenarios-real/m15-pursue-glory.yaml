@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Pursue Glory: attacking creatures get +2/+0 (CR 611.2c)"
+cr: ["611.2c"]
+verifies: [Pursue Glory]
+players:
+  - hand: [Pursue Glory]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Cast Pursue Glory"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

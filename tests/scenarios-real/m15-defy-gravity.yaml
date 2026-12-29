@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Defy Gravity: flashback {U}: cast from the graveyard, target creature gains flying; then exiled (CR 702.34a)"
+cr: ["702.34a", "611.2c"]
+verifies: [Defy Gravity]
+players:
+  - battlefield: [Grizzly Bears, Island]
+    graveyard: [Defy Gravity]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Defy Gravity"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { exile: [Defy Gravity] }

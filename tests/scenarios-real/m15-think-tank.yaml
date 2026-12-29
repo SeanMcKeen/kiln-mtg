@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Think Tank: at the beginning of your upkeep, surveil 1 (CR 701.25a)"
+cr: ["701.25a", "603.2"]
+verifies: [Think Tank]
+players:
+  - battlefield: [Think Tank]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 3, active: P1, step: untap }
+script:
+  - pass_all
+  - choose: "Put into graveyard Memnite"
+expect:
+  zones: { P1.graveyard: [Memnite] }

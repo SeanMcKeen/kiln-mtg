@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Tolarian Geyser: kicked, return target creature, draw a card and gain 3 life (CR 702.33d)"
+cr: ["702.33d", "400.7"]
+verifies: [Tolarian Geyser]
+players:
+  - hand: [Tolarian Geyser]
+    battlefield: [Island, Plains, Test Wastes, Test Wastes]
+    library: [Memnite]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tolarian Geyser"
+  - choose: "Kick"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant], P1.hand: [Memnite] }
+  life: { P1: 23 }

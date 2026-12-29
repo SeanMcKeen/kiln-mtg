@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stomped by the Foot: kicked by sacrificing an artifact or creature, target creature gets -5/-5 (CR 702.33d)"
+cr: ["702.33d", "601.2b"]
+verifies: [Stomped by the Foot]
+players:
+  - hand: [Stomped by the Foot]
+    battlefield: [Ornithopter, Swamp, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stomped by the Foot"
+  - choose: "Kick"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: [Ornithopter, Stomped by the Foot] }

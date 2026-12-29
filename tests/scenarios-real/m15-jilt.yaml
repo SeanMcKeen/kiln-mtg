@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Jilt: kicked, return target creature and 2 damage to another target creature (CR 702.33d)"
+cr: ["702.33d", "120.3"]
+verifies: [Jilt]
+players:
+  - hand: [Jilt]
+    battlefield: [Island, Mountain, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant, Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jilt"
+  - choose: "Kick"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target Savannah Lions (P2)"
+  - choose: "Pay with Island, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant], P2.graveyard: [Savannah Lions] }

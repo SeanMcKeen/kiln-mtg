@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Field Research: kicked, draw three cards instead of two (CR 702.33d)"
+cr: ["702.33d", "121.1"]
+verifies: [Field Research]
+players:
+  - hand: [Field Research]
+    battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Island, Opt, Ornithopter, Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Field Research"
+  - choose: "Kick"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Island, Opt] }

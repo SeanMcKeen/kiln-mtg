@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hypnotic Cloud: unkicked, target player discards a card (CR 701.9a)"
+cr: ["701.9a", "702.33a"]
+verifies: [Hypnotic Cloud]
+players:
+  - hand: [Hypnotic Cloud]
+    battlefield: [Swamp, Test Wastes]
+  - hand: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hypnotic Cloud"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bubble Snare: kicked, when it enters, tap enchanted creature (CR 702.33d)"
+cr: ["702.33d", "603.4"]
+verifies: [Bubble Snare]
+players:
+  - hand: [Bubble Snare]
+    battlefield: [Island, Island, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bubble Snare"
+  - choose: "Kick"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

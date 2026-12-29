@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Windrider Patrol: whenever it deals combat damage to a player, scry 2 (CR 701.22a)"
+cr: ["701.22a", "510.3"]
+verifies: [Windrider Patrol]
+players:
+  - battlefield: [Windrider Patrol]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Windrider Patrol attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Put on bottom Memnite"
+  - choose: "Stop"
+expect:
+  life: { P2: 16 }
+  library_top: { P1: [Island, Memnite] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Gaze of Justice: tap three untapped white creatures as an additional cost; exile target creature (CR 601.2b)"
+cr: ["601.2b", "406.3"]
+verifies: [Gaze of Justice]
+players:
+  - hand: [Gaze of Justice]
+    battlefield: [Savannah Lions, Savannah Lions, Savannah Lions, Plains]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gaze of Justice"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }
+  tapped: { Savannah Lions: true }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Harsh Scrutiny: target opponent discards a creature card you choose; scry 1 (CR 701.9a)"
+cr: ["701.9a", "701.22a"]
+verifies: [Harsh Scrutiny]
+players:
+  - hand: [Harsh Scrutiny]
+    battlefield: [Swamp]
+  - hand: [Hill Giant, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Harsh Scrutiny"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Stop"
+expect:
+  zones: { P2.graveyard: [Hill Giant], P2.hand: [Forest] }

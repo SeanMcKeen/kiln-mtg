@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Piercing Light: 2 damage to target attacking creature; scry 1 (CR 701.22a)"
+cr: ["701.22a", "120.3"]
+verifies: [Piercing Light]
+players:
+  - hand: [Piercing Light]
+    battlefield: [Plains]
+  - battlefield: [Savannah Lions]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Savannah Lions attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Piercing Light"
+  - choose: "Target Savannah Lions (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Stop"
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }
+  life: { P1: 20 }

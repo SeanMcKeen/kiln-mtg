@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vicious Offering: kicked by sacrificing a creature, target creature gets -5/-5 (CR 702.33d)"
+cr: ["702.33d", "601.2b"]
+verifies: [Vicious Offering]
+players:
+  - hand: [Vicious Offering]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vicious Offering"
+  - choose: "Kick"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: [Grizzly Bears, Vicious Offering] }

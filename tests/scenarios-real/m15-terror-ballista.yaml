@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Terror Ballista: unearth: return it from your graveyard to the battlefield (CR 702.84a)"
+cr: ["702.84a"]
+verifies: [Terror Ballista]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Terror Ballista]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Terror Ballista ability 4"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Terror Ballista] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vayne's Treachery: kicked by sacrificing an artifact or creature, target creature gets -6/-6 (CR 702.33d)"
+cr: ["702.33d", "601.2b"]
+verifies: ["Vayne's Treachery"]
+players:
+  - hand: [Vayne's Treachery]
+    battlefield: [Ornithopter, Swamp, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vayne's Treachery"
+  - choose: "Kick"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: [Ornithopter, Vayne's Treachery] }

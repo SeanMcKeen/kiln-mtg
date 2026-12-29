@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Auron's Inspiration: flashback: attacking creatures get +2/+0 (CR 702.34a)"
+cr: ["702.34a", "611.2c"]
+verifies: ["Auron's Inspiration"]
+players:
+  - battlefield: [Grizzly Bears, Plains, Plains, Test Wastes, Test Wastes]
+    graveyard: ["Auron's Inspiration"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Cast Auron's Inspiration"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }
+  zones: { exile: ["Auron's Inspiration"] }
