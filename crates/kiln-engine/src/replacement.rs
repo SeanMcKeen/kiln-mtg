@@ -1062,6 +1062,22 @@ impl Game {
                 .filter(|(_, s, c)| self.still_tapped(*s, *c))
                 .map(|(id, _, _)| *id),
         );
+        // "~ doesn't untap during your untap step if it has a depletion
+        // counter on it" (Veldt): a conditional one about itself.
+        for &id in &self.battlefield {
+            let Some(controller) = self.obj(id).map(|o| o.controller) else {
+                continue;
+            };
+            for (r, a) in self.abilities_of(id) {
+                if let Ability::Static(s) = a
+                    && let (StaticEffect::DoesntUntap(f), Some(c)) = (&s.effect, &s.condition)
+                    && f.this
+                    && self.condition(&crate::effects::EffectCtx::new(r, id, controller), c)
+                {
+                    out.push(id);
+                }
+            }
+        }
         for (source, controller, e) in self.statics() {
             if let StaticEffect::DoesntUntap(f) = e {
                 if f.this {

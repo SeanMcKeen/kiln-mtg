@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Trial of Strength: when it enters, create a 4/2 green Beast; when a Cartouche you control enters, return it to its owner's hand (CR 603.6a)"
+cr: ["603.6a", "205.3h"]
+verifies: [Trial of Strength]
+players:
+  - hand: ["Trial of Strength", Cartouche of Knowledge]
+    battlefield: [Grizzly Bears, Island, Swamp, Mountain, Forest, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Island, Swamp]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trial of Strength"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Cast Cartouche of Knowledge"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Put Trial of Strength ability 2 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Beast Token: [4, 2] }
+  zones: { P1.hand: [Memnite, "Trial of Strength"] }

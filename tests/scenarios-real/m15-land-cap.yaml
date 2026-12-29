@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Land Cap: doesn't untap during your untap step if it has a depletion counter on it; upkeep removes one (CR 502.3)"
+cr: ["502.3", "122.1"]
+verifies: [Land Cap]
+players:
+  - battlefield: [{ card: "Land Cap", tapped: true, counters: { depletion: 1 } }, { card: Mountain, tapped: true }]
+  - {}
+turn: { number: 3, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  tapped: { "Land Cap": true, Mountain: false }
+  counters: { "Land Cap": { depletion: 0 } }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Veldt: doesn't untap during your untap step if it has a depletion counter on it; upkeep removes one (CR 502.3)"
+cr: ["502.3", "122.1"]
+verifies: [Veldt]
+players:
+  - battlefield: [{ card: "Veldt", tapped: true, counters: { depletion: 1 } }, { card: Mountain, tapped: true }]
+  - {}
+turn: { number: 3, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  tapped: { "Veldt": true, Mountain: false }
+  counters: { "Veldt": { depletion: 0 } }

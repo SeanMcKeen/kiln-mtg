@@ -1055,6 +1055,13 @@ fn rule_static(s: &StaticAbility) -> Check {
         }
         return Ok(());
     }
+    // "~ doesn't untap during your untap step if it has a depletion counter
+    // on it" (Veldt; CR 502.3): checked in `untap_exempt`.
+    if let (StaticEffect::DoesntUntap(f), Some(c)) = (&s.effect, &s.condition)
+        && f.this
+    {
+        return condition(c);
+    }
     if s.condition.is_some() {
         return Err("static abilities (M5)".into());
     }

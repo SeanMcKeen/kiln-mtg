@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Trial of Knowledge: when it enters, draw three cards, then discard a card; a Cartouche entering returns it to hand (CR 603.6a)"
+cr: ["603.6a", "701.9a"]
+verifies: [Trial of Knowledge]
+players:
+  - hand: [Trial of Knowledge, Cartouche of Knowledge]
+    battlefield: [Grizzly Bears, Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Ornithopter, Island, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trial of Knowledge"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Discard Island"
+  - choose: "Cast Cartouche of Knowledge"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - choose: "Put Trial of Knowledge ability 2 on the stack"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter, Swamp, Trial of Knowledge], P1.graveyard: [Island] }

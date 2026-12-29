@@ -1144,6 +1144,13 @@ fn ability(a: &Ability) -> String {
             {
                 format!("max speed — {}", ability(a))
             }
+            // "~ doesn't untap during your untap step if it has a depletion
+            // counter on it" (Veldt).
+            Some(c) if matches!(&s.effect, StaticEffect::DoesntUntap(f) if f.this) => format!(
+                "{} if {}",
+                static_effect(&s.effect),
+                activation_phrase(c).replacen("~ has ", "it has ", 1)
+            ),
             Some(Condition::ThisAttacking) => {
                 format!("{} as long as it's attacking", static_effect(&s.effect))
             }

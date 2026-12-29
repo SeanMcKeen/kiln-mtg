@@ -2241,8 +2241,13 @@ fn creature_type_adjectives(c: &mut Cur) -> Option<Vec<String>> {
 }
 
 /// The basic land types as nouns: (singular, plural, subtype).
-const BASIC_LAND_TYPES: [(&str, &str, &str); 15] = [
+const BASIC_LAND_TYPES: [(&str, &str, &str); 19] = [
     ("treasure", "treasures", "Treasure"),
+    // Enchantment types (CR 205.3h): "when a cartouche you control enters".
+    ("cartouche", "cartouches", "Cartouche"),
+    ("shrine", "shrines", "Shrine"),
+    ("saga", "sagas", "Saga"),
+    ("curse", "curses", "Curse"),
     ("food", "foods", "Food"),
     ("clue", "clues", "Clue"),
     ("equipment", "equipment", "Equipment"),
@@ -13557,6 +13562,17 @@ fn static_line(line: &str) -> Option<Ability> {
         return Some(Ability::Replacement(ReplacementAbility {
             event: ReplaceEvent::WouldEnter(this),
             instead: Effect::EntersTapped,
+            condition: Some(cond),
+        }));
+    }
+    // "~ doesn't untap during your untap step if it has a depletion counter
+    // on it" (Veldt; CR 502.3).
+    if let Some(cond) = l
+        .strip_prefix("~ doesn't untap during your untap step if it has ")
+        .and_then(|r| activation_condition(&format!("~ has {r}")))
+    {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::DoesntUntap(this),
             condition: Some(cond),
         }));
     }
