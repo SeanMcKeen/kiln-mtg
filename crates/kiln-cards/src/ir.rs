@@ -190,6 +190,9 @@ pub enum Keyword {
     /// "Equip worthy [cost]": equip that targets only a worthy creature you
     /// control: legendary, not a Villain, red and/or white (CR 702.6c, 700.16).
     EquipWorthy(Vec<CostPart>),
+    /// "Equip legendary creature [cost]" (Blackblade Reforged; CR 702.6c):
+    /// equip that targets only a legendary creature you control.
+    EquipLegendary(Vec<CostPart>),
     /// "Prowess" (CR 702.108a): whenever you cast a noncreature spell, this
     /// creature gets +1/+1 until end of turn.
     Prowess,

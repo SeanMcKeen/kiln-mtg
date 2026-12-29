@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Dega Sanctuary: with a black and a red permanent, gain 4 life instead (CR 603.4)"
+cr: ["603.4", "608.2c"]
+verifies: [Dega Sanctuary]
+players:
+  - battlefield: [Dega Sanctuary, Vampire Nighthawk, Raging Goblin]
+  - {}
+turn: { number: 3, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 24 }

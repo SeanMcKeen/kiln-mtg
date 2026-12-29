@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Champion's Helm: equipped creature gets +2/+2 (CR 702.6a)"
+cr: ["702.6a", "301.5"]
+verifies: ["Champion's Helm"]
+players:
+  - battlefield: ["Champion's Helm", "Isamaru, Hound of Konda", Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Champion's Helm ability 4"
+  - choose: "Target Isamaru, Hound of Konda (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  pt: { "Isamaru, Hound of Konda": [4, 4] }

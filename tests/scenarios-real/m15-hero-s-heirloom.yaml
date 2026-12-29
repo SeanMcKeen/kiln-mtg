@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hero's Heirloom: equipped creature gets +2/+1 (CR 702.6a)"
+cr: ["702.6a", "301.5"]
+verifies: ["Hero's Heirloom"]
+players:
+  - battlefield: ["Hero's Heirloom", "Isamaru, Hound of Konda", Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hero's Heirloom ability 4"
+  - choose: "Target Isamaru, Hound of Konda (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Isamaru, Hound of Konda": [4, 3] }

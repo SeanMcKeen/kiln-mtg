@@ -195,6 +195,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Equip(_)
                 | kiln_cards::ir::Keyword::EquipOncePerTurn(_)
                 | kiln_cards::ir::Keyword::EquipWorthy(_)
+                | kiln_cards::ir::Keyword::EquipLegendary(_)
                 | kiln_cards::ir::Keyword::Reconfigure(_)
                 | kiln_cards::ir::Keyword::Splice { .. }
                 | kiln_cards::ir::Keyword::Cipher

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Runes of the Deus: on a green creature, +1/+1 and trample (CR 611.3a)"
+cr: ["611.3a", "303.4"]
+verifies: [Runes of the Deus]
+players:
+  - hand: ["Runes of the Deus"]
+    battlefield: ["Grizzly Bears", Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Runes of the Deus"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

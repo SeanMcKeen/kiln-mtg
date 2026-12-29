@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Urza's Mine: {T}: add {C}, or {C}{C} with the other two Urza lands (CR 605.1a)"
+cr: ["605.1a", "205.3i"]
+verifies: ["Urza's Mine"]
+players:
+  - battlefield: ["Urza's Mine", "Urza's Power Plant", "Urza's Tower"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Urza's Mine for {C}{C}"
+expect:
+  pool: { P1: "{C}{C}" }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Naomi, Pillar of Order: when it attacks, with an artifact and an enchantment, create a 2/2 Samurai with vigilance (CR 603.4)"
+cr: ["603.4", "111.1"]
+verifies: ["Naomi, Pillar of Order"]
+players:
+  - battlefield: ["Naomi, Pillar of Order", Memnite, Glorious Anthem]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Naomi, Pillar of Order attacks P2"
+  - choose: "Memnite doesn't attack"
+  - pass_all
+expect:
+  pt: { Samurai Token: [3, 3] }

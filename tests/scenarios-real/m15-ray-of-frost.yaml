@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ray of Frost: on a red creature, it enters tapping it (CR 611.3a)"
+cr: ["611.3a", "303.4"]
+verifies: [Ray of Frost]
+players:
+  - hand: ["Ray of Frost"]
+    battlefield: ["Raging Goblin", Island, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ray of Frost"
+  - choose: "Target Raging Goblin (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Raging Goblin: true }

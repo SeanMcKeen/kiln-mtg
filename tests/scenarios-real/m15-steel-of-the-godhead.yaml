@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Steel of the Godhead: on a white creature, +1/+1 and lifelink (CR 611.3a)"
+cr: ["611.3a", "303.4"]
+verifies: [Steel of the Godhead]
+players:
+  - hand: ["Steel of the Godhead"]
+    battlefield: ["Savannah Lions", Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Steel of the Godhead"
+  - choose: "Target Savannah Lions (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Savannah Lions: [3, 2] }

@@ -5105,10 +5105,23 @@ impl Game {
                             .is_some_and(|a| a.evoke),
                         _ => false,
                     };
+                    // CR 303.4f: an Aura spell enters attached, so its
+                    // "when this Aura enters, if enchanted creature is red"
+                    // sees the creature (Ray of Frost; CR 603.4). The
+                    // attachment is logged after it enters, as before.
+                    let enters_attached = def
+                        .enchant
+                        .is_some()
+                        .then(|| item.targets.first().copied())
+                        .flatten();
                     if let Some(new) =
                         self.move_object_with(item.object, ZoneId::Battlefield, true, |g, new| {
                             if let Some(o) = g.objects.get_mut(new) {
                                 o.controller = controller;
+                            }
+                            if let Some(host) = enters_attached {
+                                g.attachments.push((new, host, false));
+                                g.bump_layers();
                             }
                             if kicked && !g.kicked.contains(&new) {
                                 g.kicked.push(new);

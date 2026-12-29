@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Gimli's Axe: equipped creature gets +3/+0 (CR 702.6a)"
+cr: ["702.6a", "301.5"]
+verifies: ["Gimli's Axe"]
+players:
+  - battlefield: ["Gimli's Axe", "Isamaru, Hound of Konda", Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gimli's Axe ability 4"
+  - choose: "Target Isamaru, Hound of Konda (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Isamaru, Hound of Konda": [5, 2] }

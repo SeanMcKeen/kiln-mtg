@@ -364,9 +364,12 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             let l = &all[i];
             // Not a replacement effect ("if ~ would be put into a graveyard
             // …, … instead", Nexus of Fate; CR 614.1a).
+            // "Metalcraft — If you control three or more artifacts, exile
+            // that creature" (Dispatch) acts on the line before's target.
             let instead = !l.contains(" would ")
                 && ((l.contains(" instead if ") && !l.starts_with("if "))
-                    || (l.starts_with("if ") && l.ends_with(" instead.")));
+                    || (l.starts_with("if ")
+                        && (l.ends_with(" instead.") || l.ends_with(" that creature."))));
             let prev = &all[i - 1];
             if instead && prev.ends_with('.') && !prev.contains(": ") && !prev.starts_with("kicker")
             {
@@ -2107,6 +2110,9 @@ struct Ctx {
     /// "At the beginning of the upkeep of enchanted creature's controller":
     /// "that creature" is the enchanted creature (Unstable Mutation).
     attached_trigger: bool,
+    /// "when this Aura enters, if enchanted creature is red, tap it" (Ray
+    /// of Frost): "it" is the enchanted creature.
+    attached_it: bool,
 }
 
 impl Ctx {
@@ -2298,8 +2304,13 @@ fn creature_type_adjectives(c: &mut Cur) -> Option<Vec<String>> {
 }
 
 /// The basic land types as nouns: (singular, plural, subtype).
-const BASIC_LAND_TYPES: [(&str, &str, &str); 19] = [
+const BASIC_LAND_TYPES: [(&str, &str, &str); 22] = [
     ("treasure", "treasures", "Treasure"),
+    // "an Urza's Mine" (Urza's Tower): the land type that only appears
+    // with Urza's (CR 205.3i).
+    ("urza's mine", "urza's mines", "Mine"),
+    ("urza's power-plant", "urza's power-plants", "Power-Plant"),
+    ("urza's tower", "urza's towers", "Tower"),
     // Enchantment types (CR 205.3h): "when a cartouche you control enters".
     ("cartouche", "cartouches", "Cartouche"),
     ("shrine", "shrines", "Shrine"),
@@ -3185,6 +3196,9 @@ fn objects(c: &mut Cur, ctx: &mut Ctx) -> Option<ObjectSet> {
         return ctx.last().map(|t| ObjectSet::One(ObjectRef::Target(t)));
     }
     if c.word("it") {
+        if ctx.attached_it && ctx.targets.is_empty() {
+            return Some(ObjectSet::One(ObjectRef::AttachedTo));
+        }
         if ctx.about_other && ctx.targets.is_empty() {
             return Some(ObjectSet::One(ObjectRef::Triggering));
         }
@@ -5644,7 +5658,11 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                         | Condition::RememberedMatches { .. }
                         // "if you have a full party" (Coveted Prize).
                         | Condition::AtLeast(Quantity::Expr(QuantityExpr::PartySize(_)), _)
-                ))
+                )
+                || (ctx.spell
+                    // Metalcraft in a spell (Dispatch): checked as it resolves.
+                    && matches!(cond, Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(_)), _))
+                    && rest.ends_with(" that creature")))
         {
             conditional_sentence(cond, rest, ctx, &mut effects)?;
             continue;
@@ -11688,7 +11706,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     }
     // "[keyword] [mana cost]".
     type CostKw = fn(Vec<CostPart>) -> Keyword;
-    const COSTED: [(&str, CostKw); 40] = [
+    const COSTED: [(&str, CostKw); 41] = [
         ("sneak ", Keyword::Sneak),
         ("escalate ", Keyword::Escalate),
         ("entwine ", Keyword::Entwine),
@@ -11724,6 +11742,7 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         ("emerge ", Keyword::Emerge),
         ("spectacle ", Keyword::Spectacle),
         ("equip worthy ", Keyword::EquipWorthy),
+        ("equip legendary creature ", Keyword::EquipLegendary),
         ("equip ", Keyword::Equip),
         ("reconfigure ", Keyword::Reconfigure),
         ("cycling ", Keyword::Cycling),
@@ -13233,6 +13252,7 @@ fn triggered(line: &str) -> Option<Ability> {
                 }
                 condition = Some(Condition::ActivePlayerControlsAttached);
             }
+            ctx.attached_it = matches!(condition, Some(Condition::AttachedToMatches(_)));
             // "you may pay {2}. if you do, return ~ from your graveyard to
             // your hand" (Vivi's Persistence): the ability works only from
             // the graveyard (CR 113.6m).
@@ -15937,10 +15957,15 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
         return c.done().then(|| delirium(n));
     }
     // "if enchanted creature is white and untapped" (Nature's Chosen).
-    if let Some(rest) = text.strip_prefix("enchanted creature is ") {
+    // "as long as equipped creature is legendary" (Champion's Helm).
+    if let Some(rest) = text
+        .strip_prefix("enchanted creature is ")
+        .or_else(|| text.strip_prefix("equipped creature is "))
+    {
         let mut f = ObjectFilter::default();
         for w in rest.split(" and ") {
             match w {
+                "legendary" => f.supertypes = vec!["legendary".into()],
                 "untapped" => f.tapped = Some(false),
                 "tapped" => f.tapped = Some(true),
                 "white" => f.color = Some("W".into()),
@@ -16191,6 +16216,20 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
             Quantity::Fixed(1),
         ));
     }
+    // "you control an Urza's Mine and an Urza's Power-Plant" (Urza's
+    // Tower): each part holds.
+    if let Some(rest) = text
+        .strip_prefix("you control an ")
+        .or_else(|| text.strip_prefix("you control a "))
+        && let Some((x, y)) = rest
+            .split_once(" and an ")
+            .or_else(|| rest.split_once(" and a "))
+        && !x.contains(" or ")
+        && let Some(cx) = activation_condition(&format!("you control a {x}"))
+        && let Some(cy) = activation_condition(&format!("you control a {y}"))
+    {
+        return Some(Condition::All(vec![cx, cy]));
+    }
     // "you control a Swamp or a Mountain" (the Verges), "you control an
     // artifact" (CR 602.5b).
     if let Some(rest) = text
@@ -16385,6 +16424,16 @@ fn as_long_as(l: &str) -> Option<Ability> {
     }
     let (cond, body) = rest.split_once(", ")?;
     let condition = activation_condition(cond)?;
+    // "as long as equipped creature is legendary, it has hexproof"
+    // (Champion's Helm): "it" is that creature.
+    let attached_it;
+    let body = match (cond.split_once(" is "), body.strip_prefix("it ")) {
+        (Some((who @ ("equipped creature" | "enchanted creature"), _)), Some(tail)) => {
+            attached_it = format!("{who} {tail}");
+            attached_it.as_str()
+        }
+        _ => body,
+    };
     let Some(Ability::Static(mut s)) = static_line(body) else {
         return None;
     };

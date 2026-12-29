@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ceta Sanctuary: with a red and a green permanent, draw two then discard instead (CR 603.4)"
+cr: ["603.4", "701.9a"]
+verifies: [Ceta Sanctuary]
+players:
+  - battlefield: [Ceta Sanctuary, Raging Goblin, Grizzly Bears]
+    library: [Island, Memnite, Ornithopter, Swamp]
+  - {}
+turn: { number: 3, active: P2, step: end }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Discard Island"
+expect:
+  zones: { P1.hand: [Memnite, Ornithopter], P1.graveyard: [Island] }

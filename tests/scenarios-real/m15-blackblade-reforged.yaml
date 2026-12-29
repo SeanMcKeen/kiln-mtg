@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blackblade Reforged: equip legendary creature {3}; +1/+1 for each land you control (CR 702.6c) (CR 702.6a)"
+cr: ["702.6a", "301.5"]
+verifies: [Blackblade Reforged]
+players:
+  - battlefield: ["Blackblade Reforged", "Isamaru, Hound of Konda", Plains, Plains, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blackblade Reforged ability 5"
+  - choose: "Target Isamaru, Hound of Konda (P1)"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  pt: { "Isamaru, Hound of Konda": [5, 5] }

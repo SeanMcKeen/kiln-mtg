@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ana Sanctuary: with only a blue permanent, target creature gets +1/+1 (CR 603.4)"
+cr: ["603.4", "608.2c"]
+verifies: [Ana Sanctuary]
+players:
+  - battlefield: [Ana Sanctuary, Wind Drake, Grizzly Bears]
+  - {}
+turn: { number: 3, active: P2, step: end }
+script:
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

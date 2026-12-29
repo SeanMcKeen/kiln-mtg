@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Urza's Mine: without the other two, {T}: add {C} (CR 605.1a)"
+cr: ["605.1a", "205.3i"]
+verifies: ["Urza's Mine"]
+players:
+  - battlefield: ["Urza's Mine"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Urza's Mine for {C}"
+expect:
+  pool: { P1: "{C}" }

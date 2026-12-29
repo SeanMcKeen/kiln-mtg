@@ -70,6 +70,19 @@ pub fn canonical(text: &str) -> Vec<String> {
     // "destroy target creature. its owner gains 4 life" (Path of Peace):
     // the target's owner renders as "that player" (Recoil).
     lower = lower.replace(". its owner gains ", ". that player gains ");
+    // "when this Aura enters, if enchanted creature is red, tap it" (Ray of
+    // Frost): the enchanted creature.
+    if lower.contains(", if enchanted creature is ") {
+        lower = lower.replace(", tap it", ", tap enchanted creature");
+    }
+    // "as long as equipped creature is legendary, it has hexproof".
+    for who in ["equipped creature", "enchanted creature"] {
+        if lower.starts_with(&format!("as long as {who} is "))
+            && let Some((head, tail)) = lower.split_once(", it ")
+        {
+            lower = format!("{head}, {who} {tail}");
+        }
+    }
     // "that creature gets -13/-13 until end of turn instead if a creature
     // died this turn" (Tragic Slip) is "if …, it gets … instead".
     if let Some((head, tail)) = lower.split_once(". that creature ")
@@ -1294,6 +1307,13 @@ fn ability(a: &Ability) -> String {
                 "as long as you have {n} or more life, {}",
                 static_effect(&s.effect)
             ),
+            // "as long as equipped creature is legendary, it has hexproof"
+            // (Champion's Helm).
+            Some(c @ Condition::AttachedToMatches(_)) => format!(
+                "as long as {}, {}",
+                activation_phrase(c),
+                static_effect(&s.effect)
+            ),
             Some(c) => format!("<{c:?}> {}", static_effect(&s.effect)),
         },
         Ability::Replacement(r) => match (&r.event, &r.instead) {
@@ -1700,6 +1720,7 @@ fn keyword(k: &Keyword) -> String {
             format!("equip {}. activate only once each turn", costs(c))
         }
         Keyword::EquipWorthy(c) => format!("equip worthy {}", costs(c)),
+        Keyword::EquipLegendary(c) => format!("equip legendary creature {}", costs(c)),
         Keyword::Vanishing(Some(n)) => format!("vanishing {n}"),
         Keyword::Vanishing(None) => "vanishing".into(),
         Keyword::Cipher => "cipher".into(),
@@ -2281,6 +2302,13 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     let sub_word = |t: &str| {
         if t == "Plains" {
             "plains".to_owned()
+        } else if matches!(t, "Mine" | "Power-Plant" | "Tower") {
+            // "an Urza's Mine" (CR 205.3i).
+            format!(
+                "urza's {}{}",
+                t.to_lowercase(),
+                if plural { "s" } else { "" }
+            )
         } else if plural {
             crate::parse::creature_type_plural(t)
         } else {
@@ -7360,6 +7388,18 @@ fn activation_phrase(c: &Condition) -> String {
     }
     match c {
         Condition::YouAttackedThisTurn => "you attacked this turn".into(),
+        // "you control an Urza's Mine and an Urza's Power-Plant".
+        Condition::All(v)
+            if v.len() == 2
+                && v.iter()
+                    .all(|x| activation_phrase(x).starts_with("you control a")) =>
+        {
+            format!(
+                "{} and {}",
+                activation_phrase(&v[0]),
+                activation_phrase(&v[1]).trim_start_matches("you control ")
+            )
+        }
         Condition::AnyOf(v) if v.len() == 2 => format!(
             "{} or if {}",
             activation_phrase(&v[0]),
@@ -7371,10 +7411,16 @@ fn activation_phrase(c: &Condition) -> String {
                 == (ObjectFilter {
                     color: f.color.clone(),
                     tapped: f.tapped,
+                    supertypes: f.supertypes.clone(),
                     ..ObjectFilter::default()
-                }) =>
+                })
+                && (f.supertypes.is_empty() || f.supertypes == ["legendary"]) =>
         {
             let mut words: Vec<&str> = Vec::new();
+            // "equipped creature is legendary" (Champion's Helm).
+            if !f.supertypes.is_empty() {
+                words.push("legendary");
+            }
             match f.color.as_deref() {
                 Some("W") => words.push("white"),
                 Some("U") => words.push("blue"),

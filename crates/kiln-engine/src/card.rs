@@ -1060,6 +1060,26 @@ impl CardDef {
             })
             .collect();
         abilities.extend(worthy.into_iter().map(equip_worthy));
+        // CR 702.6c: "equip legendary creature" (Blackblade Reforged).
+        let legendary: Vec<Vec<CostPart>> = abilities
+            .iter()
+            .filter_map(|a| match a {
+                Ability::Keyword(ir::Keyword::EquipLegendary(c)) => Some(c.clone()),
+                _ => None,
+            })
+            .collect();
+        abilities.extend(legendary.into_iter().map(|cost| {
+            let mut a = equip(cost);
+            if let Ability::Activated(x) = &mut a
+                && let Some(ir::TargetSpec {
+                    what: ir::TargetKind::Object(f),
+                    ..
+                }) = x.targets.first_mut()
+            {
+                f.supertypes = vec!["legendary".into()];
+            }
+            a
+        }));
         // CR 702.151a: reconfigure is two activated abilities, as a sorcery;
         // CR 702.151b: while attached it isn't a creature.
         let reconfigures: Vec<Vec<CostPart>> = abilities
