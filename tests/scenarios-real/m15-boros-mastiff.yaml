@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Boros Mastiff: it gains lifelink (CR 508.3a)"
+cr: ["508.1", "508.3a", "603.2"]
+verifies: [Boros Mastiff]
+players:
+  - battlefield: ["Boros Mastiff", Grizzly Bears, Savannah Lions]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Boros Mastiff attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P1: 22, P2: 14 } }

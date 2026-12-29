@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Firefist Striker: target creature can't block this turn (CR 508.3a)"
+cr: ["508.1", "508.3a", "603.2"]
+verifies: [Firefist Striker]
+players:
+  - battlefield: ["Firefist Striker", Grizzly Bears, Savannah Lions]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Firefist Striker attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 14 } }

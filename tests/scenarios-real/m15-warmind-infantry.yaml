@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Warmind Infantry: it gets +2/+0 (CR 508.3a)"
+cr: ["508.1", "508.3a", "603.2"]
+verifies: [Warmind Infantry]
+players:
+  - battlefield: ["Warmind Infantry", Grizzly Bears, Savannah Lions]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Warmind Infantry attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - check: { pt: { Warmind Infantry: [4, 3] } }

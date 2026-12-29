@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Makeshift Battalion: it gets a +1/+1 counter (CR 508.3a)"
+cr: ["508.1", "508.3a", "603.2"]
+verifies: [Makeshift Battalion]
+players:
+  - battlefield: ["Makeshift Battalion", Grizzly Bears, Savannah Lions]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Makeshift Battalion attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - check: { counters: { Makeshift Battalion: { "+1/+1": 1 } } }

@@ -6889,6 +6889,10 @@ fn trigger_raw(tr: &Trigger) -> String {
         Trigger::State(c) => format!("when {}", activation_phrase(c)),
         Trigger::Enters(f) if f.this && f.tapped == Some(false) => "when ~ enters untapped".into(),
         Trigger::Enters(f) if f.this => "when ~ enters".into(),
+        Trigger::AttacksWithOthers(n) => format!(
+            "whenever ~ and at least {} other creatures attack",
+            number_word(*n)
+        ),
         Trigger::PlayerAttacksWith { by, with, at_least } => {
             let s = rel_subject(*by);
             let n = if *at_least == 1 {

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Daring Skyjek: it gains flying, so a ground creature can't block it (CR 508.3a)"
+cr: ["508.1", "508.3a", "603.2"]
+verifies: [Daring Skyjek]
+players:
+  - battlefield: ["Daring Skyjek", Grizzly Bears, Savannah Lions]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Daring Skyjek attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options_exclude: ["Grizzly Bears blocks Daring Skyjek (P1)"] } }

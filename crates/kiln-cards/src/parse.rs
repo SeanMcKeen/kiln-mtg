@@ -12967,6 +12967,21 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     } else if c.lit("~ dies") || c.lit("~ is put into a graveyard from the battlefield") {
         // CR 700.4: "dies" means "is put into a graveyard from the battlefield".
         Trigger::Dies(this)
+    } else if let Some(n) = {
+        // Battalion: "whenever ~ and at least two other creatures attack"
+        // (CR 508.1).
+        let mut p = c;
+        if p.lit("~ and at least ")
+            && let Some(n) = p.number().and_then(|n| u32::try_from(n).ok())
+            && p.lit(" other creatures attack")
+        {
+            c = p;
+            Some(n)
+        } else {
+            None
+        }
+    } {
+        Trigger::AttacksWithOthers(n)
     } else if c.lit("~ attacks or blocks") {
         Trigger::AnyOf(vec![Trigger::Attacks(this.clone()), Trigger::Blocks(this)])
     } else if c.s == "~ becomes blocked by a creature" {

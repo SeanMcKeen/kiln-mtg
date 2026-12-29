@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Wojek Halberdiers: it gains first strike and kills its 2/2 blocker first (CR 508.3a)"
+cr: ["508.1", "508.3a", "603.2"]
+verifies: [Wojek Halberdiers]
+players:
+  - battlefield: ["Wojek Halberdiers", Grizzly Bears, Savannah Lions]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Wojek Halberdiers attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Wojek Halberdiers (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Wojek Halberdiers, Grizzly Bears, Savannah Lions] } }

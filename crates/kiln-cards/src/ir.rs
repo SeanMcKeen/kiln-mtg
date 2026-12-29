@@ -831,6 +831,10 @@ pub enum Trigger {
     /// "Whenever you attack" (CR 508.3d): once each combat in which one or
     /// more creatures [player] controls are declared as attackers.
     PlayerAttacks(PlayerRel),
+    /// "Whenever ~ and at least N other creatures attack" (battalion; CR
+    /// 508.1, 508.3a): ~ is among the declared attackers and at least N
+    /// others were declared with it.
+    AttacksWithOthers(u32),
     /// "Whenever you attack with N or more [creatures]" (CR 508.3c-d):
     /// once each combat, if at least N declared attackers match.
     PlayerAttacksWith {

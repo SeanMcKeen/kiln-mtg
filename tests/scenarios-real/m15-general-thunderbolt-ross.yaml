@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "General Thunderbolt Ross: attacking creatures get +1/+0 (CR 508.3a)"
+cr: ["508.1", "508.3a", "603.2"]
+verifies: [General Thunderbolt Ross]
+players:
+  - battlefield: ["General Thunderbolt Ross", Grizzly Bears, Savannah Lions]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "General Thunderbolt Ross attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - check: { pt: { General Thunderbolt Ross: [2, 1], Grizzly Bears: [3, 2], Savannah Lions: [3, 1] } }

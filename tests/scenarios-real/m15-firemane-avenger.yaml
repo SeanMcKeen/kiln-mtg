@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Firemane Avenger: it deals 3 damage to any target and you gain 3 life (CR 508.3a)"
+cr: ["508.1", "508.3a", "603.2"]
+verifies: [Firemane Avenger]
+players:
+  - battlefield: ["Firemane Avenger", Grizzly Bears, Savannah Lions]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Firemane Avenger attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - choose: "Target P2"
+  - pass_all
+  - check: { life: { P1: 23, P2: 17 } }

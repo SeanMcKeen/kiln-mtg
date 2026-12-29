@@ -1323,6 +1323,11 @@ impl Game {
                     .count()
                     >= *at_least as usize)
                 .then(|| seen(None, Some(*player))),
+            // Battalion (CR 508.1, 508.3a): ~ and at least N others.
+            (Trigger::AttacksWithOthers(n), Event::AttacksDeclared { player, attackers }) => {
+                (attackers.contains(&source) && attackers.len() > *n as usize)
+                    .then(|| seen(Some(source), Some(*player)))
+            }
             // CR 508.3b: once for each player attacked.
             (Trigger::AttacksAPlayer(by), Event::PlayerAttacked { player, attacker }) => self
                 .player_rel(*by, you, *attacker)

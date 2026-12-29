@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bomber Corps: it deals 1 damage to any target (CR 508.3a)"
+cr: ["508.1", "508.3a", "603.2"]
+verifies: [Bomber Corps]
+players:
+  - battlefield: ["Bomber Corps", Grizzly Bears, Savannah Lions]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Bomber Corps attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - choose: "Target P2"
+  - pass_all
+  - check: { life: { P2: 19 } }
