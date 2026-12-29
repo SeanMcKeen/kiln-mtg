@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Keruga: when it enters, draw a card for each other permanent you control with mana value 3 or greater"
+cr: ["603.2", "202.3"]
+verifies: ["Keruga, the Macrosage"]
+players:
+  - battlefield: [Forest, Forest, Island, Island, Island, Hill Giant, Grizzly Bears]
+    hand: ["Keruga, the Macrosage"]
+    library: [Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Keruga, the Macrosage"
+  - choose: "Pay {G/U} with {G}"
+  - choose: "Pay {G/U} with {G}"
+  - choose: "Pay with Forest, Forest, Island, Island, Island"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Test Wastes] }

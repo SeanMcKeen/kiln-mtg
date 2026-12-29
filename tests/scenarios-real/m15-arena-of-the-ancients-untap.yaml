@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arena of the Ancients: legendary creatures don't untap during their controllers' untap steps (CR 502.3)"
+cr: ["502.3"]
+verifies: [Arena of the Ancients]
+players:
+  - battlefield: [Arena of the Ancients, { card: "Isamaru, Hound of Konda", tapped: true }, { card: Grizzly Bears, tapped: true }]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: []
+    library: [Test Wastes, Test Wastes]
+turn: { number: 5, active: P2, step: end }
+script:
+  - pass_all
+expect:
+  tapped: { "Isamaru, Hound of Konda": true, Grizzly Bears: false }
+  step: upkeep

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Biovisionary: at the beginning of the end step, if you control four or more creatures named Biovisionary, you win the game (CR 603.4, 104.2b)"
+cr: ["603.4", "104.2b"]
+verifies: [Biovisionary]
+players:
+  - battlefield: [Biovisionary, Biovisionary, Biovisionary, Biovisionary]
+  - battlefield: []
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - choose: "Put Biovisionary ability 1 on the stack"
+  - choose: "Put Biovisionary ability 1 on the stack"
+  - choose: "Put Biovisionary ability 1 on the stack"
+  - pass_all
+expect:
+  result: win P1

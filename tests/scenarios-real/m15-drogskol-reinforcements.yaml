@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Drogskol Reinforcements: noncombat damage to Spirits you control is prevented (CR 615.1a)"
+cr: ["615.1a"]
+verifies: [Drogskol Reinforcements]
+players:
+  - battlefield: [Drogskol Reinforcements, Grizzly Bears, Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Drogskol Reinforcements (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Drogskol Reinforcements, Mountain, Mountain], P1.graveyard: [Grizzly Bears, Lightning Bolt, Lightning Bolt] }

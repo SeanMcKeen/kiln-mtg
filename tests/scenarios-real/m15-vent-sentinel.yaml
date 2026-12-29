@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vent Sentinel: damage equal to the number of creatures you control with defender (CR 702.3)"
+cr: ["702.3", "602.2"]
+verifies: [Vent Sentinel]
+players:
+  - battlefield: [Vent Sentinel, Wall of Wood, Grizzly Bears, Mountain, Mountain]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vent Sentinel ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }

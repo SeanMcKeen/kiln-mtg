@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Wrath of Marit Lage: red creatures don't untap during their controllers' untap steps (CR 502.3)"
+cr: ["502.3"]
+verifies: [Wrath of Marit Lage]
+players:
+  - battlefield: [Wrath of Marit Lage, { card: Hill Giant, tapped: true }, { card: Grizzly Bears, tapped: true }]
+    library: [Test Wastes, Test Wastes]
+  - battlefield: []
+    library: [Test Wastes, Test Wastes]
+turn: { number: 5, active: P2, step: end }
+script:
+  - pass_all
+expect:
+  tapped: { Hill Giant: true, Grizzly Bears: false }
+  step: upkeep
