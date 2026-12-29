@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nevinyrral's Disk: destroy all artifacts, creatures, and enchantments; lands stay (CR 701.8a)"
+cr: ["701.8a", "602.2"]
+verifies: ["Nevinyrral's Disk"]
+players:
+  - battlefield: ["Nevinyrral's Disk", Test Wastes, Grizzly Bears, Glorious Anthem]
+  - battlefield: [Hill Giant, Sol Ring, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nevinyrral's Disk ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes], P2.battlefield: [Island], P1.graveyard: ["Nevinyrral's Disk", Grizzly Bears, Glorious Anthem], P2.graveyard: [Hill Giant, Sol Ring] }

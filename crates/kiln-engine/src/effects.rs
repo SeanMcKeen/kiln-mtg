@@ -2765,7 +2765,14 @@ impl Game {
             }
             Effect::CounterAndExile(set) => {
                 for id in self.set_now(&t.ctx, set) {
-                    self.counter_to(&mut t.ctx, id, true);
+                    self.counter_to(&mut t.ctx, id, Some(ZoneId::Exile));
+                }
+            }
+            // CR 701.6a, 614.1a: on top of its owner's library instead.
+            Effect::CounterToTopOfLibrary(set) => {
+                for id in self.set_now(&t.ctx, set) {
+                    let to = self.obj(id).map(|o| ZoneId::Library(o.owner));
+                    self.counter_to(&mut t.ctx, id, to);
                 }
             }
             Effect::CastForMadness => {
@@ -2859,7 +2866,7 @@ impl Game {
             }
             Effect::CounterAndSuspend { what, counters } => {
                 for id in self.set_now(&t.ctx, what) {
-                    if let Some(new) = self.counter_to(&mut t.ctx, id, true) {
+                    if let Some(new) = self.counter_to(&mut t.ctx, id, Some(ZoneId::Exile)) {
                         self.add_counters(new, kiln_cards::ir::CounterKind::Time, *counters);
                         self.suspend(new);
                     }
@@ -7615,7 +7622,7 @@ impl Game {
 
     /// CR 701.6a: a countered spell goes to its owner's graveyard.
     fn counter(&mut self, ctx: &mut EffectCtx, id: ObjectId) {
-        self.counter_to(ctx, id, false);
+        self.counter_to(ctx, id, None);
     }
 
     /// Autumn's Veil: `p`'s spells can't be countered by spells of the
@@ -7641,7 +7648,14 @@ impl Game {
     }
 
     /// Counters spell `id`, into exile if `exile` (Force of Negation).
-    fn counter_to(&mut self, ctx: &mut EffectCtx, id: ObjectId, exile: bool) -> Option<ObjectId> {
+    /// Counters `id` (CR 701.6a), putting it into `to` instead of its
+    /// owner's graveyard when given (on top, for a library).
+    fn counter_to(
+        &mut self,
+        ctx: &mut EffectCtx,
+        id: ObjectId,
+        to: Option<ZoneId>,
+    ) -> Option<ObjectId> {
         let o = self.obj(id).copied()?;
         // CR 101.2: "can't be countered" takes precedence.
         if o.zone != ZoneId::Stack
@@ -7657,11 +7671,7 @@ impl Game {
             return None;
         }
         self.log(Event::Countered { object: id });
-        let to = if exile {
-            ZoneId::Exile
-        } else {
-            ZoneId::Graveyard(o.owner)
-        };
+        let to = to.unwrap_or(ZoneId::Graveyard(o.owner));
         self.fx_move(ctx, id, to, true)
     }
 

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Skullcap Snail: when it enters, target opponent exiles a card from their hand; that player chooses it (CR 608.2d)"
+cr: ["608.2d", "603.2", "406.3"]
+verifies: [Skullcap Snail]
+players:
+  - battlefield: [Swamp, Test Wastes]
+    hand: [Skullcap Snail]
+  - hand: [Hill Giant, Lightning Bolt]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Skullcap Snail"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+  - { check: { decision: { player: P2, options: ["Exile Hill Giant", "Exile Lightning Bolt"] } } }
+  - { player: P2, choose: "Exile Hill Giant" }
+expect:
+  zones: { exile: [Hill Giant], P2.hand: [Lightning Bolt] }

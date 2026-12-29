@@ -4320,6 +4320,21 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             _ => ctx.targets.truncate(mark),
         }
     }
+    // "Counter target spell. If that spell is countered this way, put it on
+    // top of its owner's library instead of into that player's graveyard"
+    // (Memory Lapse; CR 701.6a).
+    if let Some(head) = text.strip_suffix(
+        ". if that spell is countered this way, put it on top of its owner's library instead of into that player's graveyard",
+    ) && head.starts_with("counter ")
+    {
+        let mark = ctx.targets.len();
+        match effect_text(head, ctx) {
+            Some(Effect::Counter(what @ ObjectSet::One(ObjectRef::Target(_)))) => {
+                return Some(Effect::CounterToTopOfLibrary(what));
+            }
+            _ => ctx.targets.truncate(mark),
+        }
+    }
     // "return target instant or sorcery card from your graveyard or exiled
     // card with flashback you own to your hand" (Sorceress's Schemes): one
     // target in either zone (CR 115.1, 702.34a).
@@ -8949,13 +8964,21 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     let mark = ctx.targets.len();
     let mut probe = *c;
     if let Some(p @ PlayerRef::Target(_)) = player(&mut probe, ctx)
-        && probe.lit(" exiles a card from their graveyard")
+        && (probe.lit(" exiles a card from their graveyard")
+            || probe.s == " exiles a card from their hand"
+            || probe.s.starts_with(" exiles a card from their hand."))
     {
+        // "target opponent exiles a card from their hand" (Skullcap Snail).
+        let zone = if probe.lit(" exiles a card from their hand") {
+            ZoneName::Hand
+        } else {
+            ZoneName::Graveyard
+        };
         *c = probe;
         return Some(Effect::Exile {
             what: ObjectSet::ChosenFrom {
                 who: p,
-                zone: ZoneName::Graveyard,
+                zone,
                 filter: ObjectFilter::default(),
                 count: Quantity::Fixed(1),
             },
@@ -9585,6 +9608,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         }
     }
     if c.lit("destroy ") {
+        // "destroy all artifacts, creatures, and enchantments" (Nevinyrral's
+        // Disk; CR 701.8a): one filter for each listed kind.
+        if let Some(rest) = c.s.strip_prefix("all ")
+            && rest.contains(", ")
+        {
+            let end = rest.find('.').unwrap_or(rest.len());
+            if let Some(f) = plural_group(&rest[..end]) {
+                c.s = &rest[end..];
+                return Some(Effect::Destroy(ObjectSet::All(f)));
+            }
+        }
         let what = objects(c, ctx)?;
         // "destroy ~ unless you pay {1}" (The Tabernacle at Pendrell Vale's
         // granted ability; CR 118.12).

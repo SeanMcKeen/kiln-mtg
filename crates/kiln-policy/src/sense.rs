@@ -198,6 +198,7 @@ pub fn harmful(e: &Effect) -> bool {
             | Effect::Exile { .. }
             | Effect::Counter(_)
             | Effect::CounterAndExile(_)
+            | Effect::CounterToTopOfLibrary(_)
             | Effect::CounterAndSuspend { .. }
             | Effect::Tap(_)
             | Effect::Move { .. }

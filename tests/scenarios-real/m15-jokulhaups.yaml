@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Jokulhaups: destroy all artifacts, creatures, and lands; they can't be regenerated (CR 701.8a, 701.19c)"
+cr: ["701.8a", "701.19c"]
+verifies: [Jokulhaups]
+players:
+  - battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Glorious Anthem]
+    hand: [Jokulhaups]
+  - battlefield: [Hill Giant, Sol Ring, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jokulhaups"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Glorious Anthem], P2.battlefield: [] }

@@ -1849,6 +1849,10 @@ pub enum Effect {
     /// "Counter ... If that spell is countered this way, exile it instead of
     /// putting it into its owner's graveyard" (Force of Negation).
     CounterAndExile(ObjectSet),
+    /// "Counter target spell. If that spell is countered this way, put it on
+    /// top of its owner's library instead of into that player's graveyard"
+    /// (Memory Lapse; CR 701.6a, 614.1a).
+    CounterToTopOfLibrary(ObjectSet),
     /// "Counter [spell]. If it's countered this way, exile it with N time
     /// counters on it instead; if it doesn't have suspend, it gains suspend"
     /// (Delay; CR 702.62).

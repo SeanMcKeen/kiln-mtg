@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Memory Lapse: the countered spell goes on top of its owner's library instead of into the graveyard (CR 701.6a, 614.1a)"
+cr: ["701.6a", "614.1a", "401.4"]
+verifies: [Memory Lapse]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+    library: [Island]
+  - battlefield: [Island, Test Wastes]
+    hand: [Memory Lapse]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - choose: "Pass"
+  - { player: P2, choose: "Cast Memory Lapse" }
+  - { player: P2, choose: "Target Grizzly Bears" }
+  - { player: P2, choose: "Pay with Island, Test Wastes" }
+  - pass_all
+expect:
+  library_top: { P1: [Grizzly Bears, Island] }
+  zones: { P1.graveyard: [], P2.graveyard: [Memory Lapse] }

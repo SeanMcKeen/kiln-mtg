@@ -5017,6 +5017,24 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 other => format!("<each {other:?}>"),
             }
         }
+        // "destroy all artifacts, creatures, and enchantments" (Nevinyrral's
+        // Disk): every listed kind.
+        Effect::Destroy(ObjectSet::All(f)) | Effect::DestroyNoRegen(ObjectSet::All(f))
+            if f.any_of.len() >= 2 && f.controller == PlayerRel::Any =>
+        {
+            let kinds: Vec<String> = f.any_of.iter().map(|g| filter_phrase(g, true)).collect();
+            let list = match kinds.as_slice() {
+                [a, b] => format!("{a} and {b}"),
+                [init @ .., last] => format!("{}, and {last}", init.join(", ")),
+                [] => String::new(),
+            };
+            let no_regen = if matches!(e, Effect::DestroyNoRegen(_)) {
+                ". they can't be regenerated"
+            } else {
+                ""
+            };
+            format!("destroy all {list}{no_regen}")
+        }
         Effect::Destroy(o) => format!("destroy {}", objects(o, t)),
         Effect::DestroyNoRegen(o) => {
             format!("destroy {}. they can't be regenerated", objects(o, t))
@@ -5041,6 +5059,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             remember: None,
         } if *filter == ObjectFilter::default() => {
             format!("{} exiles a card from their graveyard", player(who, t))
+        }
+        Effect::Exile {
+            what:
+                ObjectSet::ChosenFrom {
+                    who: who @ PlayerRef::Target(_),
+                    zone: ZoneName::Hand,
+                    filter,
+                    count: Quantity::Fixed(1),
+                },
+            face_down: false,
+            remember: None,
+        } if *filter == ObjectFilter::default() => {
+            format!("{} exiles a card from their hand", player(who, t))
         }
         Effect::Exile { what, .. } => format!("exile {}", objects(what, t)),
         Effect::Tap(o) => format!("tap {}", objects(o, t)),
@@ -5698,6 +5729,10 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         ),
         Effect::BecomePrepared(what) => format!("{} becomes prepared", subject(what, t)),
         Effect::Counter(o) => format!("counter {}", objects(o, t)),
+        Effect::CounterToTopOfLibrary(o) => format!(
+            "counter {}. if that spell is countered this way, put it on top of its owner's library instead of into that player's graveyard",
+            objects(o, t)
+        ),
         Effect::CounterAndExile(o) => format!("counter {}. if that spell is countered this way, exile it instead of putting it into its owner's graveyard", objects(o, t)),
         Effect::CounterAndSuspend { what, counters } => format!(
             "counter {}; exile it with {counters} time counters, and it gains suspend",

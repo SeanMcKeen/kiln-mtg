@@ -572,8 +572,11 @@ fn effect(e: &Effect) -> Check {
         }
         // A targeted spell, or "that spell or ability" (ward, CR 702.21a).
         Effect::Counter(ObjectSet::One(ObjectRef::Target(_) | ObjectRef::Triggering))
-        | Effect::CounterAndExile(ObjectSet::One(ObjectRef::Target(_))) => Ok(()),
-        Effect::CounterAndExile(_) => Err("countering anything but a targeted spell".into()),
+        | Effect::CounterAndExile(ObjectSet::One(ObjectRef::Target(_)))
+        | Effect::CounterToTopOfLibrary(ObjectSet::One(ObjectRef::Target(_))) => Ok(()),
+        Effect::CounterAndExile(_) | Effect::CounterToTopOfLibrary(_) => {
+            Err("countering anything but a targeted spell".into())
+        }
         Effect::MoveWithCounters { .. } => {
             Err("moving with counters anywhere but onto the battlefield".into())
         }
