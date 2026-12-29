@@ -254,6 +254,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         ),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
+        ("its controller adds an additional ", "that player adds "),
         (", they lose ", ", that player loses "),
         (", they get ", ", that player gets "),
         (", they draw ", ", that player draws "),
@@ -6912,6 +6913,17 @@ fn trigger_raw(tr: &Trigger) -> String {
                 "whenever {s} {} a player",
                 if s == "you" { "attack" } else { "attacks" }
             )
+        }
+        Trigger::TapsForMana {
+            by: PlayerRel::Any,
+            what,
+        } if *what
+            == (ObjectFilter {
+                attached: true,
+                ..ObjectFilter::default()
+            }) =>
+        {
+            "whenever enchanted land is tapped for mana".into()
         }
         Trigger::TapsForMana { by, what } if !what.this && !what.attached => {
             let s = rel_subject(*by);

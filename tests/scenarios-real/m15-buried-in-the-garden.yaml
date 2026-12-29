@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Buried in the Garden: it exiles a nonland permanent you don't control, and the land adds one more mana of any color (CR 605.1b)"
+cr: ["605.1b", "106.12a", "303.4a"]
+verifies: [Buried in the Garden]
+players:
+  - battlefield: [Forest, Forest, Plains, Plains, Island]
+    hand: [Buried in the Garden]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Buried in the Garden"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Forest, Forest, Plains, Plains"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Tap Island for {U}"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{U}{G}" }
+  zones: { exile: [Hill Giant] }

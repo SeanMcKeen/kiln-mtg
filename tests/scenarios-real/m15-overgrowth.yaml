@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Overgrowth: the enchanted land adds an additional {G}{G} (CR 605.1b)"
+cr: ["605.1b", "106.12a", "303.4a"]
+verifies: [Overgrowth]
+players:
+  - battlefield: [Forest, Forest, Forest, Island]
+    hand: [Overgrowth]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Overgrowth"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - choose: "Tap Island for {U}"
+expect:
+  pool: { P1: "{U}{G}{G}" }

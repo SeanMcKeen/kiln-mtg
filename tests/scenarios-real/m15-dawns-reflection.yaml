@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Dawn's Reflection: the land adds two more mana in any combination of colors (CR 605.1b)"
+cr: ["605.1b", "106.12a", "303.4a"]
+verifies: ["Dawn's Reflection"]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Island]
+    hand: [Dawn's Reflection]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dawn's Reflection"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+  - choose: "Tap Island for {U}"
+  - choose: "Add {W}{W}"
+expect:
+  pool: { P1: "{W}{W}{U}" }

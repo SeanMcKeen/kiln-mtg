@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Wolfwillow Haven: the enchanted land adds an additional {G} (CR 605.1b)"
+cr: ["605.1b", "106.12a", "303.4a"]
+verifies: [Wolfwillow Haven]
+players:
+  - battlefield: [Forest, Forest, Island]
+    hand: [Wolfwillow Haven]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wolfwillow Haven"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Forest, Forest"
+  - pass_all
+  - choose: "Tap Island for {U}"
+expect:
+  pool: { P1: "{U}{G}" }

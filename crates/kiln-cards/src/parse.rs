@@ -10022,6 +10022,20 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             remember: None,
         });
     }
+    // "its controller adds an additional {g}" (Fertile Ground): the player
+    // who tapped the enchanted land for mana (CR 605.1b, 106.12a).
+    if ctx.trigger && c.lit("its controller adds an additional ") {
+        let mana = mana_spec(c)?;
+        return Some(Effect::AddMana {
+            mana,
+            spend_only_on: None,
+            for_abilities: false,
+            also_abilities: false,
+            uncounterable: false,
+            to: Some(PlayerRef::Triggering),
+            keep_until_end_of_turn: false,
+        });
+    }
     if c.lit("add an additional ") {
         let mana = mana_spec(c)?;
         return Some(Effect::AddMana {
@@ -12851,6 +12865,17 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
     }
     // "when enchanted creature is dealt damage, destroy it" (Frozen Solid;
     // CR 120.3): "it" is the creature.
+    // "whenever enchanted land is tapped for mana" (Fertile Ground): a
+    // triggered mana ability (CR 605.1b) of whoever taps it.
+    if s == "enchanted land is tapped for mana" {
+        return Some(Trigger::TapsForMana {
+            by: PlayerRel::Any,
+            what: ObjectFilter {
+                attached: true,
+                ..ObjectFilter::default()
+            },
+        });
+    }
     if s == "enchanted creature is dealt damage" {
         return Some(Trigger::DealtDamage(ObjectFilter {
             types: vec!["creature".into()],

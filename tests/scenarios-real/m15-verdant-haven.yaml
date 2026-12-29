@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Verdant Haven: you gain 2 life, and the land adds one more mana of any color (CR 605.1b)"
+cr: ["605.1b", "106.12a", "303.4a"]
+verifies: [Verdant Haven]
+players:
+  - battlefield: [Forest, Forest, Forest, Island]
+    hand: [Verdant Haven]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Verdant Haven"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Tap Island for {U}"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}{U}" }
+  life: { P1: 22 }

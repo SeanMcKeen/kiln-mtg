@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Trace of Abundance: the enchanted land adds one more mana of any color (CR 605.1b)"
+cr: ["605.1b", "106.12a", "303.4a"]
+verifies: [Trace of Abundance]
+players:
+  - battlefield: [Forest, Plains, Island]
+    hand: [Trace of Abundance]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trace of Abundance"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Forest, Plains"
+  - pass_all
+  - choose: "Tap Island for {U}"
+  - choose: "Add {B}"
+expect:
+  pool: { P1: "{U}{B}" }

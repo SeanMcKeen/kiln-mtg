@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Market Festival: the land adds two more mana in any combination of colors (CR 605.1b)"
+cr: ["605.1b", "106.12a", "303.4a"]
+verifies: [Market Festival]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Island]
+    hand: [Market Festival]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Market Festival"
+  - choose: "Target Island (P1)"
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+  - choose: "Tap Island for {U}"
+  - choose: "Add {B}{R}"
+expect:
+  pool: { P1: "{U}{B}{R}" }
