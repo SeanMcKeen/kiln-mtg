@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Tragic Slip: morbid, -13/-13 instead once a creature died this turn (CR 608.2c, 700.4)"
+cr: ["608.2c", "700.4"]
+verifies: [Tragic Slip]
+players:
+  - hand: [Tragic Slip, Lightning Bolt]
+    battlefield: [Swamp, Mountain]
+  - battlefield: [Hill Giant, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Tragic Slip"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears, Hill Giant] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dragonstalker: protection from Dragons, so a Shivan Dragon can't block it (CR 702.16f)"
+cr: ["702.16a", "702.16f"]
+verifies: [Dragonstalker]
+players:
+  - battlefield: ["Dragonstalker"]
+  - battlefield: [Shivan Dragon]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Dragonstalker attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

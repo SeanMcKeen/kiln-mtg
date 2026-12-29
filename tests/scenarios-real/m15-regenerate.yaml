@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Regenerate: regenerate target creature; the shield replaces its destruction by lethal damage (CR 701.19a)"
+cr: ["701.19a", "704.5g"]
+verifies: [Regenerate]
+players:
+  - hand: [Regenerate, Lightning Bolt]
+    battlefield: [Grizzly Bears, Forest, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Regenerate"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Regenerate, Lightning Bolt] }
+  tapped: { Grizzly Bears: true }

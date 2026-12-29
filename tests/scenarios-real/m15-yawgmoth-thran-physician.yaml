@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Yawgmoth, Thran Physician: pay 1 life, sacrifice another creature: a -1/-1 counter on up to one target creature and draw (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: ["Yawgmoth, Thran Physician"]
+players:
+  - battlefield: ["Yawgmoth, Thran Physician", Grizzly Bears]
+    library: [Memnite, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Yawgmoth, Thran Physician ability 2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.hand: [Memnite], P1.graveyard: [Grizzly Bears] }
+  pt: { Hill Giant: [2, 2] }

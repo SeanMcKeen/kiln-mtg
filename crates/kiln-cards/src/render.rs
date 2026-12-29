@@ -70,6 +70,15 @@ pub fn canonical(text: &str) -> Vec<String> {
     // "destroy target creature. its owner gains 4 life" (Path of Peace):
     // the target's owner renders as "that player" (Recoil).
     lower = lower.replace(". its owner gains ", ". that player gains ");
+    // "that creature gets -13/-13 until end of turn instead if a creature
+    // died this turn" (Tragic Slip) is "if …, it gets … instead".
+    if let Some((head, tail)) = lower.split_once(". that creature ")
+        && let Some((body, cond)) = tail.split_once(" instead if ")
+        && !cond.contains(". ")
+    {
+        let cond = cond.trim_end_matches('.');
+        lower = format!("{head}. if {cond}, it {body} instead");
+    }
     // "reveal those cards" (Cultivate) is "reveal them" (Troop of Ponies).
     lower = lower.replace(", reveal those cards,", ", reveal them,");
     // "As long as ~ is untapped, [static]" (K-9, Mark I) means "[static] as
@@ -8536,7 +8545,12 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::SpellsCantBeCountered { spells } => {
             let mut g = spells.clone();
             g.controller = PlayerRel::Any;
-            format!("{} spells you control can't be countered", spell_adjectives(&g))
+            let adj = spell_adjectives(&g);
+            if adj.is_empty() {
+                "spells you control can't be countered".to_owned()
+            } else {
+                format!("{adj} spells you control can't be countered")
+            }
         }
         StaticEffect::CostReduction { spells, amount } => {
             let (adj, qualifier) = spell_kinds(spells);

@@ -354,6 +354,30 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
         })
         .filter(|l| !l.is_empty())
         .collect();
+    // "Morbid — That creature gets -13/-13 until end of turn instead if a
+    // creature died this turn" (Tragic Slip): an "instead" line of a spell
+    // replaces the line before it (CR 608.2c), so they're read together.
+    let mut all = all;
+    if is_spell {
+        let mut i = 1;
+        while i < all.len() {
+            let l = &all[i];
+            // Not a replacement effect ("if ~ would be put into a graveyard
+            // …, … instead", Nexus of Fate; CR 614.1a).
+            let instead = !l.contains(" would ")
+                && ((l.contains(" instead if ") && !l.starts_with("if "))
+                    || (l.starts_with("if ") && l.ends_with(" instead.")));
+            let prev = &all[i - 1];
+            if instead && prev.ends_with('.') && !prev.contains(": ") && !prev.starts_with("kicker")
+            {
+                let merged = format!("{prev} {l}");
+                all[i - 1] = merged;
+                all.remove(i);
+            } else {
+                i += 1;
+            }
+        }
+    }
     // A Class's current level bar (CR 716.2): abilities after "{cost}: level
     // N" exist only at level N or higher.
     let mut class_level: u32 = 1;
@@ -1317,8 +1341,41 @@ fn flavor_word(line: &str) -> bool {
 }
 
 /// Lowercases and replaces self-references with `~`.
+/// `line` with each whole-word, capitalized `face` (a one-word card name)
+/// replaced by "~", unless it's the verb of "[Name] target …".
+fn replace_own_name(line: &str, face: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(i) = rest.find(face) {
+        let before = rest[..i].chars().next_back();
+        let after = &rest[i + face.len()..];
+        let bounded = !before.is_some_and(char::is_alphanumeric)
+            && !after.chars().next().is_some_and(char::is_alphanumeric);
+        out.push_str(&rest[..i]);
+        if bounded && !after.starts_with(" target") {
+            out.push('~');
+        } else {
+            out.push_str(face);
+        }
+        rest = after;
+    }
+    out.push_str(rest);
+    out
+}
+
 pub fn normalize_line(line: &str, name: &str) -> String {
-    let mut l = line.trim().to_lowercase();
+    // A one-word name that's also a rules word (Lifelink, Regenerate,
+    // Fight): only the capitalized name refers to the card, and not as a
+    // verb ("Regenerate target creature"; CR 201.5).
+    let single: Vec<&str> = name
+        .split(" // ")
+        .filter(|f| !f.contains(' ') && f.len() > 2)
+        .collect();
+    let mut pre = line.trim().to_owned();
+    for face in &single {
+        pre = replace_own_name(&pre, face);
+    }
+    let mut l = pre.to_lowercase();
     // Reminder text stripped from mid-sentence leaves a space before the
     // period: "you get {e}{e} (two energy counters)." (CR 207.2a).
     if l.contains(" .") {
@@ -1327,7 +1384,7 @@ pub fn normalize_line(line: &str, name: &str) -> String {
     for face_orig in name.split(" // ") {
         let face_l = face_orig.to_lowercase();
         let face = face_l.as_str();
-        if !face.is_empty() {
+        if !face.is_empty() && !single.contains(&face_orig) {
             l = l.replace(face, "~");
         }
         if let Some((short, _)) = face.split_once(", ")
@@ -5560,6 +5617,16 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             )));
             continue;
         }
+        // "that creature gets -13/-13 until end of turn instead if a creature
+        // died this turn" (Tragic Slip): the condition after "instead".
+        let trailing;
+        let sentence = match sentence.split_once(" instead if ") {
+            Some((body, cond)) if !cond.contains(", ") && !body.starts_with("if ") => {
+                trailing = format!("if {cond}, {body} instead");
+                trailing.as_str()
+            }
+            _ => sentence,
+        };
         // "If this spell was kicked, [effect] (instead)" (CR 702.33d), "if
         // you're the monarch, … instead" and the like (CR 608.2c).
         if let Some((cond, rest)) = sentence
@@ -11892,9 +11959,11 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     if c.lit("protection from ") {
         // "protection from artifacts" (CR 702.16a).
         let mut probe = *c;
+        // "protection from humans" (Yawgmoth, Thran Physician): a creature
+        // type is a quality too (CR 702.16a).
         if let Some((f, true)) = filter(&mut probe)
             && f.color.is_none()
-            && !f.types.is_empty()
+            && (!f.types.is_empty() || !f.subtypes.is_empty())
         {
             *c = probe;
             return Some(Keyword::Protection(f));
@@ -15015,6 +15084,15 @@ fn static_line(line: &str) -> Option<Ability> {
                 from_graveyard_or_exile: gy_exile,
             });
         }
+    }
+    // "Spells you control can't be countered" (Chimil, the Inner Sun).
+    if l == "spells you control can't be countered" {
+        return fixed(StaticEffect::SpellsCantBeCountered {
+            spells: ObjectFilter {
+                controller: PlayerRel::You,
+                ..ObjectFilter::default()
+            },
+        });
     }
     // "Creature spells you control can't be countered" (Rhythm of the Wild;
     // CR 101.2).

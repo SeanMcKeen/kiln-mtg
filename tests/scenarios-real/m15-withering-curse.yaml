@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Withering Curse: all creatures get -2/-2 (no life gained this turn) (CR 608.2c)"
+cr: ["608.2c", "613.4c"]
+verifies: [Withering Curse]
+players:
+  - hand: [Withering Curse]
+    battlefield: [Grizzly Bears, Swamp, Swamp, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Withering Curse"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Withering Curse, Grizzly Bears] }
+  pt: { Hill Giant: [1, 1] }

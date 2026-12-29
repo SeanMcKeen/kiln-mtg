@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Chimil, the Inner Sun: spells you control can't be countered (CR 101.2)"
+cr: ["101.2", "701.6a"]
+verifies: ["Chimil, the Inner Sun"]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: ["Chimil, the Inner Sun", Mountain]
+  - hand: [Counterspell]
+    battlefield: [Island, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass: 1
+  - { player: P2, choose: "Cast Counterspell" }
+  - { player: P2, choose: "Target Lightning Bolt" }
+  - { player: P2, choose: "Pay with Island, Island" }
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P1.graveyard: [Lightning Bolt], P2.graveyard: [Counterspell] }

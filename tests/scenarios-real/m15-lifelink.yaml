@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Lifelink: enchanted creature has lifelink (CR 303.4)"
+cr: ["303.4", "702.2b"]
+verifies: [Lifelink]
+players:
+  - hand: [Lifelink]
+    battlefield: [Grizzly Bears, Plains]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lifelink"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant doesn't block" }
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

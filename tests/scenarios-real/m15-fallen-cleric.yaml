@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Fallen Cleric: protection from Clerics, so a Soul Warden can't block it (CR 702.16f)"
+cr: ["702.16a", "702.16f"]
+verifies: [Fallen Cleric]
+players:
+  - battlefield: ["Fallen Cleric"]
+  - battlefield: [Soul Warden]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Fallen Cleric attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

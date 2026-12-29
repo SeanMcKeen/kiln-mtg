@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Mirran Mettle: metalcraft, +4/+4 instead with three artifacts (CR 608.2c)"
+cr: ["608.2c", "613.4c"]
+verifies: [Mirran Mettle]
+players:
+  - hand: [Mirran Mettle]
+    battlefield: [Grizzly Bears, Forest, Memnite, Ornithopter, Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mirran Mettle"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [6, 6] }
