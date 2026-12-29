@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Skymarcher Aspirant: with the city's blessing it has flying, so a ground creature can't block it (CR 702.131c)"
+cr: ["702.131b", "702.131c", "604.1"]
+verifies: [Skymarcher Aspirant]
+players:
+  - battlefield: [Skymarcher Aspirant, Grizzly Bears, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Skymarcher Aspirant attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_blocker, options_include: ["Hill Giant blocks Grizzly Bears (P1)"], options_exclude: ["Hill Giant blocks Skymarcher Aspirant (P1)"] } }

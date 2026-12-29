@@ -1371,6 +1371,13 @@ fn ability(a: &Ability) -> String {
                 activation_phrase(c),
                 static_effect(&s.effect)
             ),
+            // "~ gets +2/+2 as long as you have the city's blessing" (CR
+            // 702.131c).
+            Some(c @ Condition::CitysBlessing) => format!(
+                "{} as long as {}",
+                static_effect(&s.effect),
+                activation_phrase(c)
+            ),
             Some(c) => format!("<{c:?}> {}", static_effect(&s.effect)),
         },
         Ability::Replacement(r) => match (&r.event, &r.instead) {
@@ -3789,6 +3796,29 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                     ""
                 }
             )
+        }
+        // "target creature gets +1/+1 for each creature you control and
+        // gains trample until end of turn" (Chorus of Might).
+        Effect::Seq(v)
+            if v.len() >= 2
+                && matches!(&v[0], Effect::Pump { power, toughness, .. } if pump_per(power, toughness).is_some())
+                && gained_keywords(&v[1..], pump_target(&v[0])).is_some() =>
+        {
+            match &v[0] {
+                Effect::Pump {
+                    what,
+                    power,
+                    toughness,
+                } => {
+                    let (p, tough, each) = pump_per(power, toughness).unwrap_or_default();
+                    format!(
+                        "{} get {p:+}/{tough:+} for each {each} and gain {} until end of turn",
+                        subject(what, t),
+                        gained_keywords(&v[1..], Some(what)).unwrap_or_default()
+                    )
+                }
+                _ => String::new(),
+            }
         }
         // "target creature gets +2/+2 and gains trample until end of turn".
         Effect::Seq(v)
@@ -7102,7 +7132,11 @@ fn trigger_raw(tr: &Trigger) -> String {
         Trigger::BecomesTarget {
             by: PlayerRel::Any,
             what,
-        } if what.this => "whenever ~ becomes the target of a spell or ability".into(),
+            spell_only,
+        } if what.this => format!(
+            "whenever ~ becomes the target of a spell{}",
+            if *spell_only { "" } else { " or ability" }
+        ),
         Trigger::NoncombatDamageToOpponent { by: PlayerRel::You } => {
             "whenever a source you control deals noncombat damage to an opponent".into()
         }

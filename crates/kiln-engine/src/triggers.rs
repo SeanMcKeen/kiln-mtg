@@ -1648,7 +1648,11 @@ impl Game {
             }
             // CR 702.21a
             (
-                Trigger::BecomesTarget { by, what },
+                Trigger::BecomesTarget {
+                    by,
+                    what,
+                    spell_only,
+                },
                 Event::BecameTarget {
                     target,
                     source: by_source,
@@ -1656,7 +1660,9 @@ impl Game {
                     controller,
                 },
             ) => {
-                let ok = self.player_rel(*by, you, *controller)
+                // "of a spell": `ability` is None for a spell (CR 115.1).
+                let ok = (!*spell_only || ability.is_none())
+                    && self.player_rel(*by, you, *controller)
                     && if what.this {
                         *target == source
                     } else {

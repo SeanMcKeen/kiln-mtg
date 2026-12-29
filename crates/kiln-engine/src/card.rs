@@ -4725,6 +4725,7 @@ fn ward(cost: Vec<CostPart>) -> Ability {
                 this: true,
                 ..ir::ObjectFilter::default()
             },
+            spell_only: false,
         },
         condition: None,
         resolves_anyway: false,

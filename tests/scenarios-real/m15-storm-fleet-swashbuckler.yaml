@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Storm Fleet Swashbuckler: with the city's blessing it has double strike (CR 702.131c)"
+cr: ["702.131b", "702.131c", "604.1"]
+verifies: [Storm Fleet Swashbuckler]
+players:
+  - battlefield: [Storm Fleet Swashbuckler, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Storm Fleet Swashbuckler attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }
+expect:
+  life: { P2: 16 }

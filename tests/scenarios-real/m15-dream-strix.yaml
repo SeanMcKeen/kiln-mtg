@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Dream Strix: when it becomes the target of a spell, it is sacrificed (CR 115.1)"
+cr: ["115.1", "603.2"]
+verifies: [Dream Strix]
+players:
+  - battlefield: [Dream Strix, Forest]
+    hand: [Giant Growth]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Giant Growth"
+  - choose: "Target Dream Strix (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Dream Strix, Giant Growth] }

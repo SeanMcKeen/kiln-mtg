@@ -10982,6 +10982,36 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 toughness: per(*t),
             });
         }
+        // "target creature gets +1/+1 for each creature you control and
+        // gains trample until end of turn" (Chorus of Might): counted once,
+        // as it resolves (CR 608.2h).
+        let mut each = probe;
+        if let (Quantity::Fixed(p), Quantity::Fixed(t)) = (&power, &toughness)
+            && each.lit(" for each ")
+            && let Some(q) = for_each_qty(&mut each)
+            && (each.lit(" and gains ") || each.lit(" and gain "))
+            && let Some(keywords) = keyword_list(&mut each)
+            && each.lit(" until end of turn")
+        {
+            let per = |n: i64| {
+                if n == 0 {
+                    Quantity::Fixed(0)
+                } else {
+                    Quantity::Expr(QuantityExpr::Times(Box::new(Quantity::Expr(q.clone())), n))
+                }
+            };
+            *c = each;
+            let mut all = vec![Effect::Pump {
+                what: what.clone(),
+                power: per(*p),
+                toughness: per(*t),
+            }];
+            all.extend(keywords.into_iter().map(|keyword| Effect::GainKeyword {
+                what: what.clone(),
+                keyword,
+            }));
+            return Some(Effect::Seq(all));
+        }
         let pump = Effect::Pump {
             what: what.clone(),
             power,
@@ -13024,6 +13054,13 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         Trigger::BecomesTarget {
             by: PlayerRel::Any,
             what: this,
+            spell_only: false,
+        }
+    } else if c.lit("~ becomes the target of a spell") {
+        Trigger::BecomesTarget {
+            by: PlayerRel::Any,
+            what: this,
+            spell_only: true,
         }
     } else if c.lit("~ enters or dies") {
         Trigger::AnyOf(vec![Trigger::Enters(this.clone()), Trigger::Dies(this)])
@@ -15077,7 +15114,7 @@ fn static_line(line: &str) -> Option<Ability> {
         && head.starts_with("~ ")
         && !tail.contains(", ")
         && !tail.starts_with("there are ")
-        && !tail.starts_with("you have ")
+        && (!tail.starts_with("you have ") || tail == "you have the city's blessing")
     {
         let tail = match tail.strip_prefix("it ") {
             Some(t) => format!("~ {t}"),

@@ -759,6 +759,10 @@ pub enum Trigger {
     BecomesTarget {
         by: PlayerRel,
         what: ObjectFilter,
+        /// "becomes the target of a spell" (Labyrinth Guardian): not of an
+        /// ability (CR 115.1).
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        spell_only: bool,
     },
     /// "Whenever [player] gains life" (CR 119.9).
     GainsLife {

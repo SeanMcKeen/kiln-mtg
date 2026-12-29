@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Snubhorn Sentry: with the city's blessing it gets +3/+0 (CR 702.131c)"
+cr: ["702.131b", "702.131c", "604.1"]
+verifies: [Snubhorn Sentry]
+players:
+  - battlefield: [Snubhorn Sentry, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Snubhorn Sentry: [3, 3] } }

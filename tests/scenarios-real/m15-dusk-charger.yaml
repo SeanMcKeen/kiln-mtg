@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Dusk Charger: with ten permanents you have the city's blessing, so it gets +2/+2 (CR 702.131c)"
+cr: ["702.131b", "702.131c", "604.1"]
+verifies: [Dusk Charger]
+players:
+  - battlefield: [Dusk Charger, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Dusk Charger: [5, 5] } }

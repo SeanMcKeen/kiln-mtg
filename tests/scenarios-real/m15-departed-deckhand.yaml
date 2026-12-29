@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Departed Deckhand: when it becomes the target of a spell, it is sacrificed (CR 115.1)"
+cr: ["115.1", "603.2"]
+verifies: [Departed Deckhand]
+players:
+  - battlefield: [Departed Deckhand, Forest]
+    hand: [Giant Growth]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Giant Growth"
+  - choose: "Target Departed Deckhand (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Departed Deckhand, Giant Growth] }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Spire Winder: with the city's blessing it gets +1/+1 (CR 702.131c)"
+cr: ["702.131b", "702.131c", "604.1"]
+verifies: [Spire Winder]
+players:
+  - battlefield: [Spire Winder, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Spire Winder: [3, 4] } }

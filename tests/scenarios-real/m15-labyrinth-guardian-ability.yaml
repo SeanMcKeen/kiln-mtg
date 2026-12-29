@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Labyrinth Guardian: an ability targeting it doesn't make it sacrifice itself (CR 115.1)"
+cr: ["115.1", "603.2"]
+verifies: [Labyrinth Guardian]
+players:
+  - battlefield: [Labyrinth Guardian, Prodigal Sorcerer]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Prodigal Sorcerer ability 1"
+  - choose: "Target Labyrinth Guardian (P1)"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Labyrinth Guardian, Prodigal Sorcerer] }
