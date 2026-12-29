@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Psionic Snoop: when it enters, it connives (CR 701.50a)"
+cr: ["701.50a", "603.6a"]
+verifies: [Psionic Snoop]
+players:
+  - hand: [Psionic Snoop]
+    battlefield: [Island, Test Wastes, Test Wastes]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Psionic Snoop"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Psionic Snoop: { "+1/+1": 1 } }
+  zones: { P1.graveyard: [Memnite] }

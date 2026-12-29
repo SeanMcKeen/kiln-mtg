@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Corrosive Mentor: black creatures you control have wither; damage becomes -1/-1 counters (CR 702.80b)"
+cr: ["702.80b", "120.3d"]
+verifies: [Corrosive Mentor]
+players:
+  - battlefield: [Walking Corpse, Corrosive Mentor]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Walking Corpse attacks P2"
+  - choose: "Corrosive Mentor doesn't attack"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Walking Corpse (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Hill Giant: { "-1/-1": 2 } }

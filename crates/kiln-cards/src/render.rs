@@ -2139,6 +2139,15 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
         };
         return format!("{} attached to it", filter_phrase(&g, plural));
     }
+    // "target enchanted permanent": one with an Aura attached (CR 303.4b).
+    if f.enchanted {
+        let g = ObjectFilter {
+            enchanted: false,
+            ..f.clone()
+        };
+        let rest = filter_phrase(&g, plural);
+        return format!("enchanted {rest}");
+    }
     // "enchanted creature" / "equipped creature" (the lint reads them alike).
     if f.attached && f.types == ["creature"] {
         return "enchanted creature".into();

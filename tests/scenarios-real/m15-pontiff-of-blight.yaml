@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pontiff of Blight: extort: casting a spell, you may pay {W/B}; each opponent loses 1 and you gain 1 (CR 702.101a)"
+cr: ["702.101a"]
+verifies: [Pontiff of Blight]
+players:
+  - hand: [Grizzly Bears]
+    battlefield: [Pontiff of Blight, Forest, Test Wastes, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

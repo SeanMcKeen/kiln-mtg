@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Venomous Vines: destroy target enchanted permanent (CR 701.8a)"
+cr: ["701.8a", "303.4"]
+verifies: [Venomous Vines]
+players:
+  - hand: [Flight, Venomous Vines]
+    battlefield: [Island, Forest, Forest, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flight"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Cast Venomous Vines"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: [Flight, Venomous Vines] }

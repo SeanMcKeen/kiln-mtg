@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ghost, Spectral Saboteur: it can't be blocked (CR 509.1b)"
+cr: ["509.1b"]
+verifies: ["Ghost, Spectral Saboteur"]
+players:
+  - battlefield: ["Ghost, Spectral Saboteur"]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Ghost, Spectral Saboteur attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P2: 20 }

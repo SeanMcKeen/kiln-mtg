@@ -3436,6 +3436,10 @@ pub struct ObjectFilter {
     /// "equipped creature"; CR 303.4b, 301.5a).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub attached: bool,
+    /// "target enchanted permanent": one with an Aura attached to it (CR
+    /// 303.4b; Venomous Vines), not what the source is attached to.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub enchanted: bool,
     /// "other"/"another": not this object.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub other: bool,

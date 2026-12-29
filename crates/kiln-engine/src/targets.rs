@@ -296,6 +296,10 @@ impl Game {
         if f.attached_to_this && !this.is_some_and(|s| self.is_attached_to(Some(id), s)) {
             return false;
         }
+        // "target enchanted permanent" (CR 303.4b).
+        if f.enchanted && !self.is_enchanted(id) {
+            return false;
+        }
         if f.entered_this_turn && !self.entered_this_turn.contains(&id) {
             return false;
         }

@@ -33,6 +33,13 @@ impl Game {
         })
     }
 
+    /// CR 303.4b: whether an Aura is attached to `host` (it's "enchanted").
+    pub(crate) fn is_enchanted(&self, host: ObjectId) -> bool {
+        self.attachments
+            .iter()
+            .any(|(a, h, _)| *h == Target::Object(host) && self.has_subtype(*a, "Aura"))
+    }
+
     /// CR 701.3: attach `what` to `host` (moving it if it was attached elsewhere).
     pub(crate) fn attach(&mut self, what: ObjectId, host: Target, bound: bool) {
         self.attachments.retain(|(a, _, _)| *a != what);

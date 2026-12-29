@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Atlantean Skirmisher: whenever it attacks, it connives; a nonland discard puts a +1/+1 counter on it (CR 701.50a)"
+cr: ["701.50a", "603.2"]
+verifies: [Atlantean Skirmisher]
+players:
+  - battlefield: [Atlantean Skirmisher]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Atlantean Skirmisher attacks P2"
+  - pass_all
+expect:
+  counters: { Atlantean Skirmisher: { "+1/+1": 1 } }
+  zones: { P1.graveyard: [Memnite] }

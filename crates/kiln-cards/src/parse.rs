@@ -2879,6 +2879,12 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
     if let Some((mut f, plural)) = filter(&mut probe)
         && plural == many
     {
+        // "target enchanted permanent" (Venomous Vines): a permanent with
+        // an Aura attached (CR 303.4b), not what this is attached to.
+        if f.attached && c.s.starts_with("enchanted ") {
+            f.attached = false;
+            f.enchanted = true;
+        }
         // "noncreature artifact or noncreature enchantment": alternatives
         // that each carry their own adjectives.
         let mut alt = probe;

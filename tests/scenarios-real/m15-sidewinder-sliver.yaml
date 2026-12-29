@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sidewinder Sliver: Slivers have flanking; a blocker without flanking gets -1/-1 (CR 702.25a)"
+cr: ["702.25a"]
+verifies: [Sidewinder Sliver]
+players:
+  - battlefield: [Sidewinder Sliver]
+  - battlefield: [Savannah Lions]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Sidewinder Sliver attacks P2"
+  - pass_all
+  - { player: P2, choose: "Savannah Lions blocks Sidewinder Sliver (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }
+  pt: { Sidewinder Sliver: [1, 1] }

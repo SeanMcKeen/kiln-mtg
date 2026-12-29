@@ -1317,6 +1317,10 @@ impl Game {
         if f.attached_to_this && !this.is_some_and(|s| self.is_attached_to(Some(id), s)) {
             return false;
         }
+        // "enchanted permanents" (CR 303.4b).
+        if f.enchanted && !self.is_enchanted(id) {
+            return false;
+        }
         // "creatures with flying" / "without flying": the keywords it has at
         // this point in the layers (CR 613.1f applies ability changes before
         // layer 7). A keyword with a cost matches any of its kind for "with".

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Feast of Dreams: destroy target enchantment creature (CR 701.8a)"
+cr: ["701.8a"]
+verifies: [Feast of Dreams]
+players:
+  - hand: [Feast of Dreams]
+    battlefield: [Swamp, Test Wastes]
+  - battlefield: [Dreadbringer Lampads]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Feast of Dreams"
+  - choose: "Target Dreadbringer Lampads (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Dreadbringer Lampads] }

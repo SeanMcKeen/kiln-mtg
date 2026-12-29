@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Cut the Earthly Bond: return target enchanted permanent to its owner's hand (CR 400.7)"
+cr: ["400.7", "303.4"]
+verifies: [Cut the Earthly Bond]
+players:
+  - hand: [Flight, Cut the Earthly Bond]
+    battlefield: [Island, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flight"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Cast Cut the Earthly Bond"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.hand: [Hill Giant], P1.graveyard: [Flight, Cut the Earthly Bond] }
