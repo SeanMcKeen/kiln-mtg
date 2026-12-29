@@ -8567,6 +8567,19 @@ fn static_effect(s: &StaticEffect) -> String {
         } => "you have no maximum hand size".into(),
         StaticEffect::PlayerRule {
             who: PlayerRel::Any,
+            rule: PlayerRuleKind::NoMaximumHandSize,
+        } => "players have no maximum hand size".into(),
+        StaticEffect::PlayerRule {
+            who,
+            rule: PlayerRuleKind::MaxHandSizeChange(d),
+        } if matches!(who, PlayerRel::You | PlayerRel::Opponent) => format!(
+            "{} maximum hand size is {} by {}",
+            if *who == PlayerRel::You { "your" } else { "each opponent's" },
+            if *d < 0 { "reduced" } else { "increased" },
+            number_word(d.unsigned_abs())
+        ),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::Any,
             rule: PlayerRuleKind::CantGainLife,
         } => "players can't gain life".into(),
         StaticEffect::PlayerRule {

@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Gnat Miser: each opponent's maximum hand size is reduced by one (CR 402.2)"
+cr: ["402.2", "514.1"]
+verifies: [Gnat Miser]
+players:
+  - battlefield: ["Gnat Miser"]
+  - hand: [Island, Island, Island, Island, Island, Island, Island]
+turn: { number: 3, active: P2, step: end }
+script:
+  - pass_all
+  - { player: P2, choose: "Discard Island" }
+expect:
+  zones: { P2.hand: [Island, Island, Island, Island, Island, Island], P2.graveyard: [Island] }

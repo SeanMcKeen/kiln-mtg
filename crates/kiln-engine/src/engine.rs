@@ -4170,7 +4170,7 @@ impl Game {
             let hand = self.player(active).hand.clone();
             let excess = u32::try_from(hand.len())
                 .unwrap_or(0)
-                .saturating_sub(self.rules.max_hand_size);
+                .saturating_sub(self.max_hand_size(active));
             if excess > 0 {
                 self.tasks.push(Task::Cleanup { discarded: false });
                 self.decide(

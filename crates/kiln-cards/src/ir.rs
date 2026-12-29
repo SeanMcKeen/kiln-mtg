@@ -1609,6 +1609,9 @@ pub enum PlayerRuleKind {
     CreaturesWithoutFlyingCantBlock,
     /// "You have no maximum hand size" (Reliquary Tower; CR 402.2, 514.1).
     NoMaximumHandSize,
+    /// "Your maximum hand size is reduced by two" (Locust Miser), "…
+    /// increased by two": added to the maximum hand size (CR 402.2).
+    MaxHandSizeChange(i32),
     /// "Players can't gain life" (Erebos, Sulfuric Vortex; CR 119.7).
     CantGainLife,
     /// "Untap all permanents you control during each other player's untap

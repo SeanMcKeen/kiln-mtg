@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Gnat Miser: its controller's maximum hand size is unchanged (CR 402.2)"
+cr: ["402.2", "514.1"]
+verifies: [Gnat Miser]
+players:
+  - battlefield: [Gnat Miser]
+    hand: [Island, Island, Island, Island, Island, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: end }
+script:
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Island, Island, Island, Island, Island, Island], P1.graveyard: [] }

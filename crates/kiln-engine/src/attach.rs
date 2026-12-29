@@ -349,6 +349,25 @@ impl Game {
                 }))
     }
 
+    /// The player's maximum hand size after "your maximum hand size is
+    /// reduced by N" effects (CR 402.2).
+    pub(crate) fn max_hand_size(&self, p: PlayerId) -> u32 {
+        let mut n = i64::from(self.rules.max_hand_size);
+        if self.pool.has_rule_statics() {
+            for (_, controller, e) in self.active_rule_statics() {
+                if let kiln_cards::ir::StaticEffect::PlayerRule {
+                    who,
+                    rule: kiln_cards::ir::PlayerRuleKind::MaxHandSizeChange(d),
+                } = e
+                    && self.player_rel(*who, controller, p)
+                {
+                    n += i64::from(*d);
+                }
+            }
+        }
+        u32::try_from(n.max(0)).unwrap_or(0)
+    }
+
     pub(crate) fn has_player_rule(
         &self,
         p: PlayerId,

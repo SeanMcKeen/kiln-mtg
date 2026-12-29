@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Minamo Scrollkeeper: your maximum hand size is increased by one (CR 402.2)"
+cr: ["402.2", "514.1"]
+verifies: [Minamo Scrollkeeper]
+players:
+  - battlefield: ["Minamo Scrollkeeper"]
+    hand: [Island, Island, Island, Island, Island, Island, Island, Island, Island]
+  - {}
+turn: { number: 3, active: P1, step: end }
+script:
+  - pass_all
+  - choose: "Discard Island"
+expect:
+  zones: { P1.hand: [Island, Island, Island, Island, Island, Island, Island, Island], P1.graveyard: [Island] }

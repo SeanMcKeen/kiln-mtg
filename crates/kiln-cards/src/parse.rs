@@ -14349,6 +14349,31 @@ fn static_line(line: &str) -> Option<Ability> {
             store: store.into(),
         })
     };
+    // "your maximum hand size is reduced by two", "each opponent's maximum
+    // hand size is reduced by one" (CR 402.2).
+    for (prefix, who) in [
+        ("your maximum hand size is ", PlayerRel::You),
+        ("each opponent's maximum hand size is ", PlayerRel::Opponent),
+    ] {
+        if let Some(rest) = l.strip_prefix(prefix) {
+            let (sign, rest) = if let Some(r) = rest.strip_prefix("reduced by ") {
+                (-1, r)
+            } else if let Some(r) = rest.strip_prefix("increased by ") {
+                (1, r)
+            } else {
+                break;
+            };
+            let mut c = Cur::new(rest);
+            if let Some(n) = c.number().and_then(|n| i32::try_from(n).ok())
+                && c.done()
+            {
+                return fixed(StaticEffect::PlayerRule {
+                    who,
+                    rule: PlayerRuleKind::MaxHandSizeChange(sign * n),
+                });
+            }
+        }
+    }
     let l_owned = l.replace("as it enters", "as ~ enters");
     // "as ~ enters, choose a color other than blue" (Thriving lands).
     if let Some(w) = l_owned.strip_prefix("as ~ enters, choose a color other than ")
@@ -14488,6 +14513,13 @@ fn static_line(line: &str) -> Option<Ability> {
         "you have no maximum hand size" => {
             return fixed(StaticEffect::PlayerRule {
                 who: PlayerRel::You,
+                rule: PlayerRuleKind::NoMaximumHandSize,
+            });
+        }
+        // CR 402.2.
+        "players have no maximum hand size" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::Any,
                 rule: PlayerRuleKind::NoMaximumHandSize,
             });
         }
