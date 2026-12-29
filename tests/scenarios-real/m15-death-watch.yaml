@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Death Watch: when enchanted creature dies, its controller loses life equal to its power and you gain life equal to its toughness (CR 603.10a)"
+cr: ["603.10a", "603.6c"]
+verifies: [Death Watch]
+players:
+  - battlefield: [Swamp, Mountain]
+    hand: [Death Watch, Lightning Bolt]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Death Watch"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

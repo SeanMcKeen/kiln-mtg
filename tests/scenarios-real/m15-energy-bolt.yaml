@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Energy Bolt: the second mode, target player gains X life (CR 700.2, 107.3)"
+cr: ["700.2", "107.3"]
+verifies: [Energy Bolt]
+players:
+  - battlefield: [Mountain, Plains, Test Wastes, Test Wastes]
+    hand: [Energy Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Energy Bolt"
+  - choose: "Mode 2"
+  - choose: "Choose 2"
+  - choose: "Target P1"
+  - choose: "Pay with Mountain, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 22 }

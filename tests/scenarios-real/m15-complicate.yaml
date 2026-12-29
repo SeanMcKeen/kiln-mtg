@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Complicate: counter target spell unless its controller pays {3} (CR 118.12)"
+cr: ["118.12", "701.6a"]
+verifies: [Complicate]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Complicate]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - choose: "Pass"
+  - { player: P2, choose: "Cast Complicate" }
+  - { player: P2, choose: "Target Grizzly Bears" }
+  - { player: P2, choose: "Pay with Island, Test Wastes, Test Wastes" }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears] }

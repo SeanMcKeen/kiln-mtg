@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Lay Bare: counter target spell, then look at its controller's hand (CR 701.6a)"
+cr: ["701.6a", "701.16a"]
+verifies: [Lay Bare]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears, Llanowar Elves]
+  - battlefield: [Island, Island, Test Wastes, Test Wastes]
+    hand: [Lay Bare]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - choose: "Pass"
+  - { player: P2, choose: "Cast Lay Bare" }
+  - { player: P2, choose: "Target Grizzly Bears" }
+  - { player: P2, choose: "Pay with Island, Island, Test Wastes, Test Wastes" }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Grizzly Bears], P2.graveyard: [Lay Bare] }

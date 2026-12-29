@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "No Escape: a countered creature spell is exiled instead; then scry 1 (CR 701.6a, 614.1a, 701.22a)"
+cr: ["701.6a", "614.1a", "701.22a"]
+verifies: [No Escape]
+players:
+  - battlefield: [Forest, Forest]
+    hand: [Grizzly Bears]
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [No Escape]
+    library: [Island, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Forest"
+  - choose: "Pass"
+  - { player: P2, choose: "Cast No Escape" }
+  - { player: P2, choose: "Target Grizzly Bears" }
+  - { player: P2, choose: "Pay with Island, Test Wastes, Test Wastes" }
+  - pass_all
+  - { player: P2, choose: "Put on bottom Island" }
+expect:
+  zones: { exile: [Grizzly Bears], P1.graveyard: [] }
+  library_top: { P2: [Forest, Island] }

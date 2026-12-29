@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Shadowstorm: 2 damage to each creature with shadow, none to the others (CR 702.28)"
+cr: ["702.28a", "120.3"]
+verifies: [Shadowstorm]
+players:
+  - battlefield: [Mountain, Grizzly Bears]
+    hand: [Shadowstorm]
+  - battlefield: [Dauthi Slayer]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shadowstorm"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Grizzly Bears], P2.graveyard: [Dauthi Slayer] }
