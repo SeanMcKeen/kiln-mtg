@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Benthic Criminologists: when it enters, you may sacrifice an artifact; if you do, draw a card (CR 603.5)"
+cr: ["603.5", "603.6a"]
+verifies: [Benthic Criminologists]
+players:
+  - hand: [Benthic Criminologists]
+    battlefield: [Ornithopter, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Benthic Criminologists"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Ornithopter] }

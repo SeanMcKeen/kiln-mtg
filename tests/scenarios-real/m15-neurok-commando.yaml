@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Neurok Commando: whenever it deals combat damage to a player, you may draw a card (CR 510.3)"
+cr: ["510.3", "603.5"]
+verifies: [Neurok Commando]
+players:
+  - battlefield: [Neurok Commando]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Neurok Commando attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Memnite] }

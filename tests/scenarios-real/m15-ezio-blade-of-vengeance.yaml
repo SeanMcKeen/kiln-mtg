@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ezio, Blade of Vengeance: whenever an Assassin you control deals combat damage to a player, draw a card (CR 510.3)"
+cr: ["510.3"]
+verifies: ["Ezio, Blade of Vengeance"]
+players:
+  - battlefield: ["Ezio, Blade of Vengeance"]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Ezio, Blade of Vengeance attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 15 }

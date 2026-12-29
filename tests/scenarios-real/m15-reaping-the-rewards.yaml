@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Reaping the Rewards: you gain 2 life (CR 119.3)"
+cr: ["119.3"]
+verifies: [Reaping the Rewards]
+players:
+  - hand: [Reaping the Rewards]
+    battlefield: [Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reaping the Rewards"
+  - choose: "Don't pay buyback"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  life: { P1: 22 }
+  zones: { P1.graveyard: [Reaping the Rewards] }

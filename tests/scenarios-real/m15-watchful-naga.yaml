@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Watchful Naga: exert it as it attacks; when you do, draw a card (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Watchful Naga]
+players:
+  - battlefield: [Watchful Naga]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Watchful Naga attacks P2"
+  - choose: "Exert Watchful Naga"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

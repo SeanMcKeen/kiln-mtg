@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stockman, Mad Fly-entist: when it enters, draw a card, then discard a card (CR 701.9a)"
+cr: ["701.9a", "603.6a"]
+verifies: ["Stockman, Mad Fly-entist"]
+players:
+  - hand: ["Stockman, Mad Fly-entist", Hill Giant]
+    battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stockman, Mad Fly-entist"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Discard Hill Giant"
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Hill Giant] }

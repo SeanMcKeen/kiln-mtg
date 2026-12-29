@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Graf Mole: whenever you sacrifice a Clue, you gain 3 life (CR 603.2)"
+cr: ["603.2", "701.16a"]
+verifies: [Graf Mole]
+players:
+  - battlefield: [Graf Mole, Clue, Test Wastes, Test Wastes]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Clue ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P1.hand: [Memnite] }

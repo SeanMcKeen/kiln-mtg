@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Unwilling Ingredient: {2}{B}, exile it from your graveyard: draw a card and lose 1 life (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Unwilling Ingredient]
+players:
+  - battlefield: [Swamp, Test Wastes, Test Wastes]
+    graveyard: [Unwilling Ingredient]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Unwilling Ingredient ability 2"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.hand: [Memnite], exile: [Unwilling Ingredient] }

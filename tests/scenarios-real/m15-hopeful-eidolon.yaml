@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hopeful Eidolon: lifelink: its combat damage gains you that much life (CR 702.15b)"
+cr: ["702.15b", "510.2"]
+verifies: [Hopeful Eidolon]
+players:
+  - battlefield: [Hopeful Eidolon]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Hopeful Eidolon attacks P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

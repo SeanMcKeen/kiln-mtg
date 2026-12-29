@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Four Knocks: vanishing 4: it enters with four time counters (CR 702.63a)"
+cr: ["702.63a"]
+verifies: [Four Knocks]
+players:
+  - hand: [Four Knocks]
+    battlefield: [Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Four Knocks"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Four Knocks: { time: 4 } }

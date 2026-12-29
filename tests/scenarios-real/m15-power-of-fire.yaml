@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Power of Fire: the enchanted creature has \"{T}: 1 damage to any target\" (CR 303.4)"
+cr: ["303.4", "602.2"]
+verifies: [Power of Fire]
+players:
+  - hand: [Power of Fire]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Power of Fire"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

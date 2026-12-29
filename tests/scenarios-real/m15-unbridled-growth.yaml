@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Unbridled Growth: sacrifice it: draw a card (CR 602.2)"
+cr: ["602.2", "303.4"]
+verifies: [Unbridled Growth]
+players:
+  - hand: [Unbridled Growth]
+    battlefield: [Forest, Forest]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unbridled Growth"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Activate Unbridled Growth ability 3"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite], P1.graveyard: [Unbridled Growth] }

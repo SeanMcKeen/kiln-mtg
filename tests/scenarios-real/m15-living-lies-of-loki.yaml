@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Living Lies of Loki: when it dies, draw a card (CR 603.6c)"
+cr: ["603.6c"]
+verifies: [Living Lies of Loki]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Living Lies of Loki, Mountain]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Living Lies of Loki (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

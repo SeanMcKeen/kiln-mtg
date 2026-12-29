@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Symbiotic Deployment: {1}, tap two untapped creatures you control: draw a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Symbiotic Deployment]
+players:
+  - battlefield: [Symbiotic Deployment, Grizzly Bears, Savannah Lions, Test Wastes]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Symbiotic Deployment ability 2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  tapped: { Grizzly Bears: true, Savannah Lions: true }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Noxious Field: the enchanted land has \"{T}: 1 damage to each creature and each player\" (CR 303.4)"
+cr: ["303.4", "120.3"]
+verifies: [Noxious Field]
+players:
+  - hand: [Noxious Field]
+    battlefield: [Swamp, Swamp, Forest, Test Wastes]
+  - battlefield: [Llanowar Elves]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Noxious Field"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes"
+  - pass_all
+  - choose: "Activate Forest ability 2"
+  - pass_all
+expect:
+  life: { P1: 19, P2: 19 }
+  zones: { P2.graveyard: [Llanowar Elves] }

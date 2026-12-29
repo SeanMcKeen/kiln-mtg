@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Barbed Field: the enchanted land has \"{T}: 1 damage to any target\" (CR 303.4)"
+cr: ["303.4", "120.3"]
+verifies: [Barbed Field]
+players:
+  - hand: [Barbed Field]
+    battlefield: [Mountain, Mountain, Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Barbed Field"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Forest ability 2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Extra Arms: whenever the enchanted creature attacks, it deals 2 damage to any target (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Extra Arms]
+players:
+  - hand: [Extra Arms]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Extra Arms"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }
