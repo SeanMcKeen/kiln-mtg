@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tortured Existence: {B}, discard a creature card: return a creature card from your graveyard to your hand (CR 602.2)"
+cr: ["602.2", "701.9a", "118.3"]
+verifies: [Tortured Existence]
+players:
+  - battlefield: [Tortured Existence, Swamp]
+    hand: [Grizzly Bears]
+    library: [Island, Island]
+    graveyard: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tortured Existence ability 1"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant], P1.graveyard: [Grizzly Bears] }

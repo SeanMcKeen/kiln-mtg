@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Structural Distortion: exile target artifact or land; 2 damage to its controller (CR 608.2h)"
+cr: ["701.8a", "608.2h", "120.3"]
+verifies: [Structural Distortion]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Structural Distortion]
+  - battlefield: [Sol Ring]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Structural Distortion"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { exile: [Sol Ring] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Artificer's Intuition: {U}, discard an artifact card: search for an artifact with mana value 1 or less (CR 602.2)"
+cr: ["602.2", "701.9a", "118.3"]
+verifies: ["Artificer's Intuition"]
+players:
+  - battlefield: [Artificer's Intuition, Island]
+    hand: [Mind Stone]
+    library: [Sol Ring, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Artificer's Intuition ability 1"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Find Sol Ring"
+expect:
+  zones: { P1.hand: [Sol Ring] }

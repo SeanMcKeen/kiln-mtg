@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Molten Vortex: {R}, discard a land card: 2 damage to any target (CR 602.2)"
+cr: ["602.2", "701.9a", "118.3"]
+verifies: [Molten Vortex]
+players:
+  - battlefield: [Molten Vortex, Mountain]
+    hand: [Forest]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Molten Vortex ability 1"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }

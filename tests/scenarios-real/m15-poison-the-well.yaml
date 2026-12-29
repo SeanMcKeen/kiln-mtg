@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Poison the Well: destroy target land; 2 damage to that land's controller (CR 608.2h)"
+cr: ["701.8a", "608.2h", "120.3"]
+verifies: [Poison the Well]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp]
+    hand: [Poison the Well]
+  - battlefield: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Poison the Well"
+  - choose: "Target Forest (P2)"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Forest] }

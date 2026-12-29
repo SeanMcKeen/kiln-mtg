@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Trade Routes: {1}, discard a land card: draw a card (CR 602.2)"
+cr: ["602.2", "701.9a", "118.3"]
+verifies: [Trade Routes]
+players:
+  - battlefield: [Trade Routes, Plains]
+    hand: [Forest]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Trade Routes ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

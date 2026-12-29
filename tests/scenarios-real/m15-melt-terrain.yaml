@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Melt Terrain: destroy target land; 2 damage to that land's controller (CR 608.2h)"
+cr: ["701.8a", "608.2h", "120.3"]
+verifies: [Melt Terrain]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Melt Terrain]
+  - battlefield: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Melt Terrain"
+  - choose: "Target Forest (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Forest] }

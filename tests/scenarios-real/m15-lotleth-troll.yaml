@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lotleth Troll: discard a creature card: a +1/+1 counter (CR 602.2)"
+cr: ["602.2", "701.9a", "118.3"]
+verifies: [Lotleth Troll]
+players:
+  - battlefield: [Lotleth Troll]
+    hand: [Grizzly Bears]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Lotleth Troll ability 2"
+  - pass_all
+expect:
+  counters: { Lotleth Troll: { "+1/+1": 1 } }

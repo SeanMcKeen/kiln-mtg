@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Erstwhile Trooper: discard a creature card: +2/+2 and trample (CR 602.2)"
+cr: ["602.2", "701.9a", "118.3"]
+verifies: [Erstwhile Trooper]
+players:
+  - battlefield: [Erstwhile Trooper]
+    hand: [Grizzly Bears]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Erstwhile Trooper ability 1"
+  - pass_all
+expect:
+  pt: { Erstwhile Trooper: [4, 4] }

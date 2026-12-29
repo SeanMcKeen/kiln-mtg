@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hidden Horror: when it enters, sacrifice it unless you discard a creature card (CR 118.12)"
+cr: ["118.12", "603.2"]
+verifies: [Hidden Horror]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Hidden Horror, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hidden Horror"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - choose: "Pay"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Hidden Horror, Swamp, Swamp, Swamp], P1.graveyard: [Grizzly Bears] }

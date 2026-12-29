@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Destructive Revelry: destroy target artifact or enchantment; 2 damage to its controller (CR 608.2h)"
+cr: ["701.8a", "608.2h", "120.3"]
+verifies: [Destructive Revelry]
+players:
+  - battlefield: [Mountain, Forest]
+    hand: [Destructive Revelry]
+  - battlefield: [Sol Ring]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Destructive Revelry"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Pay with Mountain, Forest"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Sol Ring] }

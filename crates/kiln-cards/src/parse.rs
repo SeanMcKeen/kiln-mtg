@@ -3548,6 +3548,22 @@ fn player(c: &mut Cur, ctx: &mut Ctx) -> Option<PlayerRef> {
         c.lit("its owner");
         return Some(PlayerRef::OwnerOf(ObjectRef::Target(t)));
     }
+    // "destroy target land. ~ deals 2 damage to that land's controller"
+    // (Melt Terrain): who controlled it, by last known information (CR
+    // 608.2h).
+    let mut probe = *c;
+    if ["land", "artifact", "enchantment", "permanent"]
+        .iter()
+        .any(|w| probe.lit(&format!("that {w}'s controller")))
+        && let Some(t) = ctx.last()
+        && matches!(
+            ctx.targets.get(usize::from(t)).map(|s| &s.what),
+            Some(TargetKind::Object(_))
+        )
+    {
+        *c = probe;
+        return Some(PlayerRef::ControllerOf(ObjectRef::Target(t)));
+    }
     if c.lit("its controller") {
         // "whenever enchanted land becomes tapped, its controller …": the
         // triggering object's controller.
@@ -3838,6 +3854,24 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             };
             // " cards" first: " card" is its prefix.
             if !(c.lit(" cards") || c.lit(" card")) {
+                // "discard a land card" (Fallow Wurm; CR 701.9a).
+                let mut p = c;
+                if q == Quantity::Fixed(1)
+                    && p.lit(" ")
+                    && let Some((f, false)) = filter(&mut p)
+                    // The filter may stop before " card" ("land card").
+                    && (p.done() || (p.lit(" card") && p.done()))
+                    && f.zone.is_none()
+                    && f.controller == PlayerRel::Any
+                    && !f.types.is_empty()
+                {
+                    c = p;
+                    out.push(CostPart::Discard(DiscardSpec::Chosen {
+                        count: q,
+                        filter: f,
+                    }));
+                    continue;
+                }
                 return None;
             }
             // "discard a card at random" (Ogre Shaman; CR 701.9b).
@@ -9100,6 +9134,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         {
             return Some(Effect::DealDamage {
                 to: Recipient::Object(ObjectRef::Triggering),
+                amount: amount.clone(),
+            });
+        }
+        // "destroy target land. ~ deals 2 damage to that land's controller"
+        // (Melt Terrain).
+        let mut probe = *c;
+        if probe.s.starts_with("that ")
+            && let Some(who @ PlayerRef::ControllerOf(ObjectRef::Target(_))) =
+                player(&mut probe, ctx)
+        {
+            *c = probe;
+            return Some(Effect::DealDamage {
+                to: Recipient::Player(who),
                 amount: amount.clone(),
             });
         }

@@ -255,6 +255,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         ),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
+        (" that land's controller", " its controller"),
+        (" that artifact's controller", " its controller"),
+        (" that enchantment's controller", " its controller"),
+        (" that permanent's controller", " its controller"),
         (
             " counter from it at end of combat",
             " counter from ~ at end of combat",
@@ -1959,6 +1963,14 @@ fn costs(c: &[CostPart]) -> String {
             CostPart::Discard(DiscardSpec::Hand) => "discard your hand".into(),
             CostPart::Discard(DiscardSpec::Chosen { filter, .. }) if filter.this => {
                 "discard ~".into()
+            }
+            // "discard a land card" (Fallow Wurm).
+            CostPart::Discard(DiscardSpec::Chosen {
+                count: Quantity::Fixed(1),
+                filter,
+            }) if *filter != ObjectFilter::default() => {
+                let p = card_phrase(filter);
+                format!("discard {} {p}", article(&p))
             }
             CostPart::Discard(DiscardSpec::Chosen { count, .. }) => {
                 format!("discard {} {}", qty(count), plural_word("card", count))

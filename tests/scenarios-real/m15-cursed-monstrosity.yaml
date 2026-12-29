@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cursed Monstrosity: when it becomes the target of a spell, sacrifice it unless you discard a land card (CR 118.12)"
+cr: ["118.12", "603.2"]
+verifies: [Cursed Monstrosity]
+players:
+  - battlefield: [Cursed Monstrosity, Mountain]
+    hand: [Shock, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target Cursed Monstrosity (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Pay"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Cursed Monstrosity, Mountain], P1.graveyard: [Forest, Shock] }

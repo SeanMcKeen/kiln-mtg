@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Detonate: destroy target artifact with mana value X; X damage to its controller (CR 608.2h)"
+cr: ["701.8a", "608.2h", "120.3"]
+verifies: [Detonate]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Detonate]
+  - battlefield: [Mind Stone]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Detonate"
+  - choose: "Choose 2"
+  - choose: "Target Mind Stone (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Mind Stone] }

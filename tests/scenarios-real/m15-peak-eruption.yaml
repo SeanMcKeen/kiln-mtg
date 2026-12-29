@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Peak Eruption: destroy target Mountain; 3 damage to that land's controller (CR 608.2h)"
+cr: ["701.8a", "608.2h", "120.3"]
+verifies: [Peak Eruption]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Peak Eruption]
+  - battlefield: [Mountain]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Peak Eruption"
+  - choose: "Target Mountain (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 17 }
+  zones: { P2.graveyard: [Mountain] }

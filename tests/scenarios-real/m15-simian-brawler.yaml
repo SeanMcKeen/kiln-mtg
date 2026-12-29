@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Simian Brawler: discard a land card: +1/+1 (CR 602.2)"
+cr: ["602.2", "701.9a", "118.3"]
+verifies: [Simian Brawler]
+players:
+  - battlefield: [Simian Brawler]
+    hand: [Forest]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Simian Brawler ability 1"
+  - pass_all
+expect:
+  pt: { Simian Brawler: [4, 4] }

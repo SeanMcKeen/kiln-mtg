@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fauna Shaman: {G}, {T}, discard a creature card: search for a creature card (CR 602.2)"
+cr: ["602.2", "701.9a", "118.3"]
+verifies: [Fauna Shaman]
+players:
+  - battlefield: [Fauna Shaman, Forest]
+    hand: [Grizzly Bears]
+    library: [Hill Giant, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Fauna Shaman ability 1"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Find Hill Giant"
+expect:
+  zones: { P1.hand: [Hill Giant] }

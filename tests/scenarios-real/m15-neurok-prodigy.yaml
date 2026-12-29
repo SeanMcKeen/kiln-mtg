@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Neurok Prodigy: discard an artifact card: return it to its owner's hand (CR 602.2)"
+cr: ["602.2", "701.9a", "118.3"]
+verifies: [Neurok Prodigy]
+players:
+  - battlefield: [Neurok Prodigy]
+    hand: [Sol Ring]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Neurok Prodigy ability 2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Neurok Prodigy] }

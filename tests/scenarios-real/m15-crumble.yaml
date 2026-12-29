@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Crumble: destroy target artifact; its controller gains life equal to its mana value (CR 608.2h)"
+cr: ["701.8a", "608.2h", "120.3"]
+verifies: [Crumble]
+players:
+  - battlefield: [Forest]
+    hand: [Crumble]
+  - battlefield: [Mind Stone]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crumble"
+  - choose: "Target Mind Stone (P2)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  life: { P2: 22 }
+  zones: { P2.graveyard: [Mind Stone] }

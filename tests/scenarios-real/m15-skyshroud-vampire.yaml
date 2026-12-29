@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Skyshroud Vampire: discard a creature card: +2/+2 (CR 602.2)"
+cr: ["602.2", "701.9a", "118.3"]
+verifies: [Skyshroud Vampire]
+players:
+  - battlefield: [Skyshroud Vampire]
+    hand: [Grizzly Bears]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skyshroud Vampire ability 2"
+  - pass_all
+expect:
+  pt: { Skyshroud Vampire: [5, 5] }

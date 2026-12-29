@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Thundering Wurm: with no land card to discard, it is sacrificed (CR 118.12)"
+cr: ["118.12", "603.2"]
+verifies: [Thundering Wurm]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Thundering Wurm]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Thundering Wurm"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Thundering Wurm] }
