@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Enduring Bondwarden: when it leaves the battlefield, put its counters on target creature you control (CR 122.1)"
+cr: ["122.1", "608.2h"]
+verifies: [Enduring Bondwarden]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [{ card: "Enduring Bondwarden", counters: { "+1/+1": 1 } }, Grizzly Bears, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Enduring Bondwarden (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

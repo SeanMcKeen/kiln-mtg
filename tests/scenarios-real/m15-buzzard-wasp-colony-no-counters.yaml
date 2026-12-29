@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Buzzard-Wasp Colony: a creature without counters dying doesn't trigger it (CR 603.4)"
+cr: ["603.4", "603.10a"]
+verifies: [Buzzard-Wasp Colony]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Buzzard-Wasp Colony, Grizzly Bears, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Buzzard-Wasp Colony: [2, 2] }
+  zones: { P1.graveyard: [Lightning Bolt, Grizzly Bears] }

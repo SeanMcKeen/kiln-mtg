@@ -5145,6 +5145,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             counter: CounterKind::PlusOne,
             amount,
         } if filter.least_toughness => format!("bolster {}", qty(amount)),
+        Effect::PutItsCounters { to, .. } => format!("put its counters on {}", objects(to, t)),
         Effect::PutCounters {
             what,
             counter,
@@ -7441,6 +7442,7 @@ fn activation_phrase(c: &Condition) -> String {
             number_word(*n)
         ),
         Condition::CreatedTokenThisTurn => "you created a token this turn".into(),
+        Condition::ItHadCounters => "it had counters on it".into(),
         // "you control an Urza's Mine and an Urza's Power-Plant".
         Condition::All(v)
             if v.len() == 2

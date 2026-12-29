@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Host of the Hereafter: whenever a creature you control dies with counters on it, put its counters on up to one target creature you control (CR 603.10a)"
+cr: ["603.10a", "122.1"]
+verifies: [Host of the Hereafter]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Host of the Hereafter, { card: Grizzly Bears, counters: { "+1/+1": 1 } }, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Host of the Hereafter (P1)"
+  - pass_all
+expect:
+  counters: { Host of the Hereafter: { "+1/+1": 1 } }

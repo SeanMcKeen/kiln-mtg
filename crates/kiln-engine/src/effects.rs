@@ -5422,6 +5422,49 @@ impl Game {
                     self.remove_counters(id, *counter, n);
                 }
             }
+            // CR 122.1, 608.2h: the counters it has, or had as it left the
+            // battlefield (last known information).
+            Effect::PutItsCounters { from, to } => {
+                let from: Vec<ObjectId> = self.object_refs(&t.ctx, from).into_vec();
+                let mut kinds: Vec<(kiln_cards::ir::CounterKind, u32)> = Vec::new();
+                for src in from {
+                    let live: Vec<_> = self
+                        .counters
+                        .iter()
+                        .filter(|(o, _, n)| *o == src && *n > 0)
+                        .map(|(_, k, n)| (*k, *n))
+                        .collect();
+                    if live.is_empty() {
+                        kinds.extend(
+                            self.left_counters
+                                .iter()
+                                .filter(|(o, _, n)| *o == src && *n > 0)
+                                .map(|(_, k, n)| (*k, *n)),
+                        );
+                    } else {
+                        kinds.extend(live);
+                    }
+                }
+                for id in self.set_now(&t.ctx, to) {
+                    if !self.battlefield.contains(&id) {
+                        continue;
+                    }
+                    for (kind, n) in &kinds {
+                        // CR 616.1: as for "put N counters" above.
+                        let left = self.counter_replacements(id, *kind);
+                        if left.iter().any(|r| r.4) && left.iter().any(|r| !r.4) {
+                            t.frames.push(Frame::CounterOrder {
+                                id,
+                                kind: *kind,
+                                n: *n,
+                                left,
+                            });
+                        } else {
+                            self.add_counters(id, *kind, *n);
+                        }
+                    }
+                }
+            }
             // CR 111.10j–r, 303.4i: a Role is created attached; with no
             // creature to enchant it isn't created. Several Roles from
             // token replacements leave only the newest (CR 704.5y), so
@@ -6221,6 +6264,14 @@ impl Game {
                 attacked_you,
             } => self.in_window(ctx.controller, *window, *whose, *attacked_you),
             Condition::HadNoCounters(k) => self.had_no_counters(ctx.source, *k),
+            Condition::ItHadCounters => {
+                let id = ctx.triggering_object.unwrap_or(ctx.source);
+                self.counters.iter().any(|(o, _, n)| *o == id && *n > 0)
+                    || self
+                        .left_counters
+                        .iter()
+                        .any(|(o, _, n)| *o == id && *n > 0)
+            }
             Condition::YourTurnNumberAtMost(n) => {
                 self.turn.active == ctx.controller && self.player(ctx.controller).turns_taken <= *n
             }

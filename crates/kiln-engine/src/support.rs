@@ -977,6 +977,10 @@ fn effect(e: &Effect) -> Check {
             player(controller)?;
             quantity(size)
         }
+        Effect::PutItsCounters { from, to } => {
+            set(&ObjectSet::One(from.clone()))?;
+            set(to)
+        }
         Effect::PutCounters { what, amount, .. } | Effect::RemoveCounters { what, amount, .. } => {
             set(what)?;
             quantity(amount)
@@ -1447,6 +1451,7 @@ fn condition(c: &Condition) -> Check {
         | Condition::Window { .. }
         | Condition::YourTurnNumberAtMost(_)
         | Condition::HadNoCounters(_)
+        | Condition::ItHadCounters
         | Condition::Bargained
         | Condition::GiftPromised
         | Condition::TriggeringPlayersTurn

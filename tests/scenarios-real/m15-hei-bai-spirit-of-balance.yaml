@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Hei Bai, Spirit of Balance: when it leaves the battlefield, put its counters on target creature you control (CR 122.1)"
+cr: ["122.1", "608.2h"]
+verifies: ["Hei Bai, Spirit of Balance"]
+players:
+  - hand: [Unsummon]
+    battlefield: [{ card: "Hei Bai, Spirit of Balance", counters: { "+1/+1": 2 } }, Grizzly Bears, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unsummon"
+  - choose: "Target Hei Bai, Spirit of Balance (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 2 } }

@@ -2256,6 +2256,13 @@ pub enum Effect {
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         that: bool,
     },
+    /// "Put its counters on [objects]" (Star Pupil): as many of each kind
+    /// of counter as `from` has, or had as it last existed on the
+    /// battlefield (CR 122.1, 608.2h).
+    PutItsCounters {
+        from: ObjectRef,
+        to: ObjectSet,
+    },
     /// "Put N [kind] counters on [objects]" (CR 122.1, 122.6).
     PutCounters {
         what: ObjectSet,
@@ -4061,6 +4068,9 @@ pub enum Condition {
     /// "if it had no [counters] on it": this object, as it last existed
     /// (CR 603.10a, 702.79a, 702.93a).
     HadNoCounters(CounterKind),
+    /// "if it had counters on it": the triggering object (else this one)
+    /// has, or had as it last existed, a counter of any kind (CR 603.10a).
+    ItHadCounters,
 }
 
 /// Parts of a cost (CR 118).

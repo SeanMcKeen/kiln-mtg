@@ -9454,6 +9454,29 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             amount: Quantity::Fixed(1),
         });
     }
+    // "put its counters on target creature you control" (Star Pupil; CR
+    // 122.1): "its" is what "it" would be here.
+    let mut its = *c;
+    if its.lit("put its counters on ") {
+        let mut q = Cur::new("put a +1/+1 counter on it");
+        if let Some(Effect::PutCounters {
+            what: ObjectSet::One(from),
+            ..
+        }) = clause(&mut q, ctx)
+            && q.s.is_empty()
+            && let Some(to) = objects(&mut its, ctx)
+        {
+            // "Whenever ~ or another creature you control dies, … put its
+            // counters …" (Host of the Hereafter): the creature that died.
+            let from = if ctx.about_either {
+                ObjectRef::Triggering
+            } else {
+                from
+            };
+            *c = its;
+            return Some(Effect::PutItsCounters { from, to });
+        }
+    }
     // "it endures 2" (CR 701.63a): its controller creates an N/N white
     // Spirit token unless they put N +1/+1 counters on it.
     let mut end = *c;
@@ -16175,6 +16198,8 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
         "you attacked this turn" | "you attacked with a creature this turn" => {
             return Some(Condition::YouAttackedThisTurn);
         }
+        // CR 603.10a (Buzzard-Wasp Colony).
+        "it had counters on it" => return Some(Condition::ItHadCounters),
         // CR 111.1 (Idol of Oblivion).
         "you created a token this turn" => return Some(Condition::CreatedTokenThisTurn),
         "~ is untapped" => return Some(Condition::Not(Box::new(Condition::ThisTapped))),
