@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Goblin Spymaster: at the beginning of each opponent's end step, that player creates a 1/1 Goblin (CR 603.2)"
+cr: ["603.2", "111.2"]
+verifies: [Goblin Spymaster]
+players:
+  - battlefield: [Goblin Spymaster]
+  - {}
+turn: { number: 2, active: P2, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Goblin Token] }

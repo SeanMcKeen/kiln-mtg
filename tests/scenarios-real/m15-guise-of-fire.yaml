@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Guise of Fire: the enchanted creature attacks each combat if able (CR 508.1d)"
+cr: ["508.1d", "303.4"]
+verifies: [Guise of Fire]
+players:
+  - hand: ["Guise of Fire"]
+    battlefield: [Grizzly Bears, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Guise of Fire"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Grizzly Bears doesn't attack"], options_include: ["Grizzly Bears attacks P2"] } }
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Mountain, "Guise of Fire"] }

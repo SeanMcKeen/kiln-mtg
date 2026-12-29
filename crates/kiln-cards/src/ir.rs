@@ -481,6 +481,9 @@ pub enum Keyword {
     CanBlockAdditional,
     /// "This creature can block any number of creatures" (CR 509.1a).
     CanBlockAnyNumber,
+    /// "Attacks each combat if able", granted by another permanent (an
+    /// attacking requirement, CR 508.1d; Furor of the Bitten).
+    AttacksEachCombat,
     /// Riot (CR 702.136a): it may enter with an additional +1/+1 counter;
     /// if it doesn't, it gains haste.
     Riot,

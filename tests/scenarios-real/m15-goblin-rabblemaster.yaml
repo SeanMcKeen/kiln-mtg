@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Goblin Rabblemaster: other Goblin creatures you control attack each combat if able (CR 508.1d)"
+cr: ["508.1d"]
+verifies: [Goblin Rabblemaster]
+players:
+  - battlefield: [Goblin Rabblemaster, Raging Goblin]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, options_include: ["Goblin Rabblemaster doesn't attack"] } }
+  - choose: "Goblin Rabblemaster doesn't attack"
+  - check: { decision: { player: P1, options_exclude: ["Raging Goblin doesn't attack"], options_include: ["Raging Goblin attacks P2"] } }
+expect:
+  life: { P2: 20 }

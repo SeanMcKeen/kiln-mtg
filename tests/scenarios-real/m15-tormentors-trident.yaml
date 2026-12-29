@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tormentor's Trident: equipped creature gets +3/+0 and attacks each combat if able (CR 508.1d)"
+cr: ["508.1d", "702.6a"]
+verifies: ["Tormentor's Trident"]
+players:
+  - battlefield: ["Tormentor's Trident", Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tormentor's Trident ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Grizzly Bears doesn't attack"], options_include: ["Grizzly Bears attacks P2"] } }
+expect:
+  pt: { Grizzly Bears: [5, 2] }

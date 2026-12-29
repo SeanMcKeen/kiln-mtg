@@ -16,7 +16,7 @@ use crate::card::{CardDef, Keywords, is_mana_ability};
 use crate::effects::simple_mana;
 
 /// Keywords whose rules the engine implements.
-pub(crate) const IMPLEMENTED_KEYWORDS: [Keywords; 33] = [
+pub(crate) const IMPLEMENTED_KEYWORDS: [Keywords; 34] = [
     Keywords::INFECT,
     Keywords::WITHER,
     Keywords::FLASH,
@@ -45,6 +45,7 @@ pub(crate) const IMPLEMENTED_KEYWORDS: [Keywords; 33] = [
     Keywords::CAN_BLOCK_ONLY_FLYING,
     Keywords::CAN_BLOCK_ADDITIONAL,
     Keywords::CAN_BLOCK_ANY_NUMBER,
+    Keywords::ATTACKS_EACH_COMBAT,
     Keywords::LANDWALK[0],
     Keywords::LANDWALK[1],
     Keywords::LANDWALK[2],

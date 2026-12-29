@@ -150,6 +150,8 @@ impl Keywords {
     pub const CAN_BLOCK_ADDITIONAL: Keywords = Keywords(1 << 36);
     /// CR 509.1a: "can block any number of creatures".
     pub const CAN_BLOCK_ANY_NUMBER: Keywords = Keywords(1 << 37);
+    /// CR 508.1d: "attacks each combat if able" (granted).
+    pub const ATTACKS_EACH_COMBAT: Keywords = Keywords(1 << 38);
     /// CR 702.90
     pub const INFECT: Keywords = Keywords(1 << 34);
     /// CR 702.80
@@ -163,7 +165,7 @@ impl Keywords {
         Keywords(1 << 33),
     ];
 
-    const NAMES: [(&'static str, Keywords); 33] = [
+    const NAMES: [(&'static str, Keywords); 34] = [
         ("infect", Self::INFECT),
         ("wither", Self::WITHER),
         ("deathtouch", Self::DEATHTOUCH),
@@ -201,6 +203,7 @@ impl Keywords {
             "can block any number of creatures",
             Self::CAN_BLOCK_ANY_NUMBER,
         ),
+        ("attacks each combat if able", Self::ATTACKS_EACH_COMBAT),
         ("plainswalk", Self::LANDWALK[0]),
         ("islandwalk", Self::LANDWALK[1]),
         ("swampwalk", Self::LANDWALK[2]),
@@ -266,6 +269,7 @@ impl Keywords {
             K::CanBlockOnlyFlying => Self::CAN_BLOCK_ONLY_FLYING,
             K::CanBlockAdditional => Self::CAN_BLOCK_ADDITIONAL,
             K::CanBlockAnyNumber => Self::CAN_BLOCK_ANY_NUMBER,
+            K::AttacksEachCombat => Self::ATTACKS_EACH_COMBAT,
             K::Landwalk(t) => {
                 let i = LANDWALK_TYPES
                     .iter()
@@ -315,6 +319,7 @@ impl Keywords {
             (Self::CAN_BLOCK_ONLY_FLYING, K::CanBlockOnlyFlying),
             (Self::CAN_BLOCK_ADDITIONAL, K::CanBlockAdditional),
             (Self::CAN_BLOCK_ANY_NUMBER, K::CanBlockAnyNumber),
+            (Self::ATTACKS_EACH_COMBAT, K::AttacksEachCombat),
         ];
         if let Some(i) = Self::LANDWALK.iter().position(|b| *b == self) {
             return Some(K::Landwalk(LANDWALK_TYPES[i].into()));

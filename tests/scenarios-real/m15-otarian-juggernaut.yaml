@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Otarian Juggernaut: with seven cards in your graveyard, it gets +3/+0 and attacks each combat if able (CR 508.1d)"
+cr: ["508.1d", "604.2"]
+verifies: [Otarian Juggernaut]
+players:
+  - battlefield: [Otarian Juggernaut]
+    graveyard: [Island, Island, Island, Island, Island, Island, Island]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Otarian Juggernaut doesn't attack"], options_include: ["Otarian Juggernaut attacks P2"] } }
+expect:
+  pt: { Otarian Juggernaut: [5, 3] }

@@ -14171,7 +14171,11 @@ fn static_line(line: &str) -> Option<Ability> {
                 RuleMod::NoNoncreatureFromGraveyardOrExile,
             ));
         }
-        "you control enchanted creature" => {
+        "you control enchanted creature"
+        | "you control enchanted permanent"
+        | "you control enchanted land"
+        | "you control enchanted artifact"
+        | "you control enchanted artifact creature" => {
             return fixed(StaticEffect::Rule(RuleMod::ControlEnchanted));
         }
         // CR 614.12: choices made as the permanent enters.
@@ -15036,6 +15040,15 @@ fn static_line(line: &str) -> Option<Ability> {
         for (phrase, keyword) in [
             (" and can't be blocked", Keyword::CantBeBlocked),
             (" and can't block", Keyword::CantBlock),
+            // Furor of the Bitten (CR 508.1d).
+            (
+                " and attacks each combat if able",
+                Keyword::AttacksEachCombat,
+            ),
+            (
+                " and attack each combat if able",
+                Keyword::AttacksEachCombat,
+            ),
         ] {
             let mut probe = c;
             if probe.lit(phrase) && probe.done() {
@@ -15090,6 +15103,15 @@ fn static_line(line: &str) -> Option<Ability> {
         (
             " can block any number of creatures",
             vec![Keyword::CanBlockAnyNumber],
+        ),
+        // "enchanted creature attacks each combat if able" (CR 508.1d).
+        (
+            " attacks each combat if able",
+            vec![Keyword::AttacksEachCombat],
+        ),
+        (
+            " attack each combat if able",
+            vec![Keyword::AttacksEachCombat],
         ),
     ] {
         // "... can't be blocked and has shroud" (Whispersilk Cloak).

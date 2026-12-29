@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Angler Turtle: creatures your opponents control attack each combat if able (CR 508.1d)"
+cr: ["508.1d"]
+verifies: [Angler Turtle]
+players:
+  - battlefield: [Angler Turtle]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - check: { decision: { player: P2, options_exclude: ["Hill Giant doesn't attack"], options_include: ["Hill Giant attacks P1"] } }
+expect:
+  life: { P1: 20 }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Mogis's Warhound: it attacks each combat if able (CR 508.1d)"
+cr: ["508.1d"]
+verifies: ["Mogis's Warhound"]
+players:
+  - battlefield: ["Mogis's Warhound"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Mogis's Warhound doesn't attack"], options_include: ["Mogis's Warhound attacks P2"] } }
+expect:
+  life: { P2: 20 }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Warmonger Hellkite: all creatures attack each combat if able (CR 508.1d)"
+cr: ["508.1d"]
+verifies: [Warmonger Hellkite]
+players:
+  - battlefield: [Warmonger Hellkite, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Warmonger Hellkite doesn't attack"], options_include: ["Warmonger Hellkite attacks P2"] } }
+  - choose: "Warmonger Hellkite attacks P2"
+  - check: { decision: { player: P1, options_exclude: ["Grizzly Bears doesn't attack"], options_include: ["Grizzly Bears attacks P2"] } }
+expect:
+  life: { P2: 20 }

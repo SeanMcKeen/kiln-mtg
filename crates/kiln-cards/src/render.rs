@@ -53,6 +53,15 @@ pub fn canonical(text: &str) -> Vec<String> {
         "whenever you cycle or discard a card",
         "whenever you discard a card",
     );
+    // "You control enchanted permanent/land/artifact" (Confiscate, Annex) is
+    // control of whatever the Aura is attached to; its enchant line names
+    // the kind (CR 303.4e).
+    for kind in ["artifact creature", "permanent", "land", "artifact"] {
+        lower = lower.replace(
+            &format!("you control enchanted {kind}"),
+            "you control enchanted creature",
+        );
+    }
     // "reveal those cards" (Cultivate) is "reveal them" (Troop of Ponies).
     lower = lower.replace(", reveal those cards,", ", reveal them,");
     // "As long as ~ is untapped, [static]" (K-9, Mark I) means "[static] as
@@ -1528,6 +1537,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::CanBlockOnlyFlying => "~ can block only creatures with flying".into(),
         Keyword::CanBlockAdditional => "~ can block an additional creature each combat".into(),
         Keyword::CanBlockAnyNumber => "~ can block any number of creatures".into(),
+        Keyword::AttacksEachCombat => "~ attacks each combat if able".into(),
         Keyword::Fear => "fear".into(),
         Keyword::Exalted => "exalted".into(),
         Keyword::BattleCry => "battle cry".into(),
@@ -7560,7 +7570,8 @@ fn static_effect(s: &StaticEffect) -> String {
                 | Keyword::CantBlock
                 | Keyword::CantAttack
                 | Keyword::CanBlockAdditional
-                | Keyword::CanBlockAnyNumber),
+                | Keyword::CanBlockAnyNumber
+                | Keyword::AttacksEachCombat),
         } => format!(
             "{} {}",
             filter_phrase(affected, true),
@@ -7708,16 +7719,15 @@ fn static_effect(s: &StaticEffect) -> String {
                 },
                 StaticEffect::Grant {
                     affected: b,
-                    keyword: k @ (Keyword::CantBlock | Keyword::CantBeBlocked),
+                    keyword:
+                        k @ (Keyword::CantBlock
+                        | Keyword::CantBeBlocked
+                        | Keyword::AttacksEachCombat),
                 },
             ] if affected == b => format!(
                 "{} get {power:+}/{toughness:+} and {}",
                 filter_phrase(affected, true),
-                if *k == Keyword::CantBlock {
-                    "can't block"
-                } else {
-                    "can't be blocked"
-                }
+                keyword(k).trim_start_matches("~ ")
             ),
             [
                 StaticEffect::Pump {

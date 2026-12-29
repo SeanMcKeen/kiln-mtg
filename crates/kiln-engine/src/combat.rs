@@ -132,6 +132,9 @@ impl Game {
                 .map(|x| x.1)
                 .collect();
             let must = must
+                || self
+                    .keywords(creature)
+                    .has(crate::card::Keywords::ATTACKS_EACH_COMBAT)
                 || !goaders.is_empty()
                 || self.must_attack_any.contains(&creature)
                 || self.must_attack_combat.contains(&creature);

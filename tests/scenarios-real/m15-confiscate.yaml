@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Confiscate: you control the enchanted permanent (CR 303.4e)"
+cr: ["303.4e", "613.1b"]
+verifies: [Confiscate]
+players:
+  - hand: ["Confiscate"]
+    battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Confiscate"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, "Confiscate", Hill Giant], P2.battlefield: [] }
