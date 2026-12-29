@@ -1465,6 +1465,8 @@ fn condition(c: &Condition) -> Check {
         | Condition::ThisAttacking
         | Condition::UnusedThisTurn
         | Condition::YouAttackedThisTurn
+        | Condition::AttackedWithAtLeast(_)
+        | Condition::CreatedTokenThisTurn
         | Condition::Kicked
         | Condition::Awakened
         | Condition::CastWhenSorceryCouldnt

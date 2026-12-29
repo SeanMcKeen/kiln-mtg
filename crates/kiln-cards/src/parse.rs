@@ -16029,12 +16029,24 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
             return Some(died(creature(), n));
         }
     }
+    // "if you attacked with two or more creatures this turn" (Minas
+    // Tirith; CR 508.1).
+    if let Some(n) = text
+        .strip_prefix("you attacked with ")
+        .and_then(|r| r.strip_suffix(" or more creatures this turn"))
+        .and_then(|n| Cur::new(n).number())
+        .and_then(|n| u32::try_from(n).ok())
+    {
+        return Some(Condition::AttackedWithAtLeast(n));
+    }
     // "if ~ is untapped" (Howling Mine; CR 603.4).
     match text {
         // Raid (CR 207.2c).
         "you attacked this turn" | "you attacked with a creature this turn" => {
             return Some(Condition::YouAttackedThisTurn);
         }
+        // CR 111.1 (Idol of Oblivion).
+        "you created a token this turn" => return Some(Condition::CreatedTokenThisTurn),
         "~ is untapped" => return Some(Condition::Not(Box::new(Condition::ThisTapped))),
         "~ is tapped" => return Some(Condition::ThisTapped),
         "~ entered this turn" => return Some(Condition::ThisEnteredThisTurn),

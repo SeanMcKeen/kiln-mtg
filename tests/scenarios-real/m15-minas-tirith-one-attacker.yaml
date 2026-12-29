@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Minas Tirith: with one attacker, its draw ability can't be activated (CR 602.5b)"
+cr: ["602.5b", "508.1"]
+verifies: [Minas Tirith]
+players:
+  - battlefield: [Minas Tirith, Grizzly Bears, Savannah Lions, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Activate Minas Tirith ability 3"] } }
+expect:
+  life: { P2: 18 }

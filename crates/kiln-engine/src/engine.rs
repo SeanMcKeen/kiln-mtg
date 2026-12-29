@@ -480,6 +480,12 @@ pub struct Game {
     /// Players who attacked with one or more creatures this turn (raid,
     /// CR 207.2c).
     pub(crate) attacked_this_turn: Vec<PlayerId>,
+    /// (player, creatures they attacked with this turn), when a card asks
+    /// (Minas Tirith; CR 508.1).
+    pub(crate) attackers_this_turn: Vec<(PlayerId, u32)>,
+    /// Players who created a token this turn, when a card asks (Idol of
+    /// Oblivion; CR 111.1).
+    pub(crate) tokens_created_this_turn: Vec<PlayerId>,
     /// (source, creature) pairs: the source dealt the creature damage this
     /// turn (Sengir Vampire; CR 120.1). Only kept when a card asks.
     pub(crate) damaged_by: Vec<(ObjectId, ObjectId)>,
@@ -793,6 +799,8 @@ impl Game {
             class_levels: Vec::new(),
             tapped_this_turn: Vec::new(),
             attacked_this_turn: Vec::new(),
+            attackers_this_turn: Vec::new(),
+            tokens_created_this_turn: Vec::new(),
             damaged_by: Vec::new(),
             protectors: Vec::new(),
             encoded: Vec::new(),
@@ -1356,6 +1364,12 @@ impl Game {
         }
         if !self.attacked_this_turn.is_empty() {
             self.attacked_this_turn.hash(&mut h);
+        }
+        if !self.attackers_this_turn.is_empty() {
+            self.attackers_this_turn.hash(&mut h);
+        }
+        if !self.tokens_created_this_turn.is_empty() {
+            self.tokens_created_this_turn.hash(&mut h);
         }
         if !self.protectors.is_empty() {
             self.protectors.hash(&mut h);
@@ -3689,6 +3703,8 @@ impl Game {
         self.entered_this_turn.clear();
         self.tapped_this_turn.clear();
         self.attacked_this_turn.clear();
+        self.attackers_this_turn.clear();
+        self.tokens_created_this_turn.clear();
         self.damaged_by.clear();
         self.triggered_this_turn.clear();
         self.resolved_this_turn.clear();

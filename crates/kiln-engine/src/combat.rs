@@ -335,6 +335,15 @@ impl Game {
             {
                 self.attacked_this_turn.push(o.controller);
             }
+            // CR 508.1: how many creatures each player attacked with.
+            if self.pool.tracks_attacked()
+                && let Some(c) = self.obj(id).map(|o| o.controller)
+            {
+                match self.attackers_this_turn.iter_mut().find(|(p, _)| *p == c) {
+                    Some((_, n)) => *n += 1,
+                    None => self.attackers_this_turn.push((c, 1)),
+                }
+            }
         }
         // Each player attacked by one or more creatures (once, CR 508.1).
         let mut attacked: Vec<PlayerId> = Vec::new();

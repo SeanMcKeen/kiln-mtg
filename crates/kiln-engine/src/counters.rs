@@ -383,6 +383,12 @@ impl Game {
             // Logging can run trigger checks that read (and cache) the
             // layers, so each token bumps the epoch once it exists.
             self.bump_layers();
+            // CR 111.1: "if you created a token this turn" (the player
+            // whose effect made it, its owner here).
+            if self.pool.tracks_tokens_created() && !self.tokens_created_this_turn.contains(&owner)
+            {
+                self.tokens_created_this_turn.push(owner);
+            }
             self.log(Event::TokenCreated {
                 player: owner,
                 object: id,

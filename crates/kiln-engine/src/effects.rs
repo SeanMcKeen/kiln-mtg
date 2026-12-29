@@ -6386,6 +6386,13 @@ impl Game {
                 .find(|(k, _)| k == name)
                 .is_some_and(|(_, ids)| ids.iter().any(|id| self.matches_card(ctx, *id, filter))),
             Condition::YouAttackedThisTurn => self.attacked_this_turn.contains(&ctx.controller),
+            Condition::AttackedWithAtLeast(n) => self
+                .attackers_this_turn
+                .iter()
+                .any(|(p, k)| *p == ctx.controller && k >= n),
+            Condition::CreatedTokenThisTurn => {
+                self.tokens_created_this_turn.contains(&ctx.controller)
+            }
             Condition::UnusedThisTurn => !self
                 .activated_this_turn
                 .contains(&(ctx.source, ctx.ability.ability)),

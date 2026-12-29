@@ -2271,6 +2271,7 @@ pub struct CardPool {
     /// the players who attacked.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     tracks_attacked: bool,
+    tracks_tokens_created: bool,
     tracks_damaged_by: bool,
     /// Some definition asks whether this is the turn's first combat phase
     /// (Raph & Leo): games count the combat phases that ended.
@@ -5349,7 +5350,12 @@ impl CardPool {
                 })
         });
         self.tracks_attacked |= def.abilities.iter().any(|a| {
-            serde_json::to_string(a).is_ok_and(|j| j.contains("\"you_attacked_this_turn\""))
+            serde_json::to_string(a).is_ok_and(|j| {
+                j.contains("\"you_attacked_this_turn\"") || j.contains("\"attacked_with_at_least\"")
+            })
+        });
+        self.tracks_tokens_created |= def.abilities.iter().any(|a| {
+            serde_json::to_string(a).is_ok_and(|j| j.contains("\"created_token_this_turn\""))
         });
         self.tracks_damaged_by |= def.abilities.iter().any(|a| {
             serde_json::to_string(a).is_ok_and(|j| {
@@ -5542,6 +5548,11 @@ impl CardPool {
     /// Whether games keep the players who attacked this turn; see the field.
     pub fn tracks_attacked(&self) -> bool {
         self.tracks_attacked
+    }
+
+    /// Whether some card asks if a player created a token this turn.
+    pub fn tracks_tokens_created(&self) -> bool {
+        self.tracks_tokens_created
     }
 
     /// Whether some card asks which creatures a source dealt damage to this turn.

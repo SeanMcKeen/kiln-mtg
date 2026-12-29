@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Idol of Oblivion: {T}: draw a card, only if you created a token this turn (CR 602.5b)"
+cr: ["602.5b", "111.1"]
+verifies: [Idol of Oblivion]
+players:
+  - hand: [Raise the Alarm]
+    battlefield: [Idol of Oblivion, Plains, Test Wastes]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Activate Idol of Oblivion ability 1"] } }
+  - choose: "Cast Raise the Alarm"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Activate Idol of Oblivion ability 1"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

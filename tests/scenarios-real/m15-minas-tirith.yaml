@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Minas Tirith: {1}{W}, {T}: draw a card, only if you attacked with two or more creatures this turn (CR 602.5b)"
+cr: ["602.5b", "508.1"]
+verifies: [Minas Tirith]
+players:
+  - battlefield: [Minas Tirith, Grizzly Bears, Savannah Lions, Plains, Test Wastes]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Activate Minas Tirith ability 3"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }
+  life: { P2: 16 }

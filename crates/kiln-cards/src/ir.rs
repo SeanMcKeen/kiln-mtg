@@ -3959,6 +3959,11 @@ pub enum Condition {
     /// "If you attacked this turn" (raid): its controller attacked with one
     /// or more creatures this turn (CR 207.2c, 508.1).
     YouAttackedThisTurn,
+    /// "if you attacked with two or more creatures this turn" (Minas
+    /// Tirith; CR 508.1).
+    AttackedWithAtLeast(u32),
+    /// "if you created a token this turn" (Idol of Oblivion; CR 111.1).
+    CreatedTokenThisTurn,
     /// "As long as this is attached to a creature" (The Reality Chip).
     ThisAttached,
     /// "if ... this one [is] unpaired" (soulbond, CR 702.95a).

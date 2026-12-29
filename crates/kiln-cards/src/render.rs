@@ -7388,6 +7388,11 @@ fn activation_phrase(c: &Condition) -> String {
     }
     match c {
         Condition::YouAttackedThisTurn => "you attacked this turn".into(),
+        Condition::AttackedWithAtLeast(n) => format!(
+            "you attacked with {} or more creatures this turn",
+            number_word(*n)
+        ),
+        Condition::CreatedTokenThisTurn => "you created a token this turn".into(),
         // "you control an Urza's Mine and an Urza's Power-Plant".
         Condition::All(v)
             if v.len() == 2
