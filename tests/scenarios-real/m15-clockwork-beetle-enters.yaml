@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Clockwork Beetle: it enters with two +1/+1 counters (CR 122.6)"
+cr: ["122.6"]
+verifies: [Clockwork Beetle]
+players:
+  - battlefield: [Plains]
+    hand: [Clockwork Beetle]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Clockwork Beetle"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  counters: { Clockwork Beetle: { "+1/+1": 2 } }

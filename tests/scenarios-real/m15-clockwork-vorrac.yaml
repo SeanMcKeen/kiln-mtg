@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Clockwork Vorrac: after it attacks, it loses a +1/+1 counter at end of combat (CR 511.2)"
+cr: ["511.2", "603.7a", "122.1"]
+verifies: [Clockwork Vorrac]
+players:
+  - battlefield: [{ card: Clockwork Vorrac, counters: { "+1/+1": 4 } }]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Clockwork Vorrac attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }
+expect:
+  counters: { Clockwork Vorrac: { "+1/+1": 3 } }
+  life: { P2: 16 }

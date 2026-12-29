@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crown of Skemfar: {2}{G}: return it from your graveyard to your hand (CR 602.2)"
+cr: ["602.2"]
+verifies: [Crown of Skemfar]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    graveyard: [Crown of Skemfar]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Crown of Skemfar ability 4"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Crown of Skemfar] }

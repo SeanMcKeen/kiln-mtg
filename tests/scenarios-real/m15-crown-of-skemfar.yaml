@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Crown of Skemfar: it gets +1/+1 for each Elf you control (CR 613.4c)"
+cr: ["613.4c", "613.1f", "303.4a"]
+verifies: [Crown of Skemfar]
+players:
+  - battlefield: [Forest, Forest, Forest, Forest, Llanowar Elves, Elvish Mystic]
+    hand: [Crown of Skemfar]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crown of Skemfar"
+  - choose: "Target Llanowar Elves (P1)"
+  - choose: "Pay with Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  pt: { Llanowar Elves: [3, 3] }

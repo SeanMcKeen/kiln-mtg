@@ -2074,6 +2074,20 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
     if let Some(a) = static_line(line) {
         return Some(LineIr::Abilities(vec![a]));
     }
+    // "equipped creature gets +1/+1 for each charge counter on ~ and has
+    // vigilance" (Ethereal Armor): the counted pump (CR 613.4c) and the
+    // keywords (CR 613.1f), two statics with the same subject.
+    for subject in ["enchanted creature ", "equipped creature "] {
+        if let Some(rest) = line.trim_end_matches('.').strip_prefix(subject)
+            && let Some((pump, keywords)) = rest.split_once(" and has ")
+            && pump.starts_with("gets ")
+            && pump.contains(" for each ")
+            && let Some(a) = static_line(&format!("{subject}{pump}"))
+            && let Some(b) = static_line(&format!("{subject}has {keywords}"))
+        {
+            return Some(LineIr::Abilities(vec![a, b]));
+        }
+    }
     // "This land enters tapped. As it enters, choose a color.": a static
     // ability followed by another ability on the same line.
     if !is_spell && let Some((first, rest)) = line.split_once(". ") {
@@ -8183,6 +8197,31 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     // "[effect] at end of combat" (CR 511.2): a delayed trigger.
     if let Some(head) = c.s.strip_suffix(" at end of combat") {
+        // "whenever ~ attacks or blocks, remove a +1/+1 counter from it at
+        // end of combat" (Clockwork Beetle): "it" is ~.
+        let mut p = Cur::new(head);
+        if p.lit("remove a ")
+            && let Some(counter) = counter_kind(&mut p)
+            && (p.s == " counter from ~"
+                || (p.s == " counter from it"
+                    && ctx.trigger
+                    && !ctx.about_other
+                    && !ctx.attached_it))
+        {
+            c.s = "";
+            return Some(Effect::Delayed {
+                at: Trigger::BeginningOf {
+                    step: StepName::EndOfCombat,
+                    whose: PlayerRel::Any,
+                },
+                effect: Box::new(Effect::RemoveCounters {
+                    what: ObjectSet::One(ObjectRef::This),
+                    counter,
+                    amount: Quantity::Fixed(1),
+                }),
+                about: None,
+            });
+        }
         let mut p = Cur::new(head);
         if let Some(e) = clause(&mut p, ctx)
             && p.done()

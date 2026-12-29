@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Armored Ascension: and it has flying, so a ground creature can't block it (CR 613.1f)"
+cr: ["613.4c", "613.1f", "303.4a"]
+verifies: [Armored Ascension]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Grizzly Bears]
+    hand: [Armored Ascension]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Armored Ascension"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }
+expect:
+  life: { P2: 14 }
+  zones: { P2.battlefield: [Hill Giant] }

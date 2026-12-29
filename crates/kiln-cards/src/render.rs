@@ -254,6 +254,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         ),
         (" from ~ and sacrifice it", " from ~, sacrifice ~"),
         ("add an additional {", "add {"),
+        (
+            " counter from it at end of combat",
+            " counter from ~ at end of combat",
+        ),
         ("its controller adds an additional ", "that player adds "),
         (", they lose ", ", that player loses "),
         (", they get ", ", that player gets "),
@@ -845,6 +849,30 @@ pub fn render_abilities(abilities: &[Ability]) -> String {
             lines.remove(i + 1);
         }
         i += 1;
+    }
+    // "equipped creature gets +1/+1 for each … and has vigilance": one line.
+    let mut i = 1;
+    while i < lines.len() {
+        let merged = ["enchanted creature ", "equipped creature "]
+            .iter()
+            .find_map(|subject| {
+                let tail = lines[i].strip_prefix(subject)?;
+                let (verb, rest) = tail
+                    .strip_prefix("has ")
+                    .map(|r| ("has", r))
+                    .or_else(|| tail.strip_prefix("have ").map(|r| ("have", r)))?;
+                let prev = &lines[i - 1];
+                let pump = prev.strip_prefix(subject)?;
+                ((pump.starts_with("gets ") || pump.starts_with("get "))
+                    && pump.contains(" for each "))
+                .then(|| format!("{prev} and {verb} {rest}"))
+            });
+        if let Some(m) = merged {
+            lines[i - 1] = m;
+            lines.remove(i);
+        } else {
+            i += 1;
+        }
     }
     for l in &mut lines {
         if l == "~ can't attack, ~ can't block" {

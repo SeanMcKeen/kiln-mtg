@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ethereal Armor: it gets +1/+1 for each enchantment you control (CR 613.4c)"
+cr: ["613.4c", "613.1f", "303.4a"]
+verifies: [Ethereal Armor]
+players:
+  - battlefield: [Plains, Grizzly Bears, Glorious Anthem]
+    hand: [Ethereal Armor]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ethereal Armor"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

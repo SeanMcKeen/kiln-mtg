@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Claws of Valakut: it gets +1/+0 for each Mountain you control (CR 613.4c)"
+cr: ["613.4c", "613.1f", "303.4a"]
+verifies: [Claws of Valakut]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Grizzly Bears]
+    hand: [Claws of Valakut]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Claws of Valakut"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 2] }

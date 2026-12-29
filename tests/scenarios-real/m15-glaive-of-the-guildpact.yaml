@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Glaive of the Guildpact: equipped creature gets +1/+0 for each Gate you control (CR 613.4c)"
+cr: ["613.4c", "613.1f", "303.4a"]
+verifies: [Glaive of the Guildpact]
+players:
+  - battlefield: [Glaive of the Guildpact, Grizzly Bears, Basilisk Gate, Plains, Plains, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Glaive of the Guildpact ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }
