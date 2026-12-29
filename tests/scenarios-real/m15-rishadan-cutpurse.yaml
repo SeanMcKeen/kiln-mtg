@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rishadan Cutpurse: when it enters, each opponent sacrifices a permanent unless they pay {1}; this one pays (CR 118.12)"
+cr: ["118.12", "701.21a"]
+verifies: [Rishadan Cutpurse]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Rishadan Cutpurse]
+  - battlefield: [Swamp, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rishadan Cutpurse"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Pay" }
+  - { player: P2, choose: "Pay with Swamp" }
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Swamp, Grizzly Bears] }

@@ -5827,9 +5827,10 @@ impl Game {
                         }
                     }
                 }
-                // Angel's Grace: damage can't take this player below 1 life.
+                // Angel's Grace, Ali from Cairo: damage can't take this
+                // player below 1 life (CR 614.1a), from an effect or a static.
                 let amount = if self
-                    .has_player_rule(p, kiln_cards::ir::PlayerRuleKind::DamageCantReduceBelowOne)
+                    .player_has_rule(p, kiln_cards::ir::PlayerRuleKind::DamageCantReduceBelowOne)
                 {
                     let life = self.player(p).life;
                     u32::try_from((life - 1).max(0)).unwrap_or(0).min(amount)

@@ -3350,6 +3350,32 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
     if *e == crate::parse::damage_each_other_opponent() {
         return "~ deals that much damage to each other opponent".into();
     }
+    // "each opponent sacrifices a permanent of their choice unless they pay
+    // {1}" (Rishadan Cutpurse).
+    if let Effect::ForEachPlayer {
+        players,
+        effect: inner,
+    } = e
+        && let Effect::Unless {
+            payer: PlayerRef::Each,
+            cost,
+            effect: body,
+        } = &**inner
+        && matches!(
+            &**body,
+            Effect::Sacrifice {
+                who: PlayerRef::Each,
+                ..
+            }
+        )
+        && cost.iter().all(|p| matches!(p, CostPart::Mana(_)))
+    {
+        let each = Effect::ForEachPlayer {
+            players: *players,
+            effect: body.clone(),
+        };
+        return format!("{} unless they pay {}", effect(&each, t), costs(cost));
+    }
     // Snort.
     if let Effect::ForEachPlayer {
         players: PlayerRel::Any,
@@ -8923,6 +8949,10 @@ fn static_effect(s: &StaticEffect) -> String {
             "you may look at the top card of your library any time".into()
         }
         StaticEffect::Rule(RuleMod::ControlEnchanted) => "you control enchanted creature".into(),
+        StaticEffect::PlayerRule {
+            who: PlayerRel::You,
+            rule: PlayerRuleKind::DamageCantReduceBelowOne,
+        } => "damage that would reduce your life total to less than 1 reduces it to 1 instead".into(),
         StaticEffect::PlayerRule {
             who: PlayerRel::You,
             rule: PlayerRuleKind::AdditionalLands(n),

@@ -9427,6 +9427,18 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             && !f.this
         {
             probe.lit(" of their choice");
+            // "each opponent sacrifices a permanent of their choice unless
+            // they pay {1}" (Rishadan Cutpurse; CR 118.12): each chooses
+            // whether to pay.
+            let unless = match probe.s.strip_prefix(" unless they pay ") {
+                Some(cost) if each.is_some() => {
+                    let cost = cost_list(cost)
+                        .filter(|c| c.iter().all(|p| matches!(p, CostPart::Mana(_))))?;
+                    probe.s = "";
+                    Some(cost)
+                }
+                _ => None,
+            };
             *c = probe;
             let e = Effect::Sacrifice {
                 who: who.clone(),
@@ -9436,6 +9448,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                     filter: f,
                     count: Quantity::Fixed(n),
                 },
+            };
+            let e = match unless {
+                Some(cost) => Effect::Unless {
+                    payer: PlayerRef::Each,
+                    cost,
+                    effect: Box::new(e),
+                },
+                None => e,
             };
             return Some(match each {
                 Some(players) => Effect::ForEachPlayer {
@@ -15258,6 +15278,13 @@ fn static_line(line: &str) -> Option<Ability> {
             return fixed(StaticEffect::PlayerRule {
                 who: PlayerRel::You,
                 rule: PlayerRuleKind::PlayLandsFromGraveyard,
+            });
+        }
+        // Ali from Cairo (CR 614.1a).
+        "damage that would reduce your life total to less than 1 reduces it to 1 instead" => {
+            return fixed(StaticEffect::PlayerRule {
+                who: PlayerRel::You,
+                rule: PlayerRuleKind::DamageCantReduceBelowOne,
             });
         }
         "you have no maximum hand size" => {

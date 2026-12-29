@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Rishadan Footpad: an opponent who doesn't pay sacrifices a permanent of their choice (CR 701.21a)"
+cr: ["118.12", "701.21a"]
+verifies: [Rishadan Footpad]
+players:
+  - battlefield: [Island, Island, Island, Island]
+    hand: [Rishadan Footpad]
+  - battlefield: [Swamp, Swamp, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rishadan Footpad"
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Don't pay" }
+  - { player: P2, choose: "Sacrifice Grizzly Bears (P2)" }
+  - pass_all
+expect:
+  zones: { P2.battlefield: [Swamp, Swamp], P2.graveyard: [Grizzly Bears] }

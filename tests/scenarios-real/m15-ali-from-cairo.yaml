@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ali from Cairo: damage that would reduce your life total below 1 reduces it to 1 instead (CR 614.1a)"
+cr: ["614.1a", "120.3a"]
+verifies: [Ali from Cairo]
+players:
+  - battlefield: [Ali from Cairo]
+    life: 3
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - { player: P1, choose: "Pass" }
+  - { player: P2, choose: "Cast Lightning Bolt" }
+  - { player: P2, choose: "Target P1" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - pass_all
+expect:
+  life: { P1: 1 }
