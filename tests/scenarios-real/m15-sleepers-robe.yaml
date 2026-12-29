@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Sleeper's Robe: the enchanted creature has fear; Hill Giant can't block it (CR 702.36b)"
+cr: ["702.36b", "509.1b"]
+verifies: ["Sleeper's Robe"]
+players:
+  - hand: ["Sleeper's Robe"]
+    battlefield: [Grizzly Bears, Island, Swamp]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sleeper's Robe"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }

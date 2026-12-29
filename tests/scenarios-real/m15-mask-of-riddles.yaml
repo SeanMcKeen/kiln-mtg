@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Mask of Riddles: equip; the equipped creature has fear; Hill Giant can't block it (CR 702.36b)"
+cr: ["702.36b", "509.1b"]
+verifies: [Mask of Riddles]
+players:
+  - battlefield: [Mask of Riddles, Grizzly Bears, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mask of Riddles ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }

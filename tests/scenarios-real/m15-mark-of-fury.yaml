@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Mark of Fury: the enchanted creature has haste; it attacks while summoning sick (CR 702.10b)"
+cr: ["702.10b", "302.6"]
+verifies: [Mark of Fury]
+players:
+  - hand: ["Mark of Fury"]
+    battlefield: [{ card: Grizzly Bears, sick: true }, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mark of Fury"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

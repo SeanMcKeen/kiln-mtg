@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Steely Resolve: choose a creature type; those creatures have shroud (CR 702.18a)"
+cr: ["702.18a", "115.1"]
+verifies: [Steely Resolve]
+players:
+  - hand: [Steely Resolve, Lightning Bolt]
+    battlefield: [Grizzly Bears, Forest, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Steely Resolve"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Choose Bear"
+  - choose: "Cast Lightning Bolt"
+  - check: { decision: { player: P1, options_exclude: ["Target Grizzly Bears (P1)"], options_include: ["Target P2"] } }
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 17 }

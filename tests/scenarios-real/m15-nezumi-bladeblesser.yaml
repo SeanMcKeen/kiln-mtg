@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nezumi Bladeblesser: with an enchantment it has menace; Hill Giant can't block it (CR 702.111b)"
+cr: ["702.111b", "509.1b"]
+verifies: [Nezumi Bladeblesser]
+players:
+  - battlefield: [Nezumi Bladeblesser, Think Tank]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Nezumi Bladeblesser attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P2: 20 }

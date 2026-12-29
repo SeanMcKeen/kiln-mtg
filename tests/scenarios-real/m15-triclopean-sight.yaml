@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Triclopean Sight: flash; when it enters, untap the enchanted creature; +1/+1 (CR 603.6a)"
+cr: ["603.6a", "303.4"]
+verifies: [Triclopean Sight]
+players:
+  - hand: [Triclopean Sight]
+    battlefield: [{ card: Grizzly Bears, tapped: true }, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Triclopean Sight"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }
+  pt: { Grizzly Bears: [3, 3] }

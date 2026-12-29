@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sun Quan, Lord of Wu: creatures you control have horsemanship; Hill Giant can't block it (CR 702.31b)"
+cr: ["702.31b", "509.1b"]
+verifies: ["Sun Quan, Lord of Wu"]
+players:
+  - battlefield: [Grizzly Bears, "Sun Quan, Lord of Wu"]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Sun Quan, Lord of Wu doesn't attack"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P2: 20 }

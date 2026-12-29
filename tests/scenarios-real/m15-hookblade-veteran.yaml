@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hookblade Veteran: during your turn it has flying; Hill Giant can't block it (CR 702.9b)"
+cr: ["702.9b", "509.1b"]
+verifies: [Hookblade Veteran]
+players:
+  - battlefield: [Hookblade Veteran]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Hookblade Veteran attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P2: 20 }

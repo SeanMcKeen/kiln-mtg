@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bellowing Tanglewurm: other green creatures you control have intimidate; Hill Giant can't block it (CR 702.13b)"
+cr: ["702.13b", "509.1b"]
+verifies: [Bellowing Tanglewurm]
+players:
+  - battlefield: [Grizzly Bears, Bellowing Tanglewurm]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Bellowing Tanglewurm doesn't attack"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P2: 20 }

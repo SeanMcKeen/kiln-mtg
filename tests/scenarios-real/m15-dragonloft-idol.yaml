@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Dragonloft Idol: while you control a Dragon it gets +1/+1 (CR 611.3a)"
+cr: ["611.3a", "613.4c"]
+verifies: [Dragonloft Idol]
+players:
+  - battlefield: [Dragonloft Idol, Mordant Dragon]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Dragonloft Idol: [4, 4] }

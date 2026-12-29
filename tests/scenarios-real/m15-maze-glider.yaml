@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Maze Glider: multicolored creatures you control have flying; Hill Giant can't block it (CR 702.9b)"
+cr: ["702.9b", "509.1b"]
+verifies: [Maze Glider]
+players:
+  - battlefield: [Feisty Spikeling, Maze Glider]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Feisty Spikeling attacks P2"
+  - choose: "Maze Glider doesn't attack"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P2: 20 }

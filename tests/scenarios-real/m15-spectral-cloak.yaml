@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Spectral Cloak: the enchanted creature has shroud while untapped (CR 702.18a)"
+cr: ["702.18a", "115.1"]
+verifies: [Spectral Cloak]
+players:
+  - hand: [Spectral Cloak, Lightning Bolt]
+    battlefield: [Grizzly Bears, Island, Island, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spectral Cloak"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Island"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - check: { decision: { player: P1, options_exclude: ["Target Grizzly Bears (P1)"], options_include: ["Target P2"] } }
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  life: { P2: 17 }

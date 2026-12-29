@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Illuminated Wings: the enchanted creature has flying; Hill Giant can't block it (CR 702.9b)"
+cr: ["702.9b", "509.1b"]
+verifies: [Illuminated Wings]
+players:
+  - hand: ["Illuminated Wings"]
+    battlefield: [Grizzly Bears, Island, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Illuminated Wings"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }

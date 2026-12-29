@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Rousing Read: when it enters, draw two cards, then discard a card; +1/+1 (CR 603.6a)"
+cr: ["603.6a", "303.4"]
+verifies: [Rousing Read]
+players:
+  - hand: [Rousing Read]
+    battlefield: [Grizzly Bears, Island, Test Wastes, Test Wastes]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rousing Read"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Discard Memnite"
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { P1.hand: [Island], P1.graveyard: [Memnite] }

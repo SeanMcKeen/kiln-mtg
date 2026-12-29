@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Sparring Collar: {R}{R}: attach it to target creature you control; it has first strike (CR 702.7b)"
+cr: ["702.7b", "301.5c"]
+verifies: [Sparring Collar]
+players:
+  - battlefield: [Sparring Collar, Grizzly Bears, Mountain, Mountain]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sparring Collar ability 2"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Savannah Lions blocks Grizzly Bears (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }
+  pt: { Grizzly Bears: [2, 2] }

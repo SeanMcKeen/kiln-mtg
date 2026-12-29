@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Duelist of Deep Faith: during your turn it has first strike; it kills its blocker and survives (CR 702.7b)"
+cr: ["702.7b", "510.4"]
+verifies: [Duelist of Deep Faith]
+players:
+  - battlefield: [Duelist of Deep Faith]
+  - battlefield: [Savannah Lions]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Duelist of Deep Faith attacks P2"
+  - pass_all
+  - { player: P2, choose: "Savannah Lions blocks Duelist of Deep Faith (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }
+  pt: { Duelist of Deep Faith: [2, 2] }

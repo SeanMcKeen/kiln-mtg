@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Stamina: sacrifice it: regenerate the enchanted creature (CR 701.19a)"
+cr: ["701.19a", "303.4"]
+verifies: [Stamina]
+players:
+  - hand: [Stamina, Lightning Bolt]
+    battlefield: [Grizzly Bears, Forest, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stamina"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Stamina ability 3"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }
+  pt: { Grizzly Bears: [2, 2] }

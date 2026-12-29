@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Belligerent Sliver: Slivers you control have menace; one blocker is not enough; Hill Giant can't block it (CR 702.111b)"
+cr: ["702.111b", "509.1b"]
+verifies: [Belligerent Sliver]
+players:
+  - battlefield: [Belligerent Sliver]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Belligerent Sliver attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P2: 20 }

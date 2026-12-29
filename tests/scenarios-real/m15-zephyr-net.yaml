@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Zephyr Net: the enchanted creature has defender and flying; it can't attack (CR 702.3b)"
+cr: ["702.3b", "508.1c"]
+verifies: [Zephyr Net]
+players:
+  - hand: [Zephyr Net]
+    battlefield: [Grizzly Bears, Savannah Lions, Island, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Zephyr Net"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Grizzly Bears attacks P2"], options_include: ["Savannah Lions attacks P2"] } }
+expect:
+  tapped: { Grizzly Bears: false }

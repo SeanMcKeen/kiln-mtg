@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hound of the Farbogs: delirium: it has menace; Hill Giant can't block it (CR 702.111b)"
+cr: ["702.111b", "509.1b"]
+verifies: [Hound of the Farbogs]
+players:
+  - battlefield: [Hound of the Farbogs]
+    graveyard: [Forest, Hill Giant, Lightning Bolt, Ornithopter]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Hound of the Farbogs attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P2: 20 }

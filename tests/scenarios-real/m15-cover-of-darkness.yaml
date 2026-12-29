@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Cover of Darkness: choose a creature type; those creatures have fear (CR 702.36b)"
+cr: ["702.36b", "509.1b"]
+verifies: [Cover of Darkness]
+players:
+  - hand: [Cover of Darkness]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Cover of Darkness"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Choose Bear"
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }
