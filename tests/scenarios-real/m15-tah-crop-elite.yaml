@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Tah-Crop Elite: exert it as it attacks; when you do, creatures you control get +1/+1 (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Tah-Crop Elite]
+players:
+  - battlefield: [Tah-Crop Elite]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Tah-Crop Elite attacks P2"
+  - choose: "Exert Tah-Crop Elite"
+  - pass_all
+expect:
+  pt: { Tah-Crop Elite: [3, 3] }

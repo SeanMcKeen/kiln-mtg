@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Seraph of the Masses: its power and toughness equal the number of creatures you control (CR 604.3)"
+cr: ["604.3"]
+verifies: [Seraph of the Masses]
+players:
+  - battlefield: [Seraph of the Masses, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Seraph of the Masses: [2, 2] }

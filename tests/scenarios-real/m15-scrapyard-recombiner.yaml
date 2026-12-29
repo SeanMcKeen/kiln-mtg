@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scrapyard Recombiner: modular 2: it enters with two +1/+1 counters (CR 702.43a)"
+cr: ["702.43a"]
+verifies: [Scrapyard Recombiner]
+players:
+  - hand: [Scrapyard Recombiner]
+    battlefield: [Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scrapyard Recombiner"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Scrapyard Recombiner: { "+1/+1": 2 } }

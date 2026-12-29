@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Private Eye: other Detectives you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Private Eye]
+players:
+  - battlefield: [Private Eye, Meddling Youths]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Meddling Youths: [5, 6] }

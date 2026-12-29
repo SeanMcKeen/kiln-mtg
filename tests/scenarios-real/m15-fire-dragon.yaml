@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fire Dragon: when it enters, it deals damage to target creature equal to the Mountains you control (CR 603.6a)"
+cr: ["603.6a", "120.3a"]
+verifies: [Fire Dragon]
+players:
+  - hand: [Fire Dragon]
+    battlefield: [Mountain, Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fire Dragon"
+  - choose: "Pay with Mountain, Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

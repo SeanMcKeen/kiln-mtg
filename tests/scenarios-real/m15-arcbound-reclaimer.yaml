@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Arcbound Reclaimer: modular 2: it enters with two +1/+1 counters (CR 702.43a)"
+cr: ["702.43a"]
+verifies: [Arcbound Reclaimer]
+players:
+  - hand: [Arcbound Reclaimer]
+    battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arcbound Reclaimer"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  counters: { Arcbound Reclaimer: { "+1/+1": 2 } }

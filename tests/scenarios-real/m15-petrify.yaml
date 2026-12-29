@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Petrify: the enchanted permanent can't attack or block (CR 508.1c)"
+cr: ["508.1c", "303.4"]
+verifies: [Petrify]
+players:
+  - hand: [Petrify]
+    battlefield: [Grizzly Bears, Savannah Lions, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Petrify"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Grizzly Bears attacks P2"], options_include: ["Savannah Lions attacks P2"] } }
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Savannah Lions, Plains, Test Wastes, Petrify] }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Eldrazi Temple: {T}: add {C} (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Eldrazi Temple]
+players:
+  - battlefield: ["Eldrazi Temple"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Eldrazi Temple for {C}"
+expect:
+  pool: { P1: "{C}" }

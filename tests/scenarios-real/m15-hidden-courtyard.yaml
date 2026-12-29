@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Hidden Courtyard: {T}: add {W} (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Hidden Courtyard]
+players:
+  - battlefield: ["Hidden Courtyard"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Hidden Courtyard for {W}"
+expect:
+  pool: { P1: "{W}" }

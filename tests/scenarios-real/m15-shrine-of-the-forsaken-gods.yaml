@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Shrine of the Forsaken Gods: {T}: add {C} (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Shrine of the Forsaken Gods]
+players:
+  - battlefield: ["Shrine of the Forsaken Gods"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Shrine of the Forsaken Gods for {C}"
+expect:
+  pool: { P1: "{C}" }

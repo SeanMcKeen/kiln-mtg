@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Animal Boneyard: the enchanted land has \"{T}, sacrifice a creature: gain life equal to its toughness\" (CR 303.4)"
+cr: ["303.4", "602.2"]
+verifies: [Animal Boneyard]
+players:
+  - hand: [Animal Boneyard]
+    battlefield: [Forest, Hill Giant, Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Animal Boneyard"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Forest ability 2"
+  - pass_all
+expect:
+  life: { P1: 23 }
+  zones: { P1.graveyard: [Hill Giant] }

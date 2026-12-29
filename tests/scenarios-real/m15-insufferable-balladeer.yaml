@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Insufferable Balladeer: when it enters, target creature an opponent controls can't block; goad it (CR 701.15a)"
+cr: ["701.15a", "509.1b"]
+verifies: [Insufferable Balladeer]
+players:
+  - hand: [Insufferable Balladeer]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Insufferable Balladeer"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }

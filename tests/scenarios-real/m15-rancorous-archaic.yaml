@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Rancorous Archaic: converge: it enters with a +1/+1 counter for each color spent to cast it (CR 601.2h)"
+cr: ["601.2h", "122.6"]
+verifies: [Rancorous Archaic]
+players:
+  - hand: [Rancorous Archaic]
+    battlefield: [Forest, Island, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rancorous Archaic"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Rancorous Archaic: [4, 4] }

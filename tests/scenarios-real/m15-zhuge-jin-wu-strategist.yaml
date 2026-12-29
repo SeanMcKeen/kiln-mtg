@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Zhuge Jin, Wu Strategist: {T}: target creature can't be blocked, before attackers are declared (CR 509.1b)"
+cr: ["509.1b", "602.5b"]
+verifies: ["Zhuge Jin, Wu Strategist"]
+players:
+  - battlefield: ["Zhuge Jin, Wu Strategist", Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Zhuge Jin, Wu Strategist ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }

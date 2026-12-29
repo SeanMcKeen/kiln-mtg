@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Anje's Ravager: whenever it attacks, discard your hand, then draw three cards (CR 701.9a)"
+cr: ["701.9a", "121.1"]
+verifies: ["Anje's Ravager"]
+players:
+  - battlefield: ["Anje's Ravager"]
+    hand: [Island]
+    library: [Memnite, Storm Crow, Hill Giant, Forest]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Anje's Ravager attacks P2"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island], P1.hand: [Memnite, Storm Crow, Hill Giant] }

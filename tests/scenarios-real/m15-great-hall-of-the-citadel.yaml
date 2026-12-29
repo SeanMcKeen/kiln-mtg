@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Great Hall of the Citadel: {T}: add {C} (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Great Hall of the Citadel]
+players:
+  - battlefield: ["Great Hall of the Citadel"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Great Hall of the Citadel for {C}"
+expect:
+  pool: { P1: "{C}" }

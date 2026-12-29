@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mystic Might: the enchanted land has \"{T}: target creature gets +2/+2\" (CR 303.4)"
+cr: ["303.4", "602.2"]
+verifies: [Mystic Might]
+players:
+  - hand: [Mystic Might]
+    battlefield: [Forest, Grizzly Bears, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mystic Might"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Activate Forest ability 2"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
