@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Scuttling Butler: at the beginning of combat, with two multicolored permanents it gains double strike (CR 702.4b)"
+cr: ["702.4b", "603.4"]
+verifies: [Scuttling Butler]
+players:
+  - battlefield: [Scuttling Butler, Feisty Spikeling, Feisty Spikeling]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Scuttling Butler attacks P2"
+  - choose: "Feisty Spikeling doesn't attack"
+  - choose: "Feisty Spikeling doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 12 }

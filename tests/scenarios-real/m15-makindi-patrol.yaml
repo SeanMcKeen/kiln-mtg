@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Makindi Patrol: rally: creatures you control gain vigilance; attacking doesn't tap the Bears (CR 702.20b)"
+cr: ["702.20b", "603.2"]
+verifies: [Makindi Patrol]
+players:
+  - hand: [Makindi Patrol]
+    battlefield: [Grizzly Bears, Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Makindi Patrol"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }

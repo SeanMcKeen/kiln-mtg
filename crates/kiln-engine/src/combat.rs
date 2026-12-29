@@ -296,8 +296,27 @@ impl Game {
         } else {
             0
         };
-        let mut attackers = Vec::new();
-        for (id, defending, planeswalker) in t.declared {
+        let attackers: Vec<Attacker> = t
+            .declared
+            .iter()
+            .map(|&(object, defending, planeswalker)| Attacker {
+                object,
+                defending,
+                planeswalker,
+                blocked: false,
+                blockers: SmallVec::new(),
+            })
+            .collect();
+        // CR 508.1: the attackers are declared at once, so every one of them
+        // is attacking when any attack trigger looks (training's "and at
+        // least one other creature with power greater … attack", CR
+        // 702.149a).
+        if let Some(c) = &mut self.combat {
+            c.attackers = attackers.clone();
+            c.declared_attackers = true;
+            self.bump_state_statics();
+        }
+        for &(id, defending, _) in &t.declared {
             // CR 508.1f: attacking creatures become tapped, except with vigilance (CR 702.20b).
             if !self.keywords(id).has(Keywords::VIGILANCE) {
                 self.tap(id);
@@ -313,13 +332,6 @@ impl Game {
             {
                 self.attacked_this_turn.push(o.controller);
             }
-            attackers.push(Attacker {
-                object: id,
-                defending,
-                planeswalker,
-                blocked: false,
-                blockers: SmallVec::new(),
-            });
         }
         // Each player attacked by one or more creatures (once, CR 508.1).
         let mut attacked: Vec<PlayerId> = Vec::new();
@@ -351,11 +363,6 @@ impl Game {
             .map(|a| a.object)
             .filter(|id| self.exert_ability(*id).is_some())
             .collect();
-        if let Some(c) = &mut self.combat {
-            c.attackers = attackers;
-            c.declared_attackers = true;
-            self.bump_state_statics();
-        }
         if tax > 0 {
             self.pay_attack_tax(active, tax);
         }

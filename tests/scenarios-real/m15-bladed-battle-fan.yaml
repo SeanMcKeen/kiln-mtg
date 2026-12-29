@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Bladed Battle-Fan: flash; when it enters, attach it to target creature, which gains indestructible; it survives Lightning Bolt (CR 702.12b)"
+cr: ["702.12b", "301.5c"]
+verifies: [Bladed Battle-Fan]
+players:
+  - hand: [Bladed Battle-Fan, Lightning Bolt]
+    battlefield: [Grizzly Bears, Mountain, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bladed Battle-Fan"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Mountain, Swamp, Test Wastes, Bladed Battle-Fan], P1.graveyard: [Lightning Bolt] }

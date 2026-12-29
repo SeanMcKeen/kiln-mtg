@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Spiked Ripsaw: equip; the equipped creature gets +3/+3 (CR 702.6a)"
+cr: ["702.6a", "301.5a"]
+verifies: [Spiked Ripsaw]
+players:
+  - battlefield: [Spiked Ripsaw, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Spiked Ripsaw ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

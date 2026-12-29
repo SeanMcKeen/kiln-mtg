@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dirge of Dread: all creatures gain fear; Hill Giant can't block (CR 702.36b)"
+cr: ["702.36b", "509.1b"]
+verifies: [Dirge of Dread]
+players:
+  - hand: [Dirge of Dread]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dirge of Dread"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }

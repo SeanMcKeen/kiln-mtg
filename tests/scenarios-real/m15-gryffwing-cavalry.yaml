@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Gryffwing Cavalry: whenever it attacks, you may pay {1}{W}; target attacking creature without flying gains flying (CR 702.9b)"
+cr: ["702.9b", "603.5"]
+verifies: [Gryffwing Cavalry]
+players:
+  - battlefield: [Gryffwing Cavalry, Grizzly Bears, Plains, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Gryffwing Cavalry attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

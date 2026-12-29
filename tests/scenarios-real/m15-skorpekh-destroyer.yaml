@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Skorpekh Destroyer: whenever an artifact you control enters, it gains first strike (CR 702.7b)"
+cr: ["702.7b", "603.6a"]
+verifies: [Skorpekh Destroyer]
+players:
+  - hand: [Ornithopter]
+    battlefield: [Skorpekh Destroyer]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ornithopter"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Skorpekh Destroyer attacks P2"
+  - pass_all
+  - { player: P2, choose: "Savannah Lions blocks Skorpekh Destroyer (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }
+  pt: { Skorpekh Destroyer: [4, 2] }

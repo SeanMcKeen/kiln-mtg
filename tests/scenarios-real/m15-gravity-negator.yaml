@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Gravity Negator: whenever it attacks, you may pay {C}; another target creature gains flying (CR 702.9b)"
+cr: ["702.9b", "603.5"]
+verifies: [Gravity Negator]
+players:
+  - battlefield: [Gravity Negator, Grizzly Bears, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Gravity Negator attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

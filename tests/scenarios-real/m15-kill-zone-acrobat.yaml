@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kill-Zone Acrobat: whenever it attacks, you may sacrifice an artifact; if you do, it gains flying (CR 702.9b)"
+cr: ["702.9b", "603.5"]
+verifies: [Kill-Zone Acrobat]
+players:
+  - battlefield: [Kill-Zone Acrobat, Ornithopter]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Kill-Zone Acrobat attacks P2"
+  - choose: "Ornithopter doesn't attack"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  zones: { P1.graveyard: [Ornithopter] }

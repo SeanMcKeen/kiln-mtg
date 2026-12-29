@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Starry-Eyed Skyrider: whenever it attacks, another target creature you control gains flying (CR 702.9b)"
+cr: ["702.9b", "603.2"]
+verifies: [Starry-Eyed Skyrider]
+players:
+  - battlefield: [Starry-Eyed Skyrider, Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Starry-Eyed Skyrider attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

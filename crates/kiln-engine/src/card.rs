@@ -3922,29 +3922,34 @@ fn afflict(n: u32) -> Ability {
 /// with power greater than this creature's power attack, put a +1/+1
 /// counter on this creature."
 fn training() -> Ability {
-    // Attackers are declared at once (CR 508.1): the other creature is
-    // looked for once they all are, as it resolves.
-    triggered(
-        ir::Trigger::Attacks(this_filter()),
-        ir::Effect::If {
-            condition: ir::Condition::AtLeast(
-                Quantity::Expr(ir::QuantityExpr::Count(ir::ObjectFilter {
-                    types: vec!["creature".into()],
-                    attacking: true,
-                    other: true,
-                    power_greater_than_this: true,
-                    ..ir::ObjectFilter::default()
-                })),
-                Quantity::Fixed(1),
-            ),
-            then: Box::new(ir::Effect::PutCounters {
-                what: ir::ObjectSet::One(ir::ObjectRef::This),
-                counter: ir::CounterKind::PlusOne,
-                amount: Quantity::Fixed(1),
-            }),
-            otherwise: None,
+    // The other attacker is part of the trigger event, not an intervening
+    // "if": attackers are declared at once (CR 508.1), so it is looked for
+    // as the ability triggers, and the ability doesn't trigger without one.
+    // A keyword's expanded trigger isn't rechecked as it resolves (that's
+    // only for a printed intervening "if", CR 603.4), so the counter is put
+    // even if the bigger attacker has left by then.
+    Ability::Triggered(ir::TriggeredAbility {
+        trigger: ir::Trigger::Attacks(this_filter()),
+        condition: Some(ir::Condition::AtLeast(
+            Quantity::Expr(ir::QuantityExpr::Count(ir::ObjectFilter {
+                types: vec!["creature".into()],
+                attacking: true,
+                other: true,
+                power_greater_than_this: true,
+                ..ir::ObjectFilter::default()
+            })),
+            Quantity::Fixed(1),
+        )),
+        resolves_anyway: false,
+        once_each_turn: false,
+        one_or_more: false,
+        targets: Vec::new(),
+        effect: ir::Effect::PutCounters {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            counter: ir::CounterKind::PlusOne,
+            amount: Quantity::Fixed(1),
         },
-    )
+    })
 }
 
 /// CR 702.163a: "When this Equipment enters, create a 2/2 red Rebel

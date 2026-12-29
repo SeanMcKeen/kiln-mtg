@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Resolute Blademaster: rally: creatures you control gain double strike; the Bears deal 4 (CR 702.4b)"
+cr: ["702.4b", "603.2"]
+verifies: [Resolute Blademaster]
+players:
+  - hand: [Resolute Blademaster]
+    battlefield: [Grizzly Bears, Mountain, Plains, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Resolute Blademaster"
+  - choose: "Pay with Mountain, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

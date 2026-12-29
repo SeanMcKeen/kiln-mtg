@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Stonehoof Chieftain: whenever another creature you control attacks, it gains trample and indestructible (CR 702.12b)"
+cr: ["702.12b", "603.2"]
+verifies: [Stonehoof Chieftain]
+players:
+  - battlefield: [Grizzly Bears, Stonehoof Chieftain]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Stonehoof Chieftain doesn't attack"
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Grizzly Bears (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
