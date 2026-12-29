@@ -1,0 +1,32 @@
+scenario: kiln-scenario/1
+name: "Wall of Frost: the creature it blocks doesn't untap during its controller's next untap step (CR 502.3)"
+cr: ["502.3", "509.1"]
+verifies: [Wall of Frost]
+players:
+  - battlefield: [Wall of Frost]
+    library: [Island, Island, Island]
+  - battlefield: [Grizzly Bears, Savannah Lions]
+    library: [Island, Island, Island]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Grizzly Bears attacks P1" }
+  - { player: P2, choose: "Savannah Lions attacks P1" }
+  - pass_all
+  - choose: "Wall of Frost blocks Grizzly Bears (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: upkeep }
+expect:
+  tapped: { Grizzly Bears: true, Savannah Lions: false }

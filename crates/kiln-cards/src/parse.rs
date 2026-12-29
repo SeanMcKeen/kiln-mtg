@@ -8648,6 +8648,26 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         return Some(crate::ir::shuffle_graveyard_into_library(who));
     }
     ctx.targets.truncate(mark);
+    // "target player exiles a card from their graveyard" (Scrabbling Claws;
+    // CR 608.2d: that player chooses the card).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if let Some(p @ PlayerRef::Target(_)) = player(&mut probe, ctx)
+        && probe.lit(" exiles a card from their graveyard")
+    {
+        *c = probe;
+        return Some(Effect::Exile {
+            what: ObjectSet::ChosenFrom {
+                who: p,
+                zone: ZoneName::Graveyard,
+                filter: ObjectFilter::default(),
+                count: Quantity::Fixed(1),
+            },
+            face_down: false,
+            remember: None,
+        });
+    }
+    ctx.targets.truncate(mark);
     // "shuffle up to three target cards from your graveyard into your
     // library" (Memory's Journey; CR 701.24a).
     let mut probe = *c;
@@ -10707,6 +10727,9 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             Some(t) => Some(ObjectRef::Target(t)),
             // "tap that creature. it doesn't untap …" (Kashi-Tribe Warriors).
             None if ctx.about_other => Some(ObjectRef::Triggering),
+            // "whenever ~ blocks a creature, that creature doesn't untap …"
+            // (Wall of Frost): the triggering object, as elsewhere.
+            None if ctx.trigger && subject.starts_with("that ") => Some(ObjectRef::Triggering),
             None => None,
         };
         if probe.lit(subject)

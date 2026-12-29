@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mesmerizing Benthid: two 0/2 Illusion tokens; hexproof while you control an Illusion (CR 702.11b)"
+cr: ["111.1", "702.11b", "611.3a"]
+verifies: [Mesmerizing Benthid]
+players:
+  - hand: [Mesmerizing Benthid]
+    battlefield: [Island, Island, Island, Island, Island]
+  - hand: [Doom Blade]
+    battlefield: [Swamp, Swamp]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mesmerizing Benthid"
+  - choose: "Pay with Island, Island, Island, Island, Island"
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.battlefield: [Island, Island, Island, Island, Island, Mesmerizing Benthid, Illusion Token, Illusion Token] } }
+  - pass: 1
+  - { player: P2, choose: "Cast Doom Blade" }
+  - check: { decision: { player: P2, options_exclude: ["Target Mesmerizing Benthid (P1)"] } }

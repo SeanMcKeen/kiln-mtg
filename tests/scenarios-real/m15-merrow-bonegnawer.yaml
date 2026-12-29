@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Merrow Bonegnawer: {T}: target player exiles a card of their choice from their graveyard (CR 608.2d)"
+cr: ["608.2d", "406.2"]
+verifies: [Merrow Bonegnawer]
+players:
+  - battlefield: [Merrow Bonegnawer]
+  - graveyard: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Merrow Bonegnawer ability 1"
+  - choose: "Target P2"
+  - pass_all
+  - { player: P2, choose: "Exile Hill Giant" }
+expect:
+  zones: { exile: [Hill Giant], P2.graveyard: [Grizzly Bears] }

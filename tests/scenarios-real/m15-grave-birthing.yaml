@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Grave Birthing: target opponent exiles a card from their graveyard; you create an Eldrazi Scion and draw (CR 608.2d)"
+cr: ["608.2d", "406.2"]
+verifies: [Grave Birthing]
+players:
+  - hand: [Grave Birthing]
+    battlefield: [Swamp, Swamp, Swamp]
+    library: [Island]
+  - graveyard: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grave Birthing"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - { player: P2, choose: "Exile Grizzly Bears" }
+expect:
+  zones: { exile: [Grizzly Bears], P2.graveyard: [Hill Giant], P1.hand: [Island], P1.battlefield: [Swamp, Swamp, Swamp, Eldrazi Scion Token] }

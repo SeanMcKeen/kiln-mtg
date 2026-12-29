@@ -4734,6 +4734,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 },
             ..
         } => format!("exile {}'s graveyard", target_phrase(t, *i)),
+        Effect::Exile {
+            what:
+                ObjectSet::ChosenFrom {
+                    who: who @ PlayerRef::Target(_),
+                    zone: ZoneName::Graveyard,
+                    filter,
+                    count: Quantity::Fixed(1),
+                },
+            face_down: false,
+            remember: None,
+        } if *filter == ObjectFilter::default() => {
+            format!("{} exiles a card from their graveyard", player(who, t))
+        }
         Effect::Exile { what, .. } => format!("exile {}", objects(what, t)),
         Effect::Tap(o) => format!("tap {}", objects(o, t)),
         Effect::UntapUpTo { filter, count } => format!(
