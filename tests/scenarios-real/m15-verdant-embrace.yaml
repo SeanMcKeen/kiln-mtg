@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Verdant Embrace: it gets +3/+3 (CR 303.4a)"
+cr: ["303.4a", "613.4c", "613.1f"]
+verifies: [Verdant Embrace]
+players:
+  - battlefield: [Grizzly Bears, Forest, Forest, Forest, Forest, Forest]
+    hand: [Verdant Embrace]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Verdant Embrace"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Forest, Forest, Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

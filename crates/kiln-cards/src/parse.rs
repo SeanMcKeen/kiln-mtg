@@ -1485,6 +1485,36 @@ fn replace_own_name(line: &str, face: &str) -> String {
 }
 
 pub fn normalize_line(line: &str, name: &str) -> String {
+    // A granted ability that names the granting card ("Equipped creature
+    // has \"Whenever this creature attacks, you may sacrifice Spare
+    // Dagger…\""): the name means that Equipment (CR 201.5), but "~" in a
+    // granted ability is the creature that has it. Leave it unparsed.
+    let guarded: String;
+    let faces: Vec<&str> = name.split(" // ").filter(|f| !f.is_empty()).collect();
+    let line = if line
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .any(|q| faces.iter().any(|f| q.contains(f)))
+    {
+        guarded = line
+            .split('"')
+            .enumerate()
+            .map(|(i, seg)| {
+                if i % 2 == 1 {
+                    faces
+                        .iter()
+                        .fold(seg.to_owned(), |s, f| s.replace(f, "the granting card"))
+                } else {
+                    seg.to_owned()
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\"");
+        guarded.as_str()
+    } else {
+        line
+    };
     // A one-word name that's also a rules word (Lifelink, Regenerate,
     // Fight): only the capitalized name refers to the card, and not as a
     // verb ("Regenerate target creature"; CR 201.5).
@@ -2081,7 +2111,7 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
         if let Some(rest) = line.trim_end_matches('.').strip_prefix(subject)
             && let Some((pump, keywords)) = rest.split_once(" and has ")
             && pump.starts_with("gets ")
-            && pump.contains(" for each ")
+            && (pump.contains(" for each ") || keywords.starts_with('"'))
             && let Some(a) = static_line(&format!("{subject}{pump}"))
             && let Some(b) = static_line(&format!("{subject}has {keywords}"))
         {
@@ -16586,7 +16616,19 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
                 "black" => f.color = Some("B".into()),
                 "red" => f.color = Some("R".into()),
                 "green" => f.color = Some("G".into()),
-                _ => return None,
+                // "as long as equipped creature is a human" (Silver-Inlaid
+                // Dagger).
+                _ => {
+                    let t = w.strip_prefix("a ").or_else(|| w.strip_prefix("an "))?;
+                    let mut c = Cur::new(t);
+                    let (sub, false) = creature_type(&mut c)? else {
+                        return None;
+                    };
+                    if !c.done() || !f.subtypes.is_empty() {
+                        return None;
+                    }
+                    f.subtypes.push(sub);
+                }
             }
         }
         return Some(Condition::AttachedToMatches(f));
@@ -17068,7 +17110,9 @@ fn as_long_as(l: &str) -> Option<Ability> {
     let attached_it;
     let body = match (cond.split_once(" is "), body.strip_prefix("it ")) {
         (Some((who @ ("equipped creature" | "enchanted creature"), _)), Some(tail)) => {
-            attached_it = format!("{who} {tail}");
+            // "it gets an additional +1/+0" (Silver-Inlaid Dagger): on top
+            // of the unconditional bonus, a separate static.
+            attached_it = format!("{who} {}", tail.replacen("gets an additional ", "gets ", 1));
             attached_it.as_str()
         }
         _ => body,

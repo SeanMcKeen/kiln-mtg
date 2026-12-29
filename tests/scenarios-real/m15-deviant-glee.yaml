@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Deviant Glee: it gets +2/+1 and has \"{R}: gains trample\" (CR 303.4a)"
+cr: ["303.4a", "613.4c", "613.1f"]
+verifies: [Deviant Glee]
+players:
+  - battlefield: [Grizzly Bears, Swamp, Mountain]
+    hand: [Deviant Glee]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Deviant Glee"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Activate Grizzly Bears ability 1"] } }
+expect:
+  pt: { Grizzly Bears: [4, 3] }

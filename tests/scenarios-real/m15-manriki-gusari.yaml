@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Manriki-Gusari: equipped creature gets +1/+2 (CR 301.5)"
+cr: ["301.5", "702.6a", "613.4c"]
+verifies: [Manriki-Gusari]
+players:
+  - battlefield: [Manriki-Gusari, Grizzly Bears, Plains]
+    hand: []
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Manriki-Gusari ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 4] }

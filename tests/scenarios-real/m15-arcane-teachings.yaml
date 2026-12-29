@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Arcane Teachings: it gets +2/+2 and has \"{T}: 1 damage to any target\" (CR 303.4a)"
+cr: ["303.4a", "613.4c", "613.1f"]
+verifies: [Arcane Teachings]
+players:
+  - battlefield: [Grizzly Bears, Mountain, Mountain, Mountain]
+    hand: [Arcane Teachings]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arcane Teachings"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }
+  life: { P2: 19 }

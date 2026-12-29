@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Silver-Inlaid Dagger: a Human gets an additional +1/+0 (CR 301.5)"
+cr: ["301.5", "702.6a", "613.4c"]
+verifies: [Silver-Inlaid Dagger]
+players:
+  - battlefield: [Silver-Inlaid Dagger, Elite Vanguard, Plains, Plains]
+    hand: []
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Silver-Inlaid Dagger ability 4"
+  - choose: "Target Elite Vanguard (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  pt: { Elite Vanguard: [5, 1] }

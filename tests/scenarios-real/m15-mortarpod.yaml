@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mortarpod: living weapon; the Germ has \"Sacrifice this creature: 1 damage to any target\" (CR 702.92a)"
+cr: ["702.92a"]
+verifies: [Mortarpod]
+players:
+  - battlefield: [Plains, Plains]
+    hand: [Mortarpod]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mortarpod"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - choose: "Activate Phyrexian Germ Token ability 1"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

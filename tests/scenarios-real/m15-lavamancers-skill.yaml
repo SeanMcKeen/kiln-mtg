@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Lavamancer's Skill: it has \"{T}: 1 damage to target creature\" (CR 303.4a)"
+cr: ["303.4a", "613.4c", "613.1f"]
+verifies: ["Lavamancer's Skill"]
+players:
+  - battlefield: [Grizzly Bears, Mountain, Mountain]
+    hand: [Lavamancer's Skill]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lavamancer's Skill"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Target Savannah Lions (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }

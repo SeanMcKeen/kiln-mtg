@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Blade of the Bloodchief: whenever a creature dies, put a +1/+1 counter on equipped creature (CR 301.5)"
+cr: ["301.5", "702.6a", "613.4c"]
+verifies: [Blade of the Bloodchief]
+players:
+  - battlefield: [Blade of the Bloodchief, Grizzly Bears, Plains, Mountain]
+    hand: [Shock]
+    library: [Island, Island]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Blade of the Bloodchief ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Savannah Lions (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

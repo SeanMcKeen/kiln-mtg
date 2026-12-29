@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Foul Presence: it gets -1/-1 and has \"{T}: target creature gets -1/-1\" (CR 303.4a)"
+cr: ["303.4a", "613.4c", "613.1f"]
+verifies: [Foul Presence]
+players:
+  - battlefield: [Grizzly Bears, Swamp, Swamp, Swamp]
+    hand: [Foul Presence]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Foul Presence"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Target Savannah Lions (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [1, 1] }
+  zones: { P2.graveyard: [Savannah Lions] }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sharpened Pitchfork: a non-Human doesn't get +1/+1 (CR 301.5)"
+cr: ["301.5", "702.6a", "613.4c"]
+verifies: [Sharpened Pitchfork]
+players:
+  - battlefield: [Sharpened Pitchfork, Grizzly Bears, Plains]
+    hand: []
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Sharpened Pitchfork ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Curious Inquiry: it gets +1/+1 (CR 303.4a)"
+cr: ["303.4a", "613.4c", "613.1f"]
+verifies: [Curious Inquiry]
+players:
+  - battlefield: [Grizzly Bears, Island]
+    hand: [Curious Inquiry]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Curious Inquiry"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }

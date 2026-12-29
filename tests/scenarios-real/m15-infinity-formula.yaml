@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Infinity Formula: when it enters, attach it to target creature you control (CR 301.5c)"
+cr: ["301.5c", "603.2"]
+verifies: [Infinity Formula]
+players:
+  - battlefield: [Grizzly Bears, Plains, Plains, Plains]
+    hand: [Infinity Formula]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Infinity Formula"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 4] }

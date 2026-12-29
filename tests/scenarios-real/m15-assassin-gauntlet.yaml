@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Assassin Gauntlet: it attaches to your creature and taps all creatures target opponent controls (CR 301.5c)"
+cr: ["301.5c", "603.2"]
+verifies: [Assassin Gauntlet]
+players:
+  - battlefield: [Grizzly Bears, Island, Island, Island]
+    hand: [Assassin Gauntlet]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Assassin Gauntlet"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  tapped: { Hill Giant: true }

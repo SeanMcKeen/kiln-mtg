@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Molting Snakeskin: it gets +2/+0 and has a regenerate ability (CR 303.4a)"
+cr: ["303.4a", "613.4c", "613.1f"]
+verifies: [Molting Snakeskin]
+players:
+  - battlefield: [Grizzly Bears, Swamp, Swamp, Swamp, Swamp]
+    hand: [Molting Snakeskin]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Molting Snakeskin"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Activate Grizzly Bears ability 1"] } }
+expect:
+  pt: { Grizzly Bears: [4, 2] }

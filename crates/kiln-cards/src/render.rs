@@ -92,6 +92,7 @@ pub fn canonical(text: &str) -> Vec<String> {
         if lower.starts_with(&format!("as long as {who} is "))
             && let Some((head, tail)) = lower.split_once(", it ")
         {
+            let tail = tail.replacen("gets an additional ", "gets ", 1);
             lower = format!("{head}, {who} {tail}");
         }
     }
@@ -864,7 +865,7 @@ pub fn render_abilities(abilities: &[Ability]) -> String {
                 let prev = &lines[i - 1];
                 let pump = prev.strip_prefix(subject)?;
                 ((pump.starts_with("gets ") || pump.starts_with("get "))
-                    && pump.contains(" for each "))
+                    && (pump.contains(" for each ") || rest.starts_with('"')))
                 .then(|| format!("{prev} and {verb} {rest}"))
             });
         if let Some(m) = merged {
@@ -7689,6 +7690,18 @@ fn activation_phrase(c: &Condition) -> String {
             activation_phrase(&v[1])
         ),
         // "enchanted creature is white and untapped" (Nature's Chosen).
+        // "equipped creature is a human" (Silver-Inlaid Dagger).
+        Condition::AttachedToMatches(f)
+            if f.subtypes.len() == 1
+                && *f
+                    == (ObjectFilter {
+                        subtypes: f.subtypes.clone(),
+                        ..ObjectFilter::default()
+                    }) =>
+        {
+            let t = f.subtypes[0].to_lowercase();
+            format!("enchanted creature is {} {t}", article(&t))
+        }
         Condition::AttachedToMatches(f)
             if *f
                 == (ObjectFilter {

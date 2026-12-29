@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Infernal Scarring: it gets +2/+0 and, when it dies, you draw a card (CR 303.4a)"
+cr: ["303.4a", "613.4c", "613.1f"]
+verifies: [Infernal Scarring]
+players:
+  - battlefield: [Grizzly Bears, Swamp, Swamp, Mountain]
+    hand: [Infernal Scarring, Shock]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Infernal Scarring"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - choose: "Cast Shock"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island], P1.graveyard: [Grizzly Bears, Infernal Scarring, Shock] }

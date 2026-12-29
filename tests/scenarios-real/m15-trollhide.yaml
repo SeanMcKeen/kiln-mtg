@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Trollhide: it gets +2/+2 and has a regenerate ability (CR 303.4a)"
+cr: ["303.4a", "613.4c", "613.1f"]
+verifies: [Trollhide]
+players:
+  - battlefield: [Grizzly Bears, Forest, Forest, Forest, Forest, Forest]
+    hand: [Trollhide]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Trollhide"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - check: { decision: { player: P1, options_include: ["Activate Grizzly Bears ability 1"] } }
+expect:
+  pt: { Grizzly Bears: [4, 4] }
