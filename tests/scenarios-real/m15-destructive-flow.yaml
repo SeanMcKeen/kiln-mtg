@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Destructive Flow: at the beginning of each player's upkeep, that player sacrifices a nonbasic land (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Destructive Flow]
+players:
+  - battlefield: [Destructive Flow, Quicksand, Forest]
+  - {}
+turn: { number: 3, active: P1, step: untap }
+script:
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Quicksand], P1.battlefield: [Destructive Flow, Forest] }

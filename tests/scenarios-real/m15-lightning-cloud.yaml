@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Lightning Cloud: whenever a player casts a red spell, you may pay {R}; if you do, 1 damage to any target (CR 603.2)"
+cr: ["603.2"]
+verifies: [Lightning Cloud]
+players:
+  - hand: [Raging Goblin]
+    battlefield: [Lightning Cloud, Mountain, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raging Goblin"
+  - choose: "Pay with Mountain"
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Mountain"
+expect:
+  life: { P2: 19 }

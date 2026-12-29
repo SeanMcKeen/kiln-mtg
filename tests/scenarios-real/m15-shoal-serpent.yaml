@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Shoal Serpent: landfall: it loses defender until end of turn, so it can attack (CR 702.3b)"
+cr: ["702.3b", "603.2"]
+verifies: [Shoal Serpent]
+players:
+  - hand: [Forest]
+    battlefield: [Shoal Serpent]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  decision: { player: P1, options_include: ["Shoal Serpent attacks P2"] }

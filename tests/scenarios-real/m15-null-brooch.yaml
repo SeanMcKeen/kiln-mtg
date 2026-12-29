@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Null Brooch: {2}, {T}, discard your hand: counter target noncreature spell (CR 701.6a)"
+cr: ["701.6a", "602.2"]
+verifies: [Null Brooch]
+players:
+  - hand: [Hill Giant]
+    battlefield: [Null Brooch, Test Wastes, Test Wastes]
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Lightning Bolt" }
+  - { player: P2, choose: "Target P1" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: "Activate Null Brooch ability 1"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P1.graveyard: [Hill Giant] }
+  life: { P1: 20 }

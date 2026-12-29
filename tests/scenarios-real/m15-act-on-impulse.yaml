@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Act on Impulse: exile the top three cards of your library; you may play them this turn (CR 601.3)"
+cr: ["601.3", "406.3"]
+verifies: [Act on Impulse]
+players:
+  - hand: [Act on Impulse]
+    battlefield: [Mountain, Island, Test Wastes, Test Wastes, Test Wastes]
+    library: [Storm Crow, Hill Giant, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Act on Impulse"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Storm Crow"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Island, Test Wastes, Test Wastes, Test Wastes, Storm Crow], exile: [Hill Giant, Forest] }

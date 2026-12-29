@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Canopy Stalker: when it dies, you gain 1 life for each creature that died this turn (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Canopy Stalker]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Canopy Stalker, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Canopy Stalker (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }

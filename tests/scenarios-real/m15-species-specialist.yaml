@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Species Specialist: choose a creature type; whenever a creature of that type dies, you may draw a card (CR 603.6c)"
+cr: ["603.6c", "205.3m"]
+verifies: [Species Specialist]
+players:
+  - hand: [Species Specialist, Doom Blade]
+    battlefield: [Swamp, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    library: [Hill Giant]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Species Specialist"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Bear"
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Hill Giant] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Act of Aggression: each {R/P} is paid with {R}; gain control of target creature until end of turn, untap it, haste (CR 613.1b)"
+cr: ["613.1b", "107.4f"]
+verifies: [Act of Aggression]
+players:
+  - hand: [Act of Aggression]
+    battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Act of Aggression"
+  - choose: "Pay {R/P} with {R}"
+  - choose: "Pay {R/P} with {R}"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Hill Giant] }
+  tapped: { Hill Giant: false }

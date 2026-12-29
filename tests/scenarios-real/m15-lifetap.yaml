@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Lifetap: whenever a Forest an opponent controls becomes tapped, you gain 1 life (CR 603.2)"
+cr: ["603.2"]
+verifies: [Lifetap]
+players:
+  - battlefield: [Lifetap]
+  - hand: [Llanowar Elves]
+    battlefield: [Forest]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Llanowar Elves" }
+  - { player: P2, choose: "Pay with Forest" }
+  - pass_all
+expect:
+  life: { P1: 21 }

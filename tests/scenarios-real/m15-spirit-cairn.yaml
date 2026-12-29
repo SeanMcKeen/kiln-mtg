@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Spirit Cairn: whenever a player discards a card, you may pay {W}; if you do, create a 1/1 Spirit with flying (CR 603.2)"
+cr: ["603.2"]
+verifies: [Spirit Cairn]
+players:
+  - hand: [Shattered Dreams]
+    battlefield: [Spirit Cairn, Swamp, Plains]
+  - hand: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shattered Dreams"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Plains"
+expect:
+  zones: { P1.battlefield: [Spirit Cairn, Swamp, Plains, Spirit Token] }

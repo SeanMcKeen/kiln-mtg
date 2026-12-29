@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Dross Scorpion: whenever another artifact creature dies, you may untap target artifact (CR 603.6c)"
+cr: ["603.6c", "701.26b"]
+verifies: [Dross Scorpion]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Dross Scorpion, Ornithopter, { card: Mind Stone, tapped: true }, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Ornithopter (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Target Mind Stone (P1)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  tapped: { Mind Stone: false }

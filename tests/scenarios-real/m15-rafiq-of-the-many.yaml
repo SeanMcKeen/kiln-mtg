@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Rafiq of the Many: exalted, and a creature attacking alone gains double strike (CR 702.83a, 702.4b)"
+cr: ["702.83a", "702.4b"]
+verifies: [Rafiq of the Many]
+players:
+  - battlefield: [Rafiq of the Many, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Rafiq of the Many doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Put Rafiq of the Many ability 2 on the stack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Needletooth Pack: morbid: at your end step, if a creature died, two +1/+1 counters on target creature you control (CR 603.4)"
+cr: ["603.4", "700.4"]
+verifies: [Needletooth Pack]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Needletooth Pack, Swamp, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Target Needletooth Pack (P1)"
+  - pass_all
+expect:
+  counters: { Needletooth Pack: { "+1/+1": 2 } }

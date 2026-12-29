@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Aura Flux: other enchantments have an upkeep \"sacrifice unless you pay {2}\"; P1 has no mana (CR 117.12)"
+cr: ["117.12", "503.1a"]
+verifies: [Aura Flux]
+players:
+  - battlefield: [Aura Flux, Leyline of the Meek]
+  - {}
+turn: { number: 3, active: P1, step: untap }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Leyline of the Meek], P1.battlefield: [Aura Flux] }

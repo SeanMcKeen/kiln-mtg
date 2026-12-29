@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cori Mountain Stalwart: flurry: second spell each turn deals 2 to each opponent and you gain 2 (CR 603.2)"
+cr: ["603.2"]
+verifies: [Cori Mountain Stalwart]
+players:
+  - hand: [Raging Goblin, Llanowar Elves]
+    battlefield: [Cori Mountain Stalwart, Mountain, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raging Goblin"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Llanowar Elves"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

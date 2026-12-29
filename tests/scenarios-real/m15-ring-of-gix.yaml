@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ring of Gix: {1}, {T}: tap target artifact, creature, or land (CR 701.26a)"
+cr: ["701.26a", "602.2"]
+verifies: [Ring of Gix]
+players:
+  - battlefield: [Ring of Gix, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Ring of Gix ability 2"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Balefire Dragon: combat damage to a player deals that much damage to each creature that player controls (CR 510.3)"
+cr: ["510.3", "120.3"]
+verifies: [Balefire Dragon]
+players:
+  - battlefield: [Balefire Dragon]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Balefire Dragon attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }
+  life: { P2: 14 }

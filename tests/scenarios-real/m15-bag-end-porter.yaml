@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Bag End Porter: whenever it attacks, it gets +X/+X, X the number of legendary creatures you control (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Bag End Porter]
+players:
+  - battlefield: [Bag End Porter, "Syr Faren, the Hengehammer"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Bag End Porter attacks P2"
+  - choose: "Syr Faren, the Hengehammer doesn't attack"
+  - pass_all
+expect:
+  pt: { Bag End Porter: [5, 5] }

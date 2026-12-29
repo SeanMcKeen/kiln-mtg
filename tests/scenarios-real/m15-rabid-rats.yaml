@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rabid Rats: {T}: target blocking creature gets -1/-1 (CR 509.1)"
+cr: ["509.1", "611.2c"]
+verifies: [Rabid Rats]
+players:
+  - battlefield: [Rabid Rats, Grizzly Bears]
+  - battlefield: [Savannah Lions]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Rabid Rats doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Savannah Lions blocks Grizzly Bears (P1)" }
+  - choose: "Activate Rabid Rats ability 1"
+  - choose: "Target Savannah Lions (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }

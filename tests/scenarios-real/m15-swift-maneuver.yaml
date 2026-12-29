@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Swift Maneuver: prevent the next 2 damage to any target this turn; the Bears survive Lightning Bolt (CR 615.7)"
+cr: ["615.7"]
+verifies: [Swift Maneuver]
+players:
+  - hand: [Swift Maneuver, Lightning Bolt]
+    battlefield: [Grizzly Bears, Plains, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Swift Maneuver"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Plains, Mountain, Test Wastes], P1.graveyard: [Swift Maneuver, Lightning Bolt] }

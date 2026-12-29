@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Skywise Teachings: whenever you cast a noncreature spell, you may pay {1}{U}; if you do, create a 2/2 Djinn Monk with flying (CR 603.2)"
+cr: ["603.2"]
+verifies: [Skywise Teachings]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Skywise Teachings, Mountain, Island, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Island, Test Wastes"
+expect:
+  zones: { P1.battlefield: [Skywise Teachings, Mountain, Island, Test Wastes, Djinn Monk Token] }

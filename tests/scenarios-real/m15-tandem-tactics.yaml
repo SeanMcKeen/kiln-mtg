@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tandem Tactics: up to two target creatures each get +1/+2; you gain 2 life (CR 611.2c)"
+cr: ["611.2c", "119.3"]
+verifies: [Tandem Tactics]
+players:
+  - hand: [Tandem Tactics]
+    battlefield: [Grizzly Bears, Savannah Lions, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tandem Tactics"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Savannah Lions (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 4], Savannah Lions: [3, 3] }
+  life: { P1: 22 }

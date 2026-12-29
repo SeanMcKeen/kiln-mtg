@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Dune-Brood Nephilim: combat damage to a player creates a 1/1 Sand for each land you control (CR 510.3)"
+cr: ["510.3", "111.1"]
+verifies: [Dune-Brood Nephilim]
+players:
+  - battlefield: [Dune-Brood Nephilim, Forest, Plains]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Dune-Brood Nephilim attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Dune-Brood Nephilim, Forest, Plains, Sand Token, Sand Token] }

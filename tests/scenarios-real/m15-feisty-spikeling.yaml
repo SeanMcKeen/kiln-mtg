@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Feisty Spikeling: during your turn it has first strike; it kills its blocker first (CR 702.7b)"
+cr: ["702.7b", "510.4"]
+verifies: [Feisty Spikeling]
+players:
+  - battlefield: [Feisty Spikeling]
+  - battlefield: [Grizzly Bears]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Feisty Spikeling attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Feisty Spikeling (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Feisty Spikeling] }

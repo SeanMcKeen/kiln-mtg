@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Bolg's Company: has haste as long as you control another Goblin (CR 702.10b)"
+cr: ["702.10b", "302.6"]
+verifies: ["Bolg's Company"]
+players:
+  - battlefield: [{ card: "Bolg's Company", sick: true }, Goblin Piker]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+expect:
+  decision: { player: P1, options_include: ["Bolg's Company attacks P2"] }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Inheritance: whenever a creature dies, you may pay {3}; if you do, draw a card (CR 603.6c)"
+cr: ["603.6c", "603.2"]
+verifies: [Inheritance]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Inheritance, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Hill Giant]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+expect:
+  zones: { P1.hand: [Hill Giant] }
