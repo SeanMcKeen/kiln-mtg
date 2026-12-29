@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Goblin Mutant: can't attack a player who controls an untapped creature with power 3 or greater (CR 508.1c)"
+cr: ["508.1c", "506.2"]
+verifies: [Goblin Mutant]
+players:
+  - battlefield: [Goblin Mutant]
+  - battlefield: [Hill Giant]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: ["Goblin Mutant attacks P3"], options_exclude: ["Goblin Mutant attacks P2"] } }

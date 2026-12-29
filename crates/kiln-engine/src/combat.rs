@@ -146,14 +146,18 @@ impl Game {
                     .map(Some),
             );
             // CR 508.1c: "can't attack unless defending player controls a
-            // [filter]" rules out the other players (and what they control).
-            let needs: Vec<kiln_cards::ir::ObjectFilter> = if self.pool.has_rule_statics() {
+            // [filter]" rules out the other players (and what they control);
+            // "can't attack if …" rules out those who do.
+            let needs: Vec<(kiln_cards::ir::ObjectFilter, bool)> = if self.pool.has_rule_statics() {
                 self.active_rule_statics()
                     .iter()
                     .filter_map(|(s, _, e)| match e {
                         kiln_cards::ir::StaticEffect::Rule(
                             kiln_cards::ir::RuleMod::CantAttackUnlessDefenderControls(f),
-                        ) if *s == creature => Some(f.clone()),
+                        ) if *s == creature => Some((f.clone(), true)),
+                        kiln_cards::ir::StaticEffect::Rule(
+                            kiln_cards::ir::RuleMod::CantAttackIfDefenderControls(f),
+                        ) if *s == creature => Some((f.clone(), false)),
                         _ => None,
                     })
                     .collect()
@@ -161,11 +165,11 @@ impl Game {
                 Vec::new()
             };
             let allowed = |g: &Self, p: PlayerId| {
-                needs.iter().all(|f| {
+                needs.iter().all(|(f, need)| {
                     g.battlefield.iter().any(|id| {
                         g.obj(*id).is_some_and(|o| o.controller == p)
                             && g.matches_filter(*id, f, p, Some(creature))
-                    })
+                    }) == *need
                 })
             };
             if !needs.is_empty() {
@@ -640,6 +644,19 @@ impl Game {
                                 kiln_cards::ir::RuleMod::CantBeBlockedBy(f)
                             ) if self.obj(attacker).is_some_and(|o| {
                                 self.matches_filter(blocker, f, o.controller, Some(attacker))
+                            })
+                        ) || matches!(
+                            e,
+                            // CR 509.1b, 506.2: the blocker's controller is
+                            // the defending player.
+                            kiln_cards::ir::StaticEffect::Rule(
+                                kiln_cards::ir::RuleMod::CantBeBlockedIfDefenderControls(f)
+                            ) if self.obj(blocker).is_some_and(|o| {
+                                let d = o.controller;
+                                self.battlefield.iter().any(|id| {
+                                    self.obj(*id).is_some_and(|x| x.controller == d)
+                                        && self.matches_filter(*id, f, d, Some(attacker))
+                                })
                             })
                         ))
                 }))

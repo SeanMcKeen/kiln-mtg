@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hazy Homunculus: a tapped land doesn't count, so it can be blocked (CR 509.1b)"
+cr: ["509.1b", "506.2"]
+verifies: [Hazy Homunculus]
+players:
+  - battlefield: [Hazy Homunculus]
+  - battlefield: [{ card: Island, tapped: true }, Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Hazy Homunculus attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Hazy Homunculus (P1)" }
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Hazy Homunculus] }

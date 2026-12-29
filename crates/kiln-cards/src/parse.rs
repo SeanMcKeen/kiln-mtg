@@ -13899,6 +13899,39 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         return None;
     }
+    // "~ can't attack if defending player controls an untapped land" and
+    // "~ can't be blocked as long as defending player controls an
+    // artifact" (CR 508.1c, 509.1b).
+    for (head, block) in [
+        ("~ can't attack if defending player controls ", false),
+        (
+            "~ can't be blocked as long as defending player controls ",
+            true,
+        ),
+    ] {
+        let Some(rest) = l.strip_prefix(head) else {
+            continue;
+        };
+        let rest = rest
+            .strip_prefix("an ")
+            .or_else(|| rest.strip_prefix("a "))?;
+        let mut c = Cur::new(rest);
+        let (f, false) = filter(&mut c)? else {
+            return None;
+        };
+        if !c.done() || f.controller != PlayerRel::Any || f.this {
+            return None;
+        }
+        let m = if block {
+            RuleMod::CantBeBlockedIfDefenderControls(f)
+        } else {
+            RuleMod::CantAttackIfDefenderControls(f)
+        };
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::Rule(m),
+            condition: None,
+        }));
+    }
     if let Some(m) = multiplier_line(l) {
         return Some(Ability::Static(StaticAbility {
             effect: StaticEffect::Rule(m),

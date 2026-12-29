@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Hazy Homunculus: can't be blocked while the defending player controls an untapped land (CR 509.1b)"
+cr: ["509.1b", "506.2"]
+verifies: [Hazy Homunculus]
+players:
+  - battlefield: [Hazy Homunculus]
+  - battlefield: [Island, Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Hazy Homunculus attacks P2"
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 19 } }

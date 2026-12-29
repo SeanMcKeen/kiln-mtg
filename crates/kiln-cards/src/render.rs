@@ -8106,6 +8106,14 @@ fn static_effect(s: &StaticEffect) -> String {
             "~ can't attack unless defending player controls a {}",
             filter_phrase(f, false)
         ),
+        StaticEffect::Rule(RuleMod::CantAttackIfDefenderControls(f)) => format!(
+            "~ can't attack if defending player controls a {}",
+            filter_phrase(f, false)
+        ),
+        StaticEffect::Rule(RuleMod::CantBeBlockedIfDefenderControls(f)) => format!(
+            "~ can't be blocked as long as defending player controls a {}",
+            filter_phrase(f, false)
+        ),
         StaticEffect::Rule(RuleMod::LandsEnterUntapped) => "lands you control enter untapped".into(),
         StaticEffect::Rule(RuleMod::SpellsCostAtLeast(n)) => {
             let w = number_word(*n);

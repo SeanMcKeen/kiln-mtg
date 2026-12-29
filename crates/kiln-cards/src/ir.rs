@@ -1371,6 +1371,13 @@ pub enum RuleMod {
     /// "[This] can't attack unless defending player controls a [filter]"
     /// (CR 508.1c).
     CantAttackUnlessDefenderControls(ObjectFilter),
+    /// "[This] can't attack if defending player controls a [filter]" (CR
+    /// 508.1c).
+    CantAttackIfDefenderControls(ObjectFilter),
+    /// "[This] can't be blocked as long as defending player controls a
+    /// [filter]" (CR 509.1b; the defending player is the blocker's
+    /// controller, CR 506.2).
+    CantBeBlockedIfDefenderControls(ObjectFilter),
     /// "You control enchanted [permanent]" (an Aura; layer 2, CR 613.1b):
     /// control lasts while the Aura stays attached to it.
     ControlEnchanted,

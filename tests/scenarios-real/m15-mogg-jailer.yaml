@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Mogg Jailer: can't attack a player who controls an untapped creature with power 2 or less (CR 508.1c)"
+cr: ["508.1c", "506.2"]
+verifies: [Mogg Jailer]
+players:
+  - battlefield: [Mogg Jailer]
+  - battlefield: [Savannah Lions]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: ["Mogg Jailer attacks P3"], options_exclude: ["Mogg Jailer attacks P2"] } }

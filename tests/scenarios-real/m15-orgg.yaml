@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Orgg: can't attack a player who controls an untapped creature with power 3 or greater (CR 508.1c)"
+cr: ["508.1c", "506.2"]
+verifies: [Orgg]
+players:
+  - battlefield: [Orgg]
+  - battlefield: [Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, kind: declare_attacker, options_include: ["Orgg attacks P2"], options_exclude: ["Orgg attacks P3"] } }

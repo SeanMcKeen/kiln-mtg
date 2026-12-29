@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Bubbling Beebles: can't be blocked while the defending player controls an enchantment (CR 509.1b)"
+cr: ["509.1b", "506.2"]
+verifies: [Bubbling Beebles]
+players:
+  - battlefield: [Bubbling Beebles]
+  - battlefield: [Glorious Anthem, Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Bubbling Beebles attacks P2"
+  - pass_all
+  - pass_all
+  - check: { life: { P2: 17 } }
