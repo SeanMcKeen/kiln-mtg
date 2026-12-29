@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Featherbrained Filcher: when it leaves the battlefield, create a Food (CR 603.6c)"
+cr: ["603.6c", "111.10b"]
+verifies: [Featherbrained Filcher]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Featherbrained Filcher, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Featherbrained Filcher (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Food] }

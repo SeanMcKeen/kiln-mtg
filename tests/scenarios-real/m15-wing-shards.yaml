@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Wing Shards: target player sacrifices an attacking creature; storm (CR 702.40a)"
+cr: ["702.40a", "701.21a"]
+verifies: [Wing Shards]
+players:
+  - hand: [Wing Shards]
+    battlefield: [Plains, Plains, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Wing Shards"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Plains, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }
+  life: { P1: 20 }

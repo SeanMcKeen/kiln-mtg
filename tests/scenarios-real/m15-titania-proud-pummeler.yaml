@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Titania, Proud Pummeler: melee: +1/+1 for each opponent attacked (CR 702.121a)"
+cr: ["702.121a"]
+verifies: ["Titania, Proud Pummeler"]
+players:
+  - battlefield: ["Titania, Proud Pummeler"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Titania, Proud Pummeler attacks P2"
+  - pass_all
+expect:
+  pt: { "Titania, Proud Pummeler": [4, 4] }

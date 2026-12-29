@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Paladin of Predation: toxic 6: combat damage to a player gives six poison counters (CR 702.164a)"
+cr: ["702.164a", "510.2"]
+verifies: [Paladin of Predation]
+players:
+  - battlefield: [Paladin of Predation]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Paladin of Predation attacks P2"
+  - pass_all
+  - pass_all
+expect:
+  poison: { P2: 6 }

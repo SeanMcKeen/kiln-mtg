@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Jenny, Generated Anomaly: double strike; each combat damage to a player makes it explore (CR 701.44a)"
+cr: ["701.44a", "702.4b"]
+verifies: ["Jenny, Generated Anomaly"]
+players:
+  - battlefield: ["Jenny, Generated Anomaly"]
+    library: [Island, Forest, Memnite]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Jenny, Generated Anomaly attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island, Forest] }
+  life: { P2: 16 }

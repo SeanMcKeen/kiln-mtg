@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Jabari's Banner: target creature gains flanking; its blocker gets -1/-1 (CR 702.25a)"
+cr: ["702.25a"]
+verifies: ["Jabari's Banner"]
+players:
+  - battlefield: ["Jabari's Banner", Grizzly Bears, Test Wastes]
+  - battlefield: [Savannah Lions]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Activate Jabari's Banner ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Savannah Lions blocks Grizzly Bears (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }
+  pt: { Grizzly Bears: [2, 2] }

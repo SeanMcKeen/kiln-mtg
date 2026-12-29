@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Goblin Warrens: {2}{R}, sacrifice two Goblins: create three 1/1 Goblins (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Goblin Warrens]
+players:
+  - battlefield: [Goblin Warrens, Raging Goblin, Raging Goblin, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Goblin Warrens ability 1"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Goblin Warrens, Mountain, Test Wastes, Test Wastes, Goblin Token, Goblin Token, Goblin Token], P1.graveyard: [Raging Goblin, Raging Goblin] }

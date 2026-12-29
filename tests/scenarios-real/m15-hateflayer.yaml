@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Hateflayer: {2}{R}, {Q}: damage equal to its power to any target (CR 107.6)"
+cr: ["107.6", "602.2"]
+verifies: [Hateflayer]
+players:
+  - battlefield: [{ card: Hateflayer, tapped: true }, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hateflayer ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 15 }
+  tapped: { Hateflayer: false }

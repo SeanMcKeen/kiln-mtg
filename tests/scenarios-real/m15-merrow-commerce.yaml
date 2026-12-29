@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Merrow Commerce: at the beginning of your end step, untap all Merfolk you control (CR 603.2)"
+cr: ["603.2"]
+verifies: [Merrow Commerce]
+players:
+  - battlefield: [Merrow Commerce, { card: Atlantean Skirmisher, tapped: true }]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Atlantean Skirmisher: false }

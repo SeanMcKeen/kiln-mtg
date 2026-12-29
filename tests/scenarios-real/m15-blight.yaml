@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Blight: when the enchanted land becomes tapped, destroy it (CR 603.2)"
+cr: ["603.2", "701.8a"]
+verifies: [Blight]
+players:
+  - hand: [Blight]
+    battlefield: [Forest, Swamp, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blight"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - choose: "Tap Forest for {G}"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Forest, Blight] }

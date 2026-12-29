@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Join the Maestros: create a 4/3 black Ogre Warrior (CR 111.1)"
+cr: ["111.1"]
+verifies: [Join the Maestros]
+players:
+  - hand: [Join the Maestros]
+    battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Join the Maestros"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Ogre Warrior Token: [4, 3] }

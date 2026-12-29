@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Luke Cage, Hero for Hire: at the beginning of combat on your turn, create a Treasure (CR 111.10a)"
+cr: ["111.10a", "603.2"]
+verifies: ["Luke Cage, Hero for Hire"]
+players:
+  - battlefield: ["Luke Cage, Hero for Hire"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Luke Cage, Hero for Hire", Treasure] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Meddling Youths: whenever you attack with three or more creatures, investigate (CR 701.16a)"
+cr: ["701.16a", "603.2"]
+verifies: [Meddling Youths]
+players:
+  - battlefield: [Meddling Youths, Grizzly Bears, Savannah Lions]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Meddling Youths attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Meddling Youths, Grizzly Bears, Savannah Lions, Clue] }

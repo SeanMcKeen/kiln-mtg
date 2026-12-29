@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Scarblade Elite: {T}, exile an Assassin card from your graveyard: destroy target creature (CR 602.2)"
+cr: ["602.2", "701.8a"]
+verifies: [Scarblade Elite]
+players:
+  - battlefield: [Scarblade Elite]
+    graveyard: [Hookblade Veteran]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Scarblade Elite ability 1"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], exile: [Hookblade Veteran] }

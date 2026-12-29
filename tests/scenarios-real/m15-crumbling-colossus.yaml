@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Crumbling Colossus: when it attacks, sacrifice it at end of combat (CR 603.7a)"
+cr: ["603.7a", "511.2"]
+verifies: [Crumbling Colossus]
+players:
+  - battlefield: [Crumbling Colossus]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Crumbling Colossus attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 13 }
+  zones: { P1.graveyard: [Crumbling Colossus] }

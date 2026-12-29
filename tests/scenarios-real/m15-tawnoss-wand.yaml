@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tawnos's Wand: {2}, {T}: target creature with power 2 or less can't be blocked (CR 509.1b)"
+cr: ["509.1b", "602.2"]
+verifies: ["Tawnos's Wand"]
+players:
+  - battlefield: ["Tawnos's Wand", Grizzly Bears, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Activate Tawnos's Wand ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Haze of Rage: creatures you control get +1/+0; storm (CR 702.40a)"
+cr: ["702.40a", "611.2c"]
+verifies: [Haze of Rage]
+players:
+  - hand: [Haze of Rage]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Haze of Rage"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

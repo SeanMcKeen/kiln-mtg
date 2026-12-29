@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Arno Dorian: other Assassins you control get +2/+0 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Arno Dorian]
+players:
+  - battlefield: [Arno Dorian, Scarblade Elite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Scarblade Elite: [4, 2] }

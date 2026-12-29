@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Emperor's Vanguard: whenever it deals combat damage to a player, it explores; a land goes to your hand (CR 701.44a)"
+cr: ["701.44a", "510.3"]
+verifies: ["Emperor's Vanguard"]
+players:
+  - battlefield: ["Emperor's Vanguard"]
+    library: [Island, Memnite]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Emperor's Vanguard attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }

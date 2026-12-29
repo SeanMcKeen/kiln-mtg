@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Runaway Carriage: when it attacks, sacrifice it at end of combat (CR 603.7a)"
+cr: ["603.7a", "511.2"]
+verifies: [Runaway Carriage]
+players:
+  - battlefield: [Runaway Carriage]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Runaway Carriage attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }
+  zones: { P1.graveyard: [Runaway Carriage] }

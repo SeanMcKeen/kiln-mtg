@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Grotag Thrasher: when it attacks, target creature can't block this turn (CR 509.1b)"
+cr: ["509.1b", "603.2"]
+verifies: [Grotag Thrasher]
+players:
+  - battlefield: [Grotag Thrasher]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grotag Thrasher attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

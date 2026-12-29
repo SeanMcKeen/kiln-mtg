@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Caustic Tar: the enchanted land has \"{T}: target player loses 3 life\" (CR 303.4)"
+cr: ["303.4", "602.2"]
+verifies: [Caustic Tar]
+players:
+  - hand: ["Caustic Tar"]
+    battlefield: [Forest, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Caustic Tar"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Forest ability 2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 17 }

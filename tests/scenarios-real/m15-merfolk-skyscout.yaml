@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Merfolk Skyscout: whenever it attacks, untap target permanent (CR 701.26b)"
+cr: ["701.26b", "603.2"]
+verifies: [Merfolk Skyscout]
+players:
+  - battlefield: [Merfolk Skyscout, { card: Forest, tapped: true }]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Merfolk Skyscout attacks P2"
+  - choose: "Target Forest (P1)"
+  - pass_all
+expect:
+  tapped: { Forest: false }

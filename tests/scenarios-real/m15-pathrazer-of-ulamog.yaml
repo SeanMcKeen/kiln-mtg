@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Pathrazer of Ulamog: annihilator 3: defending player sacrifices three permanents (CR 702.86a)"
+cr: ["702.86a"]
+verifies: [Pathrazer of Ulamog]
+players:
+  - battlefield: [Pathrazer of Ulamog]
+  - battlefield: [Forest, Forest, Forest]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Pathrazer of Ulamog attacks P2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Forest, Forest, Forest] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Debtor's Pulpit: the enchanted land has \"{T}: tap target creature\" (CR 303.4)"
+cr: ["303.4", "602.2"]
+verifies: ["Debtor's Pulpit"]
+players:
+  - hand: ["Debtor's Pulpit"]
+    battlefield: [Forest, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Debtor's Pulpit"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Forest ability 2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }
