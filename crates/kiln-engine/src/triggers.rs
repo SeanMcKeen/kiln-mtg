@@ -1236,6 +1236,11 @@ impl Game {
             (Trigger::Exerted, Event::Exerted { object }) => {
                 (*object == source).then(|| seen(Some(*object), None))
             }
+            // CR 702.154a, 607.2h: enlist's "when you do"; the enlisted
+            // creature is the triggering object (its power is X).
+            (Trigger::Enlisted, Event::Enlisted { object, enlisted }) => {
+                (*object == source).then(|| seen(Some(*enlisted), None))
+            }
             (Trigger::Explores(f), Event::Explored { object }) => {
                 let ok = if f.this {
                     *object == source

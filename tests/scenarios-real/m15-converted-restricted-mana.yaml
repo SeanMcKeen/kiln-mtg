@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Cast converted, the spell is its back face (CR 702.162a, 712.11a): mana spendable only on creature spells can't pay for Slicer's noncreature back face (CR 106.6)"
+cr: ["702.162a", "712.11a", "106.6"]
+verifies: ["Slicer, Hired Muscle"]
+players:
+  - battlefield: [Ancient Ziggurat, Mountain, Mountain]
+    hand: ["Slicer, Hired Muscle"]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - { check: { decision: { player: P1, options: ["Pass", "Activate Ancient Ziggurat for mana", "Tap Mountain for {R}", "Tap Mountain for {R}"] } } }
+expect:
+  zones: { P1.hand: ["Slicer, Hired Muscle"] }

@@ -1819,6 +1819,7 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Training => "training".into(),
         Keyword::Exploit => "exploit".into(),
         Keyword::Melee => "melee".into(),
+        Keyword::Enlist => "enlist".into(),
         Keyword::Renown(n) => format!("renown {n}"),
         Keyword::Daybound => "daybound".into(),
         Keyword::Nightbound => "nightbound".into(),
@@ -7491,6 +7492,7 @@ fn trigger_raw(tr: &Trigger) -> String {
         }
         Trigger::Cycled => "when you cycle ~".into(),
         Trigger::Exerted => "when you exert ~".into(),
+        Trigger::Enlisted => "when ~ enlists a creature".into(),
         Trigger::TurnedFaceUp(f) if f.this => "when ~ is turned face up".into(),
         Trigger::TurnedFaceUp(f) => {
             format!("whenever a {} is turned face up", filter_phrase(f, false))

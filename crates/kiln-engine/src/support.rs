@@ -252,6 +252,7 @@ pub(crate) fn check(def: &CardDef) -> Check {
                 | kiln_cards::ir::Keyword::Training
                 | kiln_cards::ir::Keyword::Exploit
                 | kiln_cards::ir::Keyword::Melee
+                | kiln_cards::ir::Keyword::Enlist
                 | kiln_cards::ir::Keyword::Renown(_)
                 | kiln_cards::ir::Keyword::Nightbound
                 | kiln_cards::ir::Keyword::Mentor
@@ -1250,6 +1251,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
         | T::RingTemptsYou
         | T::AttackerBlockedBy { .. }
         | T::Exerted
+        | T::Enlisted
         | T::TransformsIntoThis
         | T::BecomesClassLevel(_)
         | T::BecomesMonstrous

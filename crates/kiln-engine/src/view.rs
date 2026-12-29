@@ -468,6 +468,7 @@ impl Game {
                         CardPurpose::Splice => "Splice",
                         CardPurpose::Choose => "Choose",
                         CardPurpose::Encode => "Encode on",
+                        CardPurpose::Enlist => "Enlist",
                     };
                     format!("{verb} {}", who(id))
                 }

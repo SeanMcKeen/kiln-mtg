@@ -293,6 +293,7 @@ fn purpose(value: CardPurpose) -> &'static str {
         CardPurpose::Splice => "Splice",
         CardPurpose::Choose => "Choose",
         CardPurpose::Encode => "Encode",
+        CardPurpose::Enlist => "Enlist",
     }
 }
 pub(super) fn context(game: &Game, viewer: PlayerId, revision: U64) -> Option<PlayDecisionContext> {

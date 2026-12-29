@@ -157,6 +157,11 @@ pub(crate) enum Task {
     Exert {
         left: SmallVec<[ObjectId; 4]>,
     },
+    /// CR 508.1g, 702.154a: the declared attackers with enlist still to be
+    /// offered their enlist cost.
+    Enlist {
+        left: SmallVec<[ObjectId; 4]>,
+    },
     DeclareBlockers(crate::combat::BlockTask),
     CombatDamage(crate::combat::DamageTask),
     Cleanup {
@@ -3001,6 +3006,7 @@ impl Game {
             Task::ManualPay(t) => self.manual_pay_step(t),
             Task::DeclareAttackers(t) => self.attack_step(t),
             Task::Exert { left } => self.exert_step(left),
+            Task::Enlist { left } => self.enlist_step(left),
             Task::DeclareBlockers(t) => self.block_step(t),
             Task::CombatDamage(t) => self.damage_step(t),
             Task::Cleanup { discarded } => self.cleanup(discarded),
@@ -3203,6 +3209,19 @@ impl Game {
             ) => self.unblocked_answer(t, source, option == 1),
             (Task::CombatDamage(t), DecisionKind::AssignDamage { recipients, .. }) => {
                 self.damage_answer(t, recipients[option]);
+            }
+            (
+                Task::Enlist { left },
+                DecisionKind::ChooseCard {
+                    source,
+                    purpose: crate::decision::CardPurpose::Enlist,
+                    cards,
+                },
+            ) => {
+                if let Some(Some(c)) = cards.get(option) {
+                    self.enlist(source, *c);
+                }
+                self.tasks.push(Task::Enlist { left });
             }
             (
                 Task::Exert { left },

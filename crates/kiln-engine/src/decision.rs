@@ -411,6 +411,8 @@ pub enum CardPurpose {
     Choose,
     /// Encode the spell card on it (cipher, CR 702.99a).
     Encode,
+    /// Tap it for an attacker's enlist (CR 702.154a).
+    Enlist,
 }
 
 pub use crate::card::ManaBag;

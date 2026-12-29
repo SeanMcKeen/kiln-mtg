@@ -12844,6 +12844,9 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
     if c.word("melee") {
         return Some(Keyword::Melee);
     }
+    if c.word("enlist") {
+        return Some(Keyword::Enlist);
+    }
     if c.word("nightbound") {
         return Some(Keyword::Nightbound);
     }

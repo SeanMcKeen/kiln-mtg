@@ -213,6 +213,11 @@ pub enum Event {
     Exerted {
         object: ObjectId,
     },
+    /// An attacking creature enlisted `enlisted` (CR 702.154c).
+    Enlisted {
+        object: ObjectId,
+        enlisted: ObjectId,
+    },
     /// A face-down permanent was turned face up (CR 702.37e, 708.8).
     TurnedFaceUp {
         object: ObjectId,
@@ -395,6 +400,7 @@ impl Event {
             Event::Tapped { .. } | Event::Untapped { .. } => "110.5",
             Event::Explored { .. } => "701.44b",
             Event::Exerted { .. } => "701.43d",
+            Event::Enlisted { .. } => "702.154c",
             Event::Cycled { .. } => "702.29c",
             Event::TurnedFaceUp { .. } => "702.37e",
             Event::LookedAtCard { .. } => "402.3",

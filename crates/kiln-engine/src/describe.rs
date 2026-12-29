@@ -322,6 +322,9 @@ impl Game {
             ),
             Event::Explored { object } => format!("{} explores", name(object)?),
             Event::Exerted { object } => format!("{} is exerted", name(object)?),
+            Event::Enlisted { object, enlisted } => {
+                format!("{} enlists {}", name(object)?, name(enlisted)?)
+            }
             Event::LookedAtCard { viewer, .. } => format!("{viewer} looks at a card"),
             Event::AttackedAlone { object } => format!("{} attacks alone", name(object)?),
             Event::PlayerAttacked { player, attacker } => format!("{attacker} attacks {player}"),

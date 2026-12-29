@@ -392,11 +392,20 @@ impl Game {
             .map(|a| a.object)
             .filter(|id| self.exert_ability(*id).is_some())
             .collect();
+        let enlist: SmallVec<[ObjectId; 4]> = attackers
+            .iter()
+            .map(|a| a.object)
+            .filter(|id| self.has_enlist(*id))
+            .collect();
         if tax > 0 {
             self.pay_attack_tax(active, tax);
         }
         // CR 508.1g: optional costs to attack, chosen once the attackers are
-        // declared: "you may exert [it] as it attacks" (CR 701.43d).
+        // declared: "you may exert [it] as it attacks" (CR 701.43d), enlist
+        // (CR 702.154a). The tasks run last-pushed first: exert, then enlist.
+        if !enlist.is_empty() {
+            self.tasks.push(Task::Enlist { left: enlist });
+        }
         if !exert.is_empty() {
             self.tasks.push(Task::Exert { left: exert });
         }
@@ -499,6 +508,85 @@ impl Game {
             },
             _ => None,
         })
+    }
+
+    /// Whether `id` has enlist (CR 702.154a).
+    fn has_enlist(&self, id: ObjectId) -> bool {
+        self.abilities_of(id).iter().any(|(_, a)| {
+            matches!(
+                a,
+                kiln_cards::ir::Ability::Keyword(kiln_cards::ir::Keyword::Enlist)
+            )
+        })
+    }
+
+    /// The creatures `attacker` may enlist (CR 702.154a): untapped
+    /// creatures its controller controls, not attacking, with haste or
+    /// under that player's control since their turn began; never itself
+    /// (CR 702.154c).
+    fn enlist_candidates(&self, attacker: ObjectId) -> Vec<ObjectId> {
+        let Some(p) = self.obj(attacker).map(|o| o.controller) else {
+            return Vec::new();
+        };
+        let attacking: SmallVec<[ObjectId; 8]> = self
+            .combat
+            .as_ref()
+            .map(|c| c.attackers.iter().map(|a| a.object).collect())
+            .unwrap_or_default();
+        self.battlefield
+            .iter()
+            .copied()
+            .filter(|&id| {
+                id != attacker
+                    && !attacking.contains(&id)
+                    && self.is_creature(id)
+                    && self.obj(id).is_some_and(|o| o.controller == p && !o.tapped)
+                    && (!self.is_summoning_sick(id)
+                        || self.keywords(id).has(crate::card::Keywords::HASTE))
+            })
+            .collect()
+    }
+
+    /// Offer the next declared attacker with enlist its enlist cost
+    /// (CR 702.154a, 508.1g): up to one creature to tap.
+    pub(crate) fn enlist_step(&mut self, mut left: SmallVec<[ObjectId; 4]>) {
+        let active = self.turn.active;
+        while !left.is_empty() {
+            let id = left.remove(0);
+            if !self.on_battlefield_now(id) || !self.has_enlist(id) {
+                continue;
+            }
+            let candidates = self.enlist_candidates(id);
+            if candidates.is_empty() {
+                continue;
+            }
+            let mut cards = vec![None];
+            cards.extend(candidates.into_iter().map(Some));
+            self.tasks.push(Task::Enlist { left });
+            self.decide(
+                active,
+                DecisionKind::ChooseCard {
+                    source: id,
+                    purpose: crate::decision::CardPurpose::Enlist,
+                    cards,
+                },
+                "702.154a",
+            );
+            return;
+        }
+    }
+
+    /// `attacker` enlists `creature` (CR 702.154c): tap it; the linked
+    /// "when you do" triggers (CR 607.2h).
+    pub(crate) fn enlist(&mut self, attacker: ObjectId, creature: ObjectId) {
+        if !self.enlist_candidates(attacker).contains(&creature) {
+            return;
+        }
+        self.tap(creature);
+        self.log(Event::Enlisted {
+            object: attacker,
+            enlisted: creature,
+        });
     }
 
     /// Offer the next declared attacker its exert choice (CR 701.43d).

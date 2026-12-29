@@ -925,6 +925,7 @@ impl CardDef {
                 Ability::Keyword(ir::Keyword::Training) => Some(training()),
                 Ability::Keyword(ir::Keyword::Exploit) => Some(exploit()),
                 Ability::Keyword(ir::Keyword::Melee) => Some(melee()),
+                Ability::Keyword(ir::Keyword::Enlist) => Some(enlist()),
                 Ability::Keyword(ir::Keyword::Renown(n)) => Some(renown(*n)),
                 Ability::Keyword(ir::Keyword::Evolve) => Some(evolve()),
                 Ability::Keyword(ir::Keyword::Mentor) => Some(mentor()),
@@ -3916,6 +3917,20 @@ fn melee() -> Ability {
             what: ir::ObjectSet::One(ir::ObjectRef::This),
             power: n(),
             toughness: n(),
+        },
+    )
+}
+
+/// CR 702.154a: enlist's triggered ability, "when you do, this creature
+/// gets +X/+0 until end of turn, where X is the tapped creature's power"
+/// (the tapped creature is the triggering object).
+fn enlist() -> Ability {
+    triggered(
+        ir::Trigger::Enlisted,
+        ir::Effect::Pump {
+            what: ir::ObjectSet::One(ir::ObjectRef::This),
+            power: Quantity::Expr(ir::QuantityExpr::PowerOf(ir::ObjectRef::Triggering)),
+            toughness: Quantity::Fixed(0),
         },
     )
 }

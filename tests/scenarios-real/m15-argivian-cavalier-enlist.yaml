@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Enlist: as Argivian Cavalier attacks, its controller may tap a nonattacking creature; when they do, it gets +X/+0, X that creature's power (CR 702.154a, 702.154c, 508.1g)"
+cr: ["702.154a", "702.154c", "508.1g", "607.2h"]
+verifies: [Argivian Cavalier]
+players:
+  - battlefield: [Argivian Cavalier, Hill Giant, Grizzly Bears]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Argivian Cavalier attacks P2"
+  - choose: "Hill Giant doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - { check: { decision: { player: P1, options: ["Stop", "Enlist Hill Giant (P1)"] } } }
+  - choose: "Enlist Hill Giant (P1)"
+  - pass_all
+expect:
+  pt: { Argivian Cavalier: [5, 2] }
+  tapped: { Hill Giant: true }

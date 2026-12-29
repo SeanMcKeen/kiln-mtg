@@ -309,6 +309,11 @@ pub enum Keyword {
     /// Melee (CR 702.121a): attacking, it gets +1/+1 for each opponent you
     /// attacked with a creature this combat.
     Melee,
+    /// Enlist (CR 702.154a): as it attacks, you may tap a nonattacking
+    /// creature you control that has haste or has been under your control
+    /// since your turn began; when you do, it gets +X/+0 until end of turn,
+    /// X the tapped creature's power.
+    Enlist,
     /// Training (CR 702.149a): attacking with a creature of greater power
     /// puts a +1/+1 counter on it.
     Training,
@@ -861,6 +866,9 @@ pub enum Trigger {
     /// "When you do" after "you may exert ~ as it attacks": this object was
     /// exerted as it attacked (CR 701.43d, 607.2h).
     Exerted,
+    /// Enlist's linked "when you do" (CR 702.154a, 607.2h): this object
+    /// enlisted a creature, the triggering object.
+    Enlisted,
     /// "When [this] is turned face up" (CR 708.8).
     TurnedFaceUp(ObjectFilter),
     /// "When you cycle this card": when it's discarded to pay its cycling

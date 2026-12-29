@@ -1213,6 +1213,25 @@ impl Game {
                 }
                 continue;
             }
+            // CR 702.162a, 712.11a: cast converted, the spell is its back face;
+            // its More Than Meets the Eye cost (the front face's) is judged
+            // for that spell (mana only for creature spells can't pay for a
+            // Vehicle back face, CR 106.6).
+            if c == CastCost::Converted
+                && let Some(b) = def.back
+            {
+                let mut g = self.clone();
+                if let Some(o) = g.objects.get_mut(ctx.source) {
+                    o.def = b;
+                }
+                g.bump_layers();
+                if let Some(shape) = g.spell_shape(def, None, c, ctx.source, p)
+                    && g.payable_with_some_option(def, ctx, p, &shape)
+                {
+                    out.push(c);
+                }
+                continue;
+            }
             if let Some(shape) = self.spell_shape(def, None, c, ctx.source, p)
                 && self.payable_with_some_option(def, ctx, p, &shape)
                 // An X with a legal target must be payable (CR 107.3a, 601.2c).
