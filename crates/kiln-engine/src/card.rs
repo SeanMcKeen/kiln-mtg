@@ -5244,6 +5244,7 @@ impl CardPool {
                         || j.contains("\"this_attacking\"")
                         || j.contains("\"attacking\":true")
                         || j.contains("\"attacking_or_blocking\":true")
+                        || j.contains("\"blocking\":true")
                         || j.contains("\"tapped\":")
                 })
         });

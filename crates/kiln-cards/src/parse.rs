@@ -5745,10 +5745,25 @@ fn reflexive(text: &str, ctx: &mut Ctx) -> Option<Effect> {
     // "the sacrificed creature" in the reflexive ability is the object its
     // event moved (CR 603.12): the engine hands it over as `became`.
     let json = serde_json::to_string(&effect).unwrap_or_default();
-    let fixed = json.replace(
+    let mut fixed = json.replace(
         r#"{"remembered":"sacrificed"}"#,
         r#"{"remembered":"became"}"#,
     );
+    // "Return target creature card … to the battlefield. When you do, it
+    // fights …" (Back for More): "it" is the returned permanent, a new
+    // object (CR 400.7) the engine hands over as `became`, not the spell.
+    if body.starts_with("it ")
+        && matches!(
+            &first,
+            Effect::Move {
+                what: ObjectSet::One(ObjectRef::Target(0)),
+                to: Destination::Battlefield,
+                ..
+            }
+        )
+    {
+        fixed = fixed.replace(r#":"this""#, r#":{"remembered":"became"}"#);
+    }
     if fixed != json {
         effect = serde_json::from_str(&fixed).unwrap_or(effect);
     }

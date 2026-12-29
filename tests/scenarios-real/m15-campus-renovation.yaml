@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Campus Renovation: return up to one artifact card to the battlefield; exile the top two cards, playable until the end of your next turn (CR 406.3)"
+cr: ["406.3", "400.7"]
+verifies: [Campus Renovation]
+players:
+  - hand: [Campus Renovation]
+    battlefield: [Mountain, Plains, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Ornithopter]
+    library: [Hill Giant, Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Campus Renovation"
+  - choose: "Target Ornithopter"
+  - choose: "Pay with Mountain, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Plains, Test Wastes, Test Wastes, Test Wastes, Ornithopter], exile: [Hill Giant, Storm Crow] }

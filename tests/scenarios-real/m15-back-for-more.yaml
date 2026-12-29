@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Back for More: return target creature card to the battlefield; when you do, the returned creature fights up to one target creature you don't control (CR 603.12, 400.7)"
+cr: ["603.12", "400.7", "701.14a"]
+verifies: [Back for More]
+players:
+  - hand: [Back for More]
+    battlefield: [Swamp, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Hill Giant]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Back for More"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Swamp, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears], P1.battlefield: [Swamp, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Hill Giant] }

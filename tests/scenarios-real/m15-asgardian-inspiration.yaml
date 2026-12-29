@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Asgardian Inspiration: exile the top card of your library; you may play it this turn (CR 601.3)"
+cr: ["601.3", "406.3"]
+verifies: [Asgardian Inspiration]
+players:
+  - hand: [Asgardian Inspiration]
+    battlefield: [Mountain, Island, Test Wastes]
+    library: [Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Asgardian Inspiration"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Storm Crow"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Island, Test Wastes, Storm Crow] }

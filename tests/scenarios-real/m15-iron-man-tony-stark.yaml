@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Iron Man, Tony Stark: attacking creatures you control get +1/+0 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: ["Iron Man, Tony Stark"]
+players:
+  - battlefield: ["Iron Man, Tony Stark", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Iron Man, Tony Stark attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+expect:
+  pt: { "Iron Man, Tony Stark": [4, 3], Grizzly Bears: [2, 2] }

@@ -884,6 +884,8 @@ impl Game {
                 attacker: a,
             });
         }
+        // "Blocking creatures get …" statics see the new blockers (CR 509.1g).
+        self.bump_state_statics();
         // CR 509.1h, 509.3g: the attackers with no blockers declared became
         // unblocked creatures ("attacks and isn't blocked" triggers).
         let unblocked: Vec<ObjectId> = self

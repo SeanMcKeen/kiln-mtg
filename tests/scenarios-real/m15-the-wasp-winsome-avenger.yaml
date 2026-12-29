@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "The Wasp, Winsome Avenger: whenever it attacks, tap target creature defending player controls (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: ["The Wasp, Winsome Avenger"]
+players:
+  - battlefield: ["The Wasp, Winsome Avenger"]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "The Wasp, Winsome Avenger attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

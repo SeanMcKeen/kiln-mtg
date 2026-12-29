@@ -3569,12 +3569,23 @@ impl Game {
                 // What the triggering event sacrificed ("the sacrificed
                 // creature's toughness", Tip the Scales) is handed over as
                 // `became`.
+                // Otherwise it's the first target, followed to its new zone
+                // (CR 400.7j): "return target creature card to the
+                // battlefield. When you do, it fights …" (Back for More).
                 let became = t
                     .ctx
                     .remembered
                     .iter()
                     .find(|(k, _)| k == "sacrificed")
-                    .and_then(|(_, ids)| ids.first().copied());
+                    .and_then(|(_, ids)| ids.first().copied())
+                    .or_else(|| {
+                        t.ctx.targets.first().and_then(|slot| {
+                            slot.iter().find_map(|x| match x {
+                                Target::Object(id) => Some(*id),
+                                _ => None,
+                            })
+                        })
+                    });
                 if let Some(def) = self.pool.granted(ability) {
                     self.pending_triggers.push(crate::triggers::PendingTrigger {
                         source: t.ctx.source,

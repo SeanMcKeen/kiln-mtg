@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Disharmony: untap target attacking creature, remove it from combat, gain control of it until end of turn (CR 506.4)"
+cr: ["506.4", "613.1b"]
+verifies: [Disharmony]
+players:
+  - hand: [Disharmony]
+    battlefield: [Mountain, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Disharmony"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Hill Giant] }
+  tapped: { Hill Giant: false }

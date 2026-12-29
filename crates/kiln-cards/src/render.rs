@@ -3478,11 +3478,20 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             .as_ref()
             .map(|c| format!("if {}, ", activation_phrase(c)))
             .unwrap_or_default();
-        return format!(
-            "{}. when you do, {cond}{}",
-            effect(first, t),
-            effect(&r.effect, &r.targets)
-        );
+        let mut body = effect(&r.effect, &r.targets);
+        // The permanent the first effect returned (Back for More: "it fights").
+        if matches!(
+            first,
+            Effect::Move {
+                what: ObjectSet::One(ObjectRef::Target(0)),
+                to: crate::ir::Destination::Battlefield,
+                ..
+            }
+        ) && let Some(rest) = body.strip_prefix("that card ")
+        {
+            body = format!("it {rest}");
+        }
+        return format!("{}. when you do, {cond}{body}", effect(first, t));
     }
     // CR 712.14a (Ajani, Nacatl Pariah).
     if let Effect::Seq(v) = e

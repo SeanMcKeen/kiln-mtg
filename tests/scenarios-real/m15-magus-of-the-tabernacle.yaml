@@ -1,6 +1,6 @@
 scenario: kiln-scenario/1
-name: "Magus of the Tabernacle: all creatures have an upkeep \"sacrifice unless you pay {1}\"; P1 has no mana (CR 117.12)"
-cr: ["117.12", "503.1a"]
+name: "Magus of the Tabernacle: all creatures have an upkeep \"sacrifice unless you pay {1}\"; P1 has no mana (CR 118.12a)"
+cr: ["118.12a", "503.1a"]
 verifies: [Magus of the Tabernacle]
 players:
   - battlefield: [Magus of the Tabernacle]

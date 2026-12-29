@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Conversion Chamber: {2}, {T}: exile target artifact card from a graveyard and put a charge counter on it (CR 602.2)"
+cr: ["602.2", "122.1"]
+verifies: [Conversion Chamber]
+players:
+  - battlefield: [Conversion Chamber, Test Wastes, Test Wastes]
+  - graveyard: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Conversion Chamber ability 1"
+  - choose: "Target Ornithopter"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Ornithopter] }
+  counters: { Conversion Chamber: { charge: 1 } }

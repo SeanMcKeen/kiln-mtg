@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Quest for the Goblin Lord: whenever a Goblin you control enters, you may put a quest counter on it (CR 603.6a)"
+cr: ["603.6a", "122.1"]
+verifies: [Quest for the Goblin Lord]
+players:
+  - hand: [Raging Goblin]
+    battlefield: [Quest for the Goblin Lord, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Raging Goblin"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Quest for the Goblin Lord: { quest: 1 } }

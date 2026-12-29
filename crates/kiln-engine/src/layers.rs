@@ -1404,6 +1404,15 @@ impl Game {
             && f.tapped.is_none_or(|t| self.obj(id).is_some_and(|o| o.tapped == t))
             && f.max_toughness.is_none_or(|m| c.toughness.unwrap_or(0) <= m)
             && f.min_toughness.is_none_or(|m| c.toughness.unwrap_or(0) >= m)
+            // "attacking creatures you control get +1/+0" (Iron Man, Tony
+            // Stark): only creatures in combat (CR 506.4, 508.1k, 509.1g).
+            && (!f.attacking || self.combat.as_ref().is_some_and(|cb| cb.attacker(id).is_some()))
+            && (!f.blocking || self.combat.as_ref().is_some_and(|cb| cb.is_blocking(id)))
+            && (!f.attacking_or_blocking
+                || self
+                    .combat
+                    .as_ref()
+                    .is_some_and(|cb| cb.attacker(id).is_some() || cb.is_blocking(id)))
     }
 
     /// CR 613.8: the next effect to apply among `cands` (all in one layer):

@@ -1,6 +1,6 @@
 scenario: kiln-scenario/1
-name: "Energy Flux: all artifacts have an upkeep \"sacrifice unless you pay {2}\"; P1 has no mana, so it is sacrificed (CR 117.12)"
-cr: ["117.12", "503.1a"]
+name: "Energy Flux: all artifacts have an upkeep \"sacrifice unless you pay {2}\"; P1 has no mana, so it is sacrificed (CR 118.12a)"
+cr: ["118.12a", "503.1a"]
 verifies: [Energy Flux]
 players:
   - battlefield: [Energy Flux, Ornithopter]

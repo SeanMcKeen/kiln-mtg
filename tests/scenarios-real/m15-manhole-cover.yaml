@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Manhole Cover: {2}, sacrifice it: target player draws a card (CR 602.2)"
+cr: ["602.2", "121.1"]
+verifies: [Manhole Cover]
+players:
+  - battlefield: [Manhole Cover, Test Wastes, Test Wastes]
+    library: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Manhole Cover ability 3"
+  - choose: "Target P1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant], P1.graveyard: [Manhole Cover] }
