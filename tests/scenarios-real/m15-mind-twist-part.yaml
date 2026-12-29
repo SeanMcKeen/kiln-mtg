@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mind Twist: X = 1 discards one of three (CR 701.9b)"
+cr: ["701.9b", "107.3a"]
+verifies: [Mind Twist]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Mind Twist]
+  - hand: [Island, Island, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mind Twist"
+  - choose: "Choose 1"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.hand: [Island, Island], P2.graveyard: [Island] }

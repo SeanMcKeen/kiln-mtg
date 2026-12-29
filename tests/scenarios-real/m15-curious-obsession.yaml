@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Curious Obsession: at your end step, if you didn't attack with a creature this turn, sacrifice it (CR 603.4)"
+cr: ["603.4", "513.1a"]
+verifies: [Curious Obsession]
+players:
+  - battlefield: [Grizzly Bears, Island]
+    hand: [Curious Obsession]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Curious Obsession"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Curious Obsession] }

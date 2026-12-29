@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Air Bladder: it can still block a creature with flying (CR 509.1a)"
+cr: ["509.1a", "702.9b"]
+verifies: [Air Bladder]
+players:
+  - battlefield: [Serra Angel, Island]
+    hand: [Air Bladder]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Air Bladder"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Serra Angel attacks P2"
+  - pass_all
+  - check: { decision: { player: P2, options_include: ["Grizzly Bears blocks Serra Angel (P1)"] } }

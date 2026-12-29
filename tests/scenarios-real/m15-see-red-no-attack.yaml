@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "See Red: at your end step, if you didn't attack with a creature this turn, sacrifice it (CR 603.4)"
+cr: ["603.4", "513.1a"]
+verifies: [See Red]
+players:
+  - battlefield: [Grizzly Bears, Mountain, Mountain]
+    hand: [See Red]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast See Red"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [See Red] }

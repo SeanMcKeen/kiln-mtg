@@ -11334,7 +11334,14 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "<player> draws/gains/loses …"
     let mut probe = *c;
     if let Some(who) = player(&mut probe, ctx) {
-        let e = if who != PlayerRef::You && probe.lit(" discards ") {
+        let e = if who != PlayerRef::You && probe.lit(" discards x cards at random") {
+            // "target player discards x cards at random" (Mind Twist;
+            // CR 701.9b, 107.3a).
+            Some(Effect::Discard {
+                who: who.clone(),
+                what: DiscardSpec::Random(Quantity::Expr(QuantityExpr::X)),
+            })
+        } else if who != PlayerRef::You && probe.lit(" discards ") {
             draw_amount(&mut probe).map(|n| Effect::Discard {
                 who: who.clone(),
                 what: DiscardSpec::Chosen {
@@ -16162,6 +16169,12 @@ fn static_line(line: &str) -> Option<Ability> {
             " can block any number of creatures",
             vec![Keyword::CanBlockAnyNumber],
         ),
+        // "enchanted creature can block only creatures with flying" (Air
+        // Bladder; CR 509.1a).
+        (
+            " can block only creatures with flying",
+            vec![Keyword::CanBlockOnlyFlying],
+        ),
         // "enchanted creature attacks each combat if able" (CR 508.1d).
         (
             " attacks each combat if able",
@@ -16890,6 +16903,11 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
         // Raid (CR 207.2c).
         "you attacked this turn" | "you attacked with a creature this turn" => {
             return Some(Condition::YouAttackedThisTurn);
+        }
+        // "if you didn't attack with a creature this turn, sacrifice this
+        // Aura" (Curious Obsession; CR 603.4).
+        "you didn't attack with a creature this turn" => {
+            return Some(Condition::Not(Box::new(Condition::YouAttackedThisTurn)));
         }
         // CR 603.10a (Buzzard-Wasp Colony).
         "it had counters on it" => return Some(Condition::ItHadCounters),

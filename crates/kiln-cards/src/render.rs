@@ -5335,6 +5335,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             qty(count),
             plural_word("card", count)
         ),
+        // "target player discards x cards at random" (Mind Twist).
+        Effect::Discard {
+            who,
+            what: DiscardSpec::Random(count),
+        } => format!(
+            "{} discards {} {} at random",
+            player(who, t),
+            qty(count),
+            plural_word("card", count)
+        ),
         Effect::PutCounters {
             what: ObjectSet::One(ObjectRef::This),
             counter,
@@ -7730,6 +7740,9 @@ fn activation_phrase(c: &Condition) -> String {
     }
     match c {
         Condition::YouAttackedThisTurn => "you attacked this turn".into(),
+        Condition::Not(inner) if **inner == Condition::YouAttackedThisTurn => {
+            "you didn't attack with a creature this turn".into()
+        }
         Condition::AttackedWithAtLeast(n) => format!(
             "you attacked with {} or more creatures this turn",
             number_word(*n)
@@ -8107,6 +8120,7 @@ fn static_effect(s: &StaticEffect) -> String {
                 | Keyword::CantAttack
                 | Keyword::CanBlockAdditional
                 | Keyword::CanBlockAnyNumber
+                | Keyword::CanBlockOnlyFlying
                 | Keyword::AttacksEachCombat),
         } => format!(
             "{} {}",
