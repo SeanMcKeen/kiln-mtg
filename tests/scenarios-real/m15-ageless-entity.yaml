@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Ageless Entity: gaining 4 life puts four +1/+1 counters on it (CR 119.9)"
+cr: ["119.9", "603.2"]
+verifies: [Ageless Entity]
+players:
+  - battlefield: [Ageless Entity, Plains, Plains]
+    hand: [Sacred Nectar]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sacred Nectar"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Ageless Entity: [8, 8] }
+  life: { P1: 24 }

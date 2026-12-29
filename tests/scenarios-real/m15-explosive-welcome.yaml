@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Explosive Welcome: 5 damage to any target and 3 to any other target, then add {R}{R}{R} (CR 115.3)"
+cr: ["115.3", "120.3"]
+verifies: [Explosive Welcome]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Explosive Welcome]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Explosive Welcome"
+  - choose: "Target P2"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 15 }
+  zones: { P2.graveyard: [Hill Giant] }

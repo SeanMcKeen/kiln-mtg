@@ -136,6 +136,14 @@ pub fn canonical(text: &str) -> Vec<String> {
     // (CR 111.10), which the renderer names "that token".
     // "~ deals 2 damage to target creature and 2 damage to target player or
     // planeswalker" (Injury) renders as two sentences.
+    // Arc Trail: "… damage to any target and 1 damage to any other target".
+    if let Some(i) = lower.find(" damage to any target and ") {
+        let rest = &lower[i + " damage to any target and ".len()..];
+        let digits = rest.chars().take_while(char::is_ascii_digit).count();
+        if digits > 0 && rest[digits..].starts_with(" damage to any other target") {
+            lower = format!("{} damage to any target. ~ deals {rest}", &lower[..i]);
+        }
+    }
     if let Some(i) = lower.find(" damage to target creature and ") {
         let rest = &lower[i + " damage to target creature and ".len()..];
         let digits = rest.chars().take_while(char::is_ascii_digit).count();
@@ -2687,6 +2695,9 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
     };
     let many = t.up_to.is_some_and(|n| n > 1);
     let body = match &t.what {
+        TargetKind::Any if t.different_from.is_some() && t.up_to.is_none() => {
+            return "any other target".into();
+        }
         TargetKind::Any => return format!("{up_to}any target"),
         TargetKind::Object(f) if f.zone == Some(ZoneName::Graveyard) => {
             let mut g = f.clone();
@@ -5323,6 +5334,12 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             amount,
         } if filter.least_toughness => format!("bolster {}", qty(amount)),
         Effect::PutItsCounters { to, .. } => format!("put its counters on {}", objects(to, t)),
+        // "put that many +1/+1 counters on it" (Westgate Regent).
+        Effect::PutCounters {
+            what,
+            counter,
+            amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
+        } => format!("put that many {} counters on {}", counter_word(counter), objects(what, t)),
         Effect::PutCounters {
             what,
             counter,

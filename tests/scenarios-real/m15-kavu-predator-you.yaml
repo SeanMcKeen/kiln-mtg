@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Kavu Predator: you gaining life does nothing (CR 119.9)"
+cr: ["119.9", "603.2"]
+verifies: [Kavu Predator]
+players:
+  - battlefield: [Kavu Predator, Plains, Plains]
+    hand: [Sacred Nectar]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sacred Nectar"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  pt: { Kavu Predator: [2, 2] }

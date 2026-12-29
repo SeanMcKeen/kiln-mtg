@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Aveline de Grandpré: a deathtouch creature dealing combat damage to a player gets that many counters (CR 510.2)"
+cr: ["510.2", "603.2"]
+verifies: [Aveline de Grandpré]
+players:
+  - battlefield: ["Aveline de Grandpré"]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Aveline de Grandpré attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { "Aveline de Grandpré": [6, 6] }

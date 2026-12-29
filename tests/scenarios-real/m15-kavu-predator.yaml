@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kavu Predator: an opponent gaining 3 life puts three +1/+1 counters on it (CR 119.9)"
+cr: ["119.9", "603.2"]
+verifies: [Kavu Predator]
+players:
+  - battlefield: [Kavu Predator, Plains]
+    hand: [Swords to Plowshares]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Swords to Plowshares"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Kavu Predator: [5, 5] }
+  life: { P2: 23 }

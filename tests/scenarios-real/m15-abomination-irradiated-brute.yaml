@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Abomination, Irradiated Brute: a Villain you control dealing combat damage gets that many counters (CR 510.2)"
+cr: ["510.2", "603.2"]
+verifies: ["Abomination, Irradiated Brute"]
+players:
+  - battlefield: ["Abomination, Irradiated Brute"]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Abomination, Irradiated Brute attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { "Abomination, Irradiated Brute": [8, 8] }

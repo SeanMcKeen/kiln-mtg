@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Arc Trail: 2 damage to any target and 1 to any other target (CR 115.3)"
+cr: ["115.3", "120.3"]
+verifies: [Arc Trail]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Arc Trail]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Arc Trail"
+  - choose: "Target P2"
+  - choose: "Target Savannah Lions (P2)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Savannah Lions] }

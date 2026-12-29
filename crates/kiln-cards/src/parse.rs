@@ -9163,6 +9163,34 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             && more.lit(" damage to ")
         {
             let mark = ctx.targets.len();
+            // "~ deals 2 damage to any target and 1 damage to any other
+            // target" (Arc Trail): a second target, not the first one
+            // (CR 115.3).
+            if more.lit("any other target")
+                && matches!(
+                    ctx.targets.get(usize::from(t)).map(|s| &s.what),
+                    Some(TargetKind::Any)
+                )
+            {
+                let t2 = ctx.add(TargetSpec {
+                    what: TargetKind::Any,
+                    up_to: None,
+                    when: None,
+                    different_from: Some(t),
+                    same_zone: false,
+                    distinct_mana_values: false,
+                    count_x: false,
+                    at_least: None,
+                });
+                *c = more;
+                return Some(Effect::Seq(vec![
+                    first,
+                    Effect::DealDamage {
+                        to: Recipient::Target(t2),
+                        amount: Quantity::Fixed(m),
+                    },
+                ]));
+            }
             if let Some(t2) = target(&mut more, ctx) {
                 *c = more;
                 return Some(Effect::Seq(vec![
@@ -9731,6 +9759,22 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             *c = end;
             return Some(endure(put, n as i32));
         }
+    }
+    // "whenever ~ deals combat damage to a player, put that many +1/+1
+    // counters on it" (Westgate Regent): the damage dealt (CR 120.3).
+    let mut probe = *c;
+    if ctx.trigger
+        && probe.lit("put that many ")
+        && let Some(counter) = counter_kind(&mut probe)
+        && probe.lit(" counters on ")
+        && let Some(what) = objects(&mut probe, ctx)
+    {
+        *c = probe;
+        return Some(Effect::PutCounters {
+            what,
+            counter,
+            amount: Quantity::Expr(QuantityExpr::TriggeringAmount),
+        });
     }
     if c.lit("put ") {
         let amount = c.number()?;
@@ -13881,6 +13925,17 @@ fn triggered(line: &str) -> Option<Ability> {
                 if fixed != json {
                     effect = serde_json::from_str(&fixed).unwrap_or(effect);
                 }
+            }
+            // "whenever one or more creature cards are put into your
+            // graveyard, put that many …" (Voracious Brood): "that many" is
+            // the size of the batch, which the engine doesn't count yet (it
+            // keeps the first event, CR 603.2c). Leave it unsupported.
+            if batch
+                && serde_json::to_string(&effect)
+                    .unwrap_or_default()
+                    .contains(r#""amount":"triggering_amount""#)
+            {
+                return None;
             }
             return Some(Ability::Triggered(TriggeredAbility {
                 trigger,

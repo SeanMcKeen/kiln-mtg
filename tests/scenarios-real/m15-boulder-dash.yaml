@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Boulder Dash: 2 damage to any target and 1 to any other target (CR 115.3)"
+cr: ["115.3", "120.3"]
+verifies: [Boulder Dash]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [Boulder Dash]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Boulder Dash"
+  - choose: "Target P2"
+  - choose: "Target Savannah Lions (P2)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  zones: { P2.graveyard: [Savannah Lions] }

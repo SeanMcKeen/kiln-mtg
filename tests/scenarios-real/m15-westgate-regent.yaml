@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Westgate Regent: combat damage to a player puts that many +1/+1 counters on it (CR 510.2)"
+cr: ["510.2", "603.2"]
+verifies: [Westgate Regent]
+players:
+  - battlefield: [Westgate Regent]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Westgate Regent attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Westgate Regent: [8, 8] }
+  life: { P2: 16 }

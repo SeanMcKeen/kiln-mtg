@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Necropolis Regent: a creature you control dealing combat damage to a player gets that many counters (CR 510.2)"
+cr: ["510.2", "603.2"]
+verifies: [Necropolis Regent]
+players:
+  - battlefield: [Necropolis Regent, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Necropolis Regent doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4], Necropolis Regent: [6, 5] }

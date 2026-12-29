@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hungering Hydra: dealt 2 damage, it gets two +1/+1 counters (CR 120.3)"
+cr: ["120.3", "603.2"]
+verifies: [Hungering Hydra]
+players:
+  - battlefield: [{ card: Hungering Hydra, counters: { "+1/+1": 4 } }, Mountain]
+    hand: [Shock]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target Hungering Hydra (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Hungering Hydra: [6, 6] }

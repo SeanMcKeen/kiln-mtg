@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Aveline de Grandpré: a creature without deathtouch gets no counters (CR 510.2)"
+cr: ["510.2", "603.2"]
+verifies: [Aveline de Grandpré]
+players:
+  - battlefield: ["Aveline de Grandpré", Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Aveline de Grandpré doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }

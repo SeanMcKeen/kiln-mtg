@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Conclave Sledge-Captain: combat damage to a player puts that many +1/+1 counters on it (CR 510.2)"
+cr: ["510.2", "603.2"]
+verifies: [Conclave Sledge-Captain]
+players:
+  - battlefield: [Conclave Sledge-Captain]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Conclave Sledge-Captain attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  pt: { Conclave Sledge-Captain: [8, 8] }
