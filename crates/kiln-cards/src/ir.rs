@@ -1087,6 +1087,11 @@ pub enum StaticEffect {
         /// number of colors among those objects, not the number of objects.
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         colors: bool,
+        /// "for each basic land type among lands you control" (domain,
+        /// Kavu Scout; CR 207.2c): the number of basic land types among
+        /// `per`, not the number of objects.
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        domain: bool,
         /// The change per object when it isn't +1/+1 or +1/+0: "gets -1/-1
         /// for each card in your hand" (Dread Slag), "+2/+2 for each Aura
         /// attached to it" (Kor Spiritdancer). Overrides `power_only`.

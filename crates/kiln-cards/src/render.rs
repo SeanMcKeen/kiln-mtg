@@ -136,6 +136,18 @@ pub fn canonical(text: &str) -> Vec<String> {
     // (CR 111.10), which the renderer names "that token".
     // "~ deals 2 damage to target creature and 2 damage to target player or
     // planeswalker" (Injury) renders as two sentences.
+    // "destroy target creature and target land" (Spiteful Blow) renders as
+    // two sentences.
+    if lower.starts_with("destroy target ")
+        && let Some(i) = lower.find(" and target ")
+        && !lower[..i].contains('.')
+    {
+        lower = format!(
+            "{}. destroy target {}",
+            &lower[..i],
+            &lower[i + " and target ".len()..]
+        );
+    }
     // Arc Trail: "… damage to any target and 1 damage to any other target".
     if let Some(i) = lower.find(" damage to any target and ") {
         let rest = &lower[i + " damage to any target and ".len()..];
@@ -8316,10 +8328,22 @@ fn static_effect(s: &StaticEffect) -> String {
         },
         StaticEffect::PumpPer {
             affected,
+            power_only,
+            domain: true,
+            each,
+            ..
+        } => format!(
+            "{} get {} for each basic land type among lands you control",
+            filter_phrase(affected, true),
+            per_pt(*power_only, *each)
+        ),
+        StaticEffect::PumpPer {
+            affected,
             per,
             power_only,
             colors: false,
             each,
+            ..
         } if per.zone == Some(ZoneName::Hand) && per.owner == PlayerRel::You => format!(
             // "~ gets -1/-1 for each card in your hand" (Dread Slag).
             "{} get {} for each card in your hand",
@@ -8332,6 +8356,7 @@ fn static_effect(s: &StaticEffect) -> String {
             power_only,
             colors: false,
             each,
+            ..
         } if per.zone == Some(ZoneName::Graveyard) => {
             // "for each land card in your graveyard" (Knight of the Reliquary).
             let bare = ObjectFilter {
@@ -8352,6 +8377,7 @@ fn static_effect(s: &StaticEffect) -> String {
             power_only,
             colors,
             each,
+            ..
         } => format!(
             "{} get {} for each {}{}",
             filter_phrase(affected, true),

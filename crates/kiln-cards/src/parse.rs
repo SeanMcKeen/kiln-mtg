@@ -9337,6 +9337,24 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 effect: Box::new(Effect::Destroy(what)),
             });
         }
+        // "destroy target creature and target land" (Spiteful Blow): two
+        // targets (CR 701.8a). Nothing can happen between the two
+        // destructions during the resolution (CR 608.2), so in order is
+        // the same as at once.
+        let mut probe = *c;
+        let mark = ctx.targets.len();
+        if matches!(what, ObjectSet::One(ObjectRef::Target(_)))
+            && probe.lit(" and ")
+            && probe.s.starts_with("target ")
+            && let Some(second @ ObjectSet::One(ObjectRef::Target(_))) = objects(&mut probe, ctx)
+        {
+            *c = probe;
+            return Some(Effect::Seq(vec![
+                Effect::Destroy(what),
+                Effect::Destroy(second),
+            ]));
+        }
+        ctx.targets.truncate(mark);
         return Some(Effect::Destroy(what));
     }
     // "change a target of target spell or ability to ~" (Spellskite).
@@ -15953,8 +15971,19 @@ fn static_line(line: &str) -> Option<Ability> {
         // "+1/+1 for each artifact you control", "for each color among …" (CR 613.4c).
         if c.lit(" for each ") {
             let colors = c.lit("color among ");
+            // Domain (Kavu Scout; CR 207.2c).
+            let domain = !colors && c.lit("basic land type among lands you control");
             // "for each card in your hand" (Dread Slag; CR 613.4c).
-            let (mut per, plural) = if !colors && c.lit("card in your hand") {
+            let (mut per, plural) = if domain {
+                (
+                    ObjectFilter {
+                        types: vec!["land".into()],
+                        controller: PlayerRel::You,
+                        ..ObjectFilter::default()
+                    },
+                    false,
+                )
+            } else if !colors && c.lit("card in your hand") {
                 (
                     ObjectFilter {
                         zone: Some(ZoneName::Hand),
@@ -15991,6 +16020,7 @@ fn static_line(line: &str) -> Option<Ability> {
                     per,
                     power_only: standard && toughness == 0,
                     colors,
+                    domain,
                     each: (!standard).then_some([power, toughness]),
                 },
                 condition: None,

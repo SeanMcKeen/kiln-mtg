@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spiteful Blow: destroy target creature and target land (CR 701.8a)"
+cr: ["701.8a", "608.2"]
+verifies: [Spiteful Blow]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Spiteful Blow]
+  - battlefield: [Hill Giant, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spiteful Blow"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target Forest (P2)"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant, Forest], P2.battlefield: [] }

@@ -1873,6 +1873,7 @@ impl Game {
                 per,
                 power_only,
                 colors,
+                domain,
                 each,
                 ..
             }) = part
@@ -1912,6 +1913,23 @@ impl Game {
                                 && self.printed_chars(*id).is_some_and(|c| {
                                     self.chars_match(&c, *id, per, l.controller, this)
                                 })
+                        })
+                        .count()
+                } else if *domain {
+                    // CR 207.2c: the basic land types among them, as the
+                    // board stands in this layer.
+                    ["Plains", "Island", "Swamp", "Mountain", "Forest"]
+                        .iter()
+                        .filter(|t| {
+                            let f = ObjectFilter {
+                                subtypes: vec![(**t).into()],
+                                ..per.clone()
+                            };
+                            board
+                                .ids
+                                .iter()
+                                .zip(&board.chars)
+                                .any(|(id, c)| self.chars_match(c, *id, &f, l.controller, this))
                         })
                         .count()
                 } else if *colors {

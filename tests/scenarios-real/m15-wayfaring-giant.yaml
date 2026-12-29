@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Wayfaring Giant: +1/+1 for each basic land type, two Forests count once (CR 207.2c)"
+cr: ["207.2c", "613.4c"]
+verifies: [Wayfaring Giant]
+players:
+  - battlefield: [Wayfaring Giant, Mountain, Forest, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Wayfaring Giant: [3, 5] } }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Kavu Scout: +1/+0 for each basic land type among lands you control (CR 207.2c)"
+cr: ["207.2c", "613.4c"]
+verifies: [Kavu Scout]
+players:
+  - battlefield: [Kavu Scout, Plains, Island, Swamp]
+  - battlefield: [Mountain, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Kavu Scout: [3, 2] } }

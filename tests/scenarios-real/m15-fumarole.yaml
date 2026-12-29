@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Fumarole: pay 3 life, destroy target creature and target land (CR 701.8a, 601.2f)"
+cr: ["701.8a", "601.2f"]
+verifies: [Fumarole]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Mountain]
+    hand: [Fumarole]
+  - battlefield: [Hill Giant, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fumarole"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Target Forest (P2)"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant, Forest] }
+  life: { P1: 17 }

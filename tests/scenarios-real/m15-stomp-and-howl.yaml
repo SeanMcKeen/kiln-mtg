@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Stomp and Howl: destroy target artifact and target enchantment (CR 701.8a)"
+cr: ["701.8a", "608.2"]
+verifies: [Stomp and Howl]
+players:
+  - battlefield: [Forest, Forest, Forest]
+    hand: [Stomp and Howl]
+  - battlefield: [Sol Ring, Propaganda]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stomp and Howl"
+  - choose: "Target Sol Ring (P2)"
+  - choose: "Target Propaganda (P2)"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Sol Ring, Propaganda] }
