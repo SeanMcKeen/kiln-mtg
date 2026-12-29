@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mistblade Shinobi: combat damage to a player lets you return target creature that player controls to its owner's hand (CR 603.5)"
+cr: ["603.5", "510.3"]
+verifies: [Mistblade Shinobi]
+players:
+  - battlefield: [Mistblade Shinobi]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Mistblade Shinobi attacks P2"
+  - pass_all
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.hand: [Hill Giant] }

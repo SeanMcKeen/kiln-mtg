@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Barad-dûr: {T}: add {B} (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Barad-dûr]
+players:
+  - battlefield: ["Barad-dûr"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Barad-dûr for {B}"
+expect:
+  pool: { P1: "{B}" }

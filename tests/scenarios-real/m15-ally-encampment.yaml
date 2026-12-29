@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Ally Encampment: {T}: add {C} (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Ally Encampment]
+players:
+  - battlefield: ["Ally Encampment"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Ally Encampment for {C}"
+expect:
+  pool: { P1: "{C}" }

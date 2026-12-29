@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Suki, Kyoshi Warrior: its power equals the number of creatures you control (CR 604.3)"
+cr: ["604.3"]
+verifies: ["Suki, Kyoshi Warrior"]
+players:
+  - battlefield: ["Suki, Kyoshi Warrior", Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { "Suki, Kyoshi Warrior": [2, 4] }

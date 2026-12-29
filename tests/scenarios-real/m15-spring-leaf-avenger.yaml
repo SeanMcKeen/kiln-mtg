@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spring-Leaf Avenger: combat damage to a player returns target permanent card from your graveyard to your hand (CR 510.3)"
+cr: ["510.3", "603.2"]
+verifies: [Spring-Leaf Avenger]
+players:
+  - battlefield: [Spring-Leaf Avenger]
+    graveyard: [Forest]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Spring-Leaf Avenger attacks P2"
+  - pass_all
+  - pass_all
+  - choose: "Target Forest"
+  - pass_all
+expect:
+  zones: { P1.hand: [Forest] }
+  life: { P2: 14 }

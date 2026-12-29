@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Candy Grapple: target creature gets -3/-3 (not bargained) (CR 702.166a)"
+cr: ["702.166a", "704.5f"]
+verifies: [Candy Grapple]
+players:
+  - hand: [Candy Grapple]
+    battlefield: [Swamp, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Candy Grapple"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

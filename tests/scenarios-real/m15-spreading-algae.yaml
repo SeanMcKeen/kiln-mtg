@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Spreading Algae: when the enchanted Swamp becomes tapped, destroy it; the Aura returns to its owner's hand (CR 603.6c)"
+cr: ["603.6c", "603.2"]
+verifies: [Spreading Algae]
+players:
+  - hand: [Spreading Algae]
+    battlefield: [Swamp, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spreading Algae"
+  - choose: "Target Swamp (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+  - choose: "Tap Swamp for {B}"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Swamp], P1.hand: [Spreading Algae] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Xiahou Dun, the One-Eyed: sacrifice it: return target black card from your graveyard to your hand (CR 602.2)"
+cr: ["602.2", "701.21a"]
+verifies: ["Xiahou Dun, the One-Eyed"]
+players:
+  - battlefield: ["Xiahou Dun, the One-Eyed"]
+    graveyard: [Walking Corpse]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Xiahou Dun, the One-Eyed ability 2"
+  - choose: "Target Walking Corpse"
+  - pass_all
+expect:
+  zones: { P1.hand: [Walking Corpse], P1.graveyard: ["Xiahou Dun, the One-Eyed"] }

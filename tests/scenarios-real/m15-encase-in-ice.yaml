@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Encase in Ice: when it enters, tap the enchanted red or green creature (CR 603.6a)"
+cr: ["603.6a", "303.4"]
+verifies: [Encase in Ice]
+players:
+  - hand: [Encase in Ice]
+    battlefield: [Island, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Encase in Ice"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }
