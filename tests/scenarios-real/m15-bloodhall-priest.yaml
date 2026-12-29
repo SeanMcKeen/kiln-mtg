@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bloodhall Priest: when it enters with no cards in your hand, 2 damage to any target (CR 603.4)"
+cr: ["603.4", "207.2c"]
+verifies: [Bloodhall Priest]
+players:
+  - battlefield: [Swamp, Swamp, Mountain, Mountain]
+    hand: [Bloodhall Priest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bloodhall Priest"
+  - choose: "Pay with Swamp, Swamp, Mountain, Mountain"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 18 }

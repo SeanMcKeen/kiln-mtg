@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Skyhunter Cub: equipped, it gets +1/+1 (and +2/+0 from Bonesplitter) (CR 301.5)"
+cr: ["301.5", "604.1"]
+verifies: [Skyhunter Cub]
+players:
+  - battlefield: [Skyhunter Cub, Bonesplitter, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Skyhunter Cub (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - check: { pt: { Skyhunter Cub: [5, 3] } }

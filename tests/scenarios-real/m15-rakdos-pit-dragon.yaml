@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Rakdos Pit Dragon: with no cards in hand it has double strike (CR 207.2c)"
+cr: ["207.2c", "604.1"]
+verifies: [Rakdos Pit Dragon]
+players:
+  - battlefield: [Rakdos Pit Dragon]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Rakdos Pit Dragon attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }

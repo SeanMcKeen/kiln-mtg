@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Gathan Raiders: with a card in hand, no bonus (CR 207.2c)"
+cr: ["207.2c", "604.1"]
+verifies: [Gathan Raiders]
+players:
+  - battlefield: [Gathan Raiders]
+    hand: [Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Gathan Raiders: [3, 3] } }

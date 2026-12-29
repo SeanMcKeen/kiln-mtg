@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Reckless Ogre: whenever it attacks alone, it gets +3/+0 (CR 506.5)"
+cr: ["506.5", "603.2"]
+verifies: [Reckless Ogre]
+players:
+  - battlefield: [Reckless Ogre]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Reckless Ogre attacks P2"
+  - pass_all
+expect:
+  pt: { Reckless Ogre: [6, 2] }

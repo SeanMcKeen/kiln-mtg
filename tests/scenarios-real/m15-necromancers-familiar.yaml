@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Necromancer's Familiar: with no cards in hand it has lifelink (CR 207.2c)"
+cr: ["207.2c", "604.1"]
+verifies: ["Necromancer's Familiar"]
+players:
+  - battlefield: ["Necromancer's Familiar"]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Necromancer's Familiar attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 23, P2: 17 }

@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Demon's Jester: with no cards in hand it gets +2/+1 (CR 207.2c)"
+cr: ["207.2c", "604.1"]
+verifies: ["Demon's Jester"]
+players:
+  - battlefield: [Demon's Jester]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { "Demon's Jester": [4, 3] } }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Tragic Fall: -13/-13 instead with no cards in hand (CR 207.2c)"
+cr: ["207.2c", "604.1"]
+verifies: [Tragic Fall]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Tragic Fall]
+  - battlefield: [Colossal Dreadmaw]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tragic Fall"
+  - choose: "Target Colossal Dreadmaw (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Colossal Dreadmaw] }

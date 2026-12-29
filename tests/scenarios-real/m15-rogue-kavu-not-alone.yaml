@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Rogue Kavu: attacking with another creature, it doesn't trigger (CR 506.5)"
+cr: ["506.5", "603.2"]
+verifies: [Rogue Kavu]
+players:
+  - battlefield: [Rogue Kavu, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Rogue Kavu attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  pt: { Rogue Kavu: [1, 1] }

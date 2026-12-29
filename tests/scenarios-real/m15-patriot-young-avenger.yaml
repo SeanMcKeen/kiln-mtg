@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Patriot, Young Avenger: equipped, other creatures you control get +1/+0 (CR 301.5)"
+cr: ["301.5", "604.1"]
+verifies: ["Patriot, Young Avenger"]
+players:
+  - battlefield: ["Patriot, Young Avenger", Bonesplitter, Plains, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Patriot, Young Avenger (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [3, 2] } }

@@ -13174,6 +13174,9 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
         }
     } {
         Trigger::AttacksWithOthers(n)
+    } else if c.lit("~ attacks alone") {
+        // CR 506.5: the only creature declared as an attacker.
+        Trigger::AttacksAlone(this)
     } else if c.lit("~ attacks or blocks") {
         Trigger::AnyOf(vec![Trigger::Attacks(this.clone()), Trigger::Blocks(this)])
     } else if c.s == "~ becomes blocked by a creature" {
@@ -15191,7 +15194,9 @@ fn static_line(line: &str) -> Option<Ability> {
         && head.starts_with("~ ")
         && !tail.contains(", ")
         && !tail.starts_with("there are ")
-        && (!tail.starts_with("you have ") || tail == "you have the city's blessing")
+        && (!tail.starts_with("you have ")
+            || tail == "you have the city's blessing"
+            || tail == "you have no cards in hand")
     {
         let tail = match tail.strip_prefix("it ") {
             Some(t) => format!("~ {t}"),
@@ -16646,6 +16651,29 @@ pub(crate) fn activation_condition(text: &str) -> Option<Condition> {
         let n = c.number()?;
         return c.done().then(|| delirium(n));
     }
+    // "as long as ~ is equipped" (Skyhunter Cub; CR 301.5): an Equipment
+    // is attached to it; "~ is enchanted": an Aura (CR 303.4).
+    for (t, what) in [("~ is equipped", "equipment"), ("~ is enchanted", "aura")] {
+        if text == t {
+            let s = format!("{what} attached to ~");
+            let mut c = Cur::new(&s);
+            let (f, false) = filter(&mut c)? else {
+                return None;
+            };
+            return (c.done() && f.attached_to_this).then_some(Condition::AtLeast(
+                Quantity::Expr(QuantityExpr::Count(f)),
+                Quantity::Fixed(1),
+            ));
+        }
+    }
+    // "if you have no cards in hand" (hellbent, an ability word with no
+    // rules meaning of its own; CR 207.2c).
+    if text == "you have no cards in hand" {
+        return Some(Condition::Not(Box::new(Condition::AtLeast(
+            Quantity::Expr(QuantityExpr::CardsInHand(PlayerRef::You)),
+            Quantity::Fixed(1),
+        ))));
+    }
     // "if enchanted creature is white and untapped" (Nature's Chosen).
     // "as long as equipped creature is legendary" (Champion's Helm).
     if let Some(rest) = text
@@ -17156,6 +17184,11 @@ fn as_long_as(l: &str) -> Option<Ability> {
     // (Champion's Helm): "it" is that creature.
     let attached_it;
     let body = match (cond.split_once(" is "), body.strip_prefix("it ")) {
+        // "as long as ~ is equipped, it gets +1/+1" (Leonin Lightbringer).
+        (Some(("~", "equipped" | "enchanted")), Some(tail)) => {
+            attached_it = format!("~ {tail}");
+            attached_it.as_str()
+        }
         (Some((who @ ("equipped creature" | "enchanted creature"), _)), Some(tail)) => {
             // "it gets an additional +1/+0" (Silver-Inlaid Dagger): on top
             // of the unconditional bonus, a separate static.

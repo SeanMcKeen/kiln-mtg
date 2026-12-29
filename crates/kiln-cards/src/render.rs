@@ -87,6 +87,15 @@ pub fn canonical(text: &str) -> Vec<String> {
     if lower.contains(", if enchanted creature is ") {
         lower = lower.replace(", tap it", ", tap enchanted creature");
     }
+    // "as long as ~ is equipped, it gets +1/+1" (Leonin Lightbringer).
+    for head in [
+        "as long as ~ is equipped, it ",
+        "as long as ~ is enchanted, it ",
+    ] {
+        if let Some(rest) = lower.strip_prefix(head) {
+            lower = format!("{}~ {rest}", &head[..head.len() - 3]);
+        }
+    }
     // "as long as equipped creature is legendary, it has hexproof".
     for who in ["equipped creature", "enchanted creature"] {
         if lower.starts_with(&format!("as long as {who} is "))
@@ -1383,6 +1392,18 @@ fn ability(a: &Ability) -> String {
                 static_effect(&s.effect),
                 activation_phrase(c)
             ),
+            // "~ gets +2/+2 as long as you have no cards in hand" (Gathan
+            // Raiders); "as long as ~ is equipped, ~ gets +1/+1".
+            Some(c) if activation_phrase(c) == "you have no cards in hand" => format!(
+                "{} as long as {}",
+                static_effect(&s.effect),
+                activation_phrase(c)
+            ),
+            Some(c)
+                if matches!(activation_phrase(c).as_str(), "~ is equipped" | "~ is enchanted") =>
+            {
+                format!("as long as {}, {}", activation_phrase(c), static_effect(&s.effect))
+            }
             Some(c) => format!("<{c:?}> {}", static_effect(&s.effect)),
         },
         Ability::Replacement(r) => match (&r.event, &r.instead) {
@@ -7206,6 +7227,7 @@ fn trigger_raw(tr: &Trigger) -> String {
         Trigger::BecomesBlocked(f) => {
             format!("whenever a {} becomes blocked", filter_phrase(f, false))
         }
+        Trigger::AttacksAlone(f) if f.this => "whenever ~ attacks alone".into(),
         Trigger::AttacksAlone(f) => format!("whenever a {} attacks alone", filter_phrase(f, false)),
         Trigger::PutIntoGraveyardFromAnywhere(f) if f.this => {
             "when ~ is put into a graveyard from anywhere".into()
@@ -7667,6 +7689,30 @@ fn activation_phrase(c: &Condition) -> String {
         ),
         Condition::CreatedTokenThisTurn => "you created a token this turn".into(),
         Condition::ItHadCounters => "it had counters on it".into(),
+        // "~ is equipped" / "~ is enchanted".
+        Condition::AtLeast(Quantity::Expr(QuantityExpr::Count(f)), Quantity::Fixed(1))
+            if f.attached_to_this
+                && f.subtypes.len() == 1
+                && f.types.is_empty()
+                && ["equipment", "aura"].contains(&f.subtypes[0].to_lowercase().as_str()) =>
+        {
+            if f.subtypes[0].eq_ignore_ascii_case("equipment") {
+                "~ is equipped".into()
+            } else {
+                "~ is enchanted".into()
+            }
+        }
+        Condition::Not(inner)
+            if matches!(
+                &**inner,
+                Condition::AtLeast(
+                    Quantity::Expr(QuantityExpr::CardsInHand(PlayerRef::You)),
+                    Quantity::Fixed(1)
+                )
+            ) =>
+        {
+            "you have no cards in hand".into()
+        }
         Condition::Not(inner)
             if matches!(
                 &**inner,

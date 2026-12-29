@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Skyhunter Cub: unequipped, no bonus (CR 301.5)"
+cr: ["301.5", "604.1"]
+verifies: [Skyhunter Cub]
+players:
+  - battlefield: [Skyhunter Cub]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { pt: { Skyhunter Cub: [2, 2] } }

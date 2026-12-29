@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Sunspear Shikari: equipped, it has first strike and lifelink (CR 301.5)"
+cr: ["301.5", "604.1"]
+verifies: [Sunspear Shikari]
+players:
+  - battlefield: [Sunspear Shikari, Bonesplitter, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Sunspear Shikari (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Sunspear Shikari attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { life: { P1: 24, P2: 16 } }

@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Fool's Tome: with a card in hand it can't be activated (CR 602.5b)"
+cr: ["602.5b"]
+verifies: ["Fool's Tome"]
+players:
+  - battlefield: ["Fool's Tome", Plains, Plains]
+    hand: [Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_exclude: ["Activate Fool's Tome ability 1"] } }

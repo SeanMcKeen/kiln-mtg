@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Idolized: when it attacks alone, it gets +X/+X, X the nonland permanents you control (CR 506.5)"
+cr: ["506.5", "603.2"]
+verifies: [Idolized]
+players:
+  - battlefield: [Grizzly Bears, Plains, Plains]
+    hand: [Idolized]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Idolized"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

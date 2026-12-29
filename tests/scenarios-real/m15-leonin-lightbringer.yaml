@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Leonin Lightbringer: equipped, it gets +1/+1 (CR 301.5)"
+cr: ["301.5", "604.1"]
+verifies: [Leonin Lightbringer]
+players:
+  - battlefield: [Leonin Lightbringer, Bonesplitter, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Leonin Lightbringer (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - check: { pt: { Leonin Lightbringer: [6, 3] } }

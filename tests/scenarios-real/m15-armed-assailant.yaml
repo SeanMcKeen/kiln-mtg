@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Armed Assailant: equipped, it gets +2/+0 (CR 301.5)"
+cr: ["301.5", "604.1"]
+verifies: [Armed Assailant]
+players:
+  - battlefield: [Armed Assailant, Bonesplitter, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Armed Assailant (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - check: { pt: { Armed Assailant: [5, 3] } }

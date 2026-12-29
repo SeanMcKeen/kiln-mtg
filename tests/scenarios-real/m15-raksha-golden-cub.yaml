@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Raksha Golden Cub: equipped, Cats you control get +2/+2 (CR 301.5)"
+cr: ["301.5", "604.1"]
+verifies: [Raksha Golden Cub]
+players:
+  - battlefield: [Raksha Golden Cub, Bonesplitter, Plains, Savannah Lions]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Raksha Golden Cub (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - check: { pt: { Raksha Golden Cub: [7, 6], Savannah Lions: [4, 3] } }

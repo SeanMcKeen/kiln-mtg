@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Voltaic Whip: equipped creature has \"whenever this attacks alone, draw a card and lose 1 life\" (CR 506.5)"
+cr: ["506.5", "603.2"]
+verifies: [Voltaic Whip]
+players:
+  - battlefield: [Voltaic Whip, Grizzly Bears, Swamp, Swamp]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Voltaic Whip ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  life: { P1: 19 }
+  zones: { P1.hand: [Island] }

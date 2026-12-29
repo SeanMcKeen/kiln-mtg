@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Auriok Glaivemaster: equipped, it gets +1/+1 (CR 301.5)"
+cr: ["301.5", "604.1"]
+verifies: [Auriok Glaivemaster]
+players:
+  - battlefield: [Auriok Glaivemaster, Bonesplitter, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Auriok Glaivemaster (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - check: { pt: { Auriok Glaivemaster: [4, 2] } }

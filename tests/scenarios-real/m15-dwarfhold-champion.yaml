@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Dwarfhold Champion: equipped, it gets +0/+2 (CR 301.5)"
+cr: ["301.5", "604.1"]
+verifies: [Dwarfhold Champion]
+players:
+  - battlefield: [Dwarfhold Champion, Bonesplitter, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Dwarfhold Champion (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - check: { pt: { Dwarfhold Champion: [5, 3] } }

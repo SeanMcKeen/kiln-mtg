@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Nihilistic Glee: {1}, pay 2 life: draw a card, only with no cards in hand (CR 602.5b)"
+cr: ["602.5b"]
+verifies: [Nihilistic Glee]
+players:
+  - battlefield: [Nihilistic Glee, Plains]
+    library: [Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Nihilistic Glee ability 2"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
+  life: { P1: 18 }

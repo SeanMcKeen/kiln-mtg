@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kitesail Apprentice: equipped, it gets +1/+1 (CR 301.5)"
+cr: ["301.5", "604.1"]
+verifies: [Kitesail Apprentice]
+players:
+  - battlefield: [Kitesail Apprentice, Bonesplitter, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bonesplitter ability 3"
+  - choose: "Target Kitesail Apprentice (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - check: { pt: { Kitesail Apprentice: [4, 2] } }
