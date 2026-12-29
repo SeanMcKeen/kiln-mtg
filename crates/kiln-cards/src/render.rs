@@ -2270,6 +2270,7 @@ fn equal_qty(q: &Quantity) -> Option<String> {
         _ => None,
     };
     match e {
+        QuantityExpr::Var(n) if n == "life_lost" => Some("the life lost this way".into()),
         QuantityExpr::ManaValueOf(ObjectRef::Remembered(n)) if n == "exiled" => {
             Some("the mana value of the exiled card".into())
         }
@@ -3987,6 +3988,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 }
                 _ => String::new(),
             }
+        }
+        // Moonlight Geist: the same preventions on itself.
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::GainAbility { what: a, ability: x, permanent: false }, Effect::GainAbility { what: b, ability: y, permanent: false }]
+                if a == b
+                    && matches!(a, ObjectSet::One(ObjectRef::This))
+                    && matches!(&**x, crate::ir::Ability::Static(crate::ir::StaticAbility { effect: StaticEffect::Rule(crate::ir::RuleMod::PreventAllCombatDamageToThis), condition: None }))
+                    && matches!(&**y, crate::ir::Ability::Static(crate::ir::StaticAbility { effect: StaticEffect::Rule(crate::ir::RuleMod::PreventAllCombatDamageByThis), condition: None }))) =>
+        {
+            "prevent all combat damage that would be dealt to and dealt by ~ this turn".into()
         }
         // Maze of Ith: "prevent all combat damage that would be dealt to and
         // dealt by that creature this turn" (the earlier target).
@@ -9267,6 +9278,9 @@ fn static_effect(s: &StaticEffect) -> String {
                 ),
                 PlayerRel::Opponent => {
                     format!("{adj}{sep}spells your opponents cast cost {{{amount}}} more to cast")
+                }
+                PlayerRel::You => {
+                    format!("{adj}{sep}spells you cast cost {{{amount}}} more to cast")
                 }
                 _ => format!("{adj}{sep}spells cost {{{amount}}} more to cast"),
             }

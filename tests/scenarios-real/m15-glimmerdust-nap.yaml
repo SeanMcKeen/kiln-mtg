@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Glimmerdust Nap: enchant tapped creature; only tapped creatures can be targeted (CR 303.4a, 115.1)"
+cr: ["303.4a", "115.1", "502.3"]
+verifies: [Glimmerdust Nap]
+players:
+  - battlefield: [Island, Test Wastes, Test Wastes]
+    hand: [Glimmerdust Nap]
+  - battlefield: [{ card: Hill Giant, tapped: true }, { card: Memnite, tapped: true }, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Glimmerdust Nap"
+  - { check: { decision: { player: P1, options: ["Target Hill Giant (P2)", "Target Memnite (P2)"] } } }
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Glimmerdust Nap, Island, Test Wastes, Test Wastes] }

@@ -1629,6 +1629,17 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             " until end of turn. it can't be blocked this turn",
         );
     }
+    // "the total life lost this way" says the same as "the life lost this
+    // way" (Gray Merchant's two printings).
+    l = l.replace("the total life lost this way", "the life lost this way");
+    // "choose target artifact or enchantment. its owner shuffles it into
+    // their library" (Deglamer): Zoyowa's Justice's wording.
+    if let Some(what) = l
+        .strip_prefix("choose target ")
+        .and_then(|r| r.strip_suffix(". its owner shuffles it into their library."))
+    {
+        l = format!("the owner of target {what} shuffles it into their library.");
+    }
     // "flying; fear" (Dust Elemental): older keyword lists use semicolons
     // (CR 702.1). Only when every part is a keyword.
     if l.contains("; ") {
@@ -11134,6 +11145,22 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             grant(RuleMod::PreventAllCombatDamageByThis),
         ]));
     }
+    // "prevent all combat damage that would be dealt to and dealt by ~ this
+    // turn" (Moonlight Geist; CR 615.1a): both preventions on itself.
+    if c.lit("prevent all combat damage that would be dealt to and dealt by ~ this turn") {
+        let grant = |rule| Effect::GainAbility {
+            what: ObjectSet::One(ObjectRef::This),
+            ability: Box::new(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(rule),
+                condition: None,
+            })),
+            permanent: false,
+        };
+        return Some(Effect::Seq(vec![
+            grant(RuleMod::PreventAllCombatDamageToThis),
+            grant(RuleMod::PreventAllCombatDamageByThis),
+        ]));
+    }
     // "prevent the next 3 damage that would be dealt to any target this
     // turn", "prevent all damage that would be dealt to target creature this
     // turn" (CR 615.7).
@@ -11853,6 +11880,11 @@ fn counter_kind(c: &mut Cur) -> Option<CounterKind> {
 /// known information, CR 400.7j, 608.2h), "~'s power", "the number of cards
 /// in your hand", "your life total", "the number of creatures you control".
 fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
+    // "the life lost this way" (Gray Merchant): what the effect's earlier
+    // life loss took, which the engine keeps as `life_lost`.
+    if c.lit("the life lost this way") {
+        return Some(Quantity::Expr(QuantityExpr::Var("life_lost".into())));
+    }
     // "1 plus the sacrificed creature's mana value" (Vivien on the Hunt).
     {
         let mut p = *c;
@@ -16248,6 +16280,7 @@ fn static_line(line: &str) -> Option<Ability> {
             true,
         ),
         (" spells cost {", PlayerRel::Any, false),
+        (" spells you cast cost {", PlayerRel::You, false),
     ] {
         let text = format!(" {l}");
         if let Some((spells, rest)) = text.split_once(mid)

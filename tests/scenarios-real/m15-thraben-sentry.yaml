@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Thraben Sentry: whenever another creature you control dies, you may transform it (CR 701.27a)"
+cr: ["701.27a", "603.6c"]
+verifies: [Thraben Sentry // Thraben Militia]
+players:
+  - battlefield: ["Thraben Sentry // Thraben Militia", Grizzly Bears, Mountain]
+    hand: [Lightning Bolt]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Thraben Militia: [5, 4] }

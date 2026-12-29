@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Roots: enchant creature without flying; when it enters, tap enchanted creature (CR 303.4a, 702.9a)"
+cr: ["303.4a", "115.1", "603.2"]
+verifies: [Roots]
+players:
+  - battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Roots]
+  - battlefield: [Hill Giant, Birds of Paradise, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Roots"
+  - { check: { decision: { player: P1, options: ["Target Hill Giant (P2)", "Target Grizzly Bears (P2)"] } } }
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

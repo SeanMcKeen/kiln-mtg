@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Taunting Kobold: whenever it attacks, goad target creature an opponent controls (CR 701.15a, 701.15b)"
+cr: ["701.15a", "701.15b", "508.1d"]
+verifies: [Taunting Kobold]
+players:
+  - battlefield: [Taunting Kobold]
+  - battlefield: [Hill Giant]
+    library: [Island, Island]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Taunting Kobold attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - pass_all
+  - { player: P2, choose: "Hill Giant doesn't block" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - { check: { decision: { player: P2, kind: declare_attacker, options: ["Hill Giant attacks P3"] } } }
+expect:
+  result: in_progress

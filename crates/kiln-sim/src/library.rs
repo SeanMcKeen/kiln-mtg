@@ -91,8 +91,10 @@ const FREE_TEXT: [&str; 14] = [
 
 /// The IR constructs `def` uses (ADR-0017): every field path of its
 /// serialized abilities, with enum variants, flags and identifier values,
-/// but not numbers or free text. Two cards with the same constructs differ
-/// only in amounts, names and types, which the engine handles generically.
+/// but not numbers or free text. Each path names its field with the two
+/// fields above it (`cost_increase.spells/controller=you`), so a field means
+/// one thing per construct. Two cards with the same constructs differ only
+/// in amounts, names and types, which the engine handles generically.
 pub fn constructs(def: &CardDef) -> BTreeSet<String> {
     fn ident(s: &str) -> bool {
         !s.is_empty()
@@ -118,6 +120,9 @@ pub fn constructs(def: &CardDef) -> BTreeSet<String> {
                     }
                     out.insert(format!("{ctx}/{k}"));
                     let free = FREE_TEXT.contains(&k.as_str());
+                    // Two levels of context: a field under a cost increase
+                    // isn't the same construct as under a cost reduction.
+                    let inner = format!("{}.{k}", ctx.rsplit('.').next().unwrap_or(ctx));
                     match x {
                         serde_json::Value::Bool(true) => {
                             out.insert(format!("{ctx}/{k}=true"));
@@ -131,11 +136,11 @@ pub fn constructs(def: &CardDef) -> BTreeSet<String> {
                                     serde_json::Value::String(s) if ident(s) => {
                                         out.insert(format!("{ctx}/{k}={s}"));
                                     }
-                                    _ => walk(k, e, out),
+                                    _ => walk(&inner, e, out),
                                 }
                             }
                         }
-                        serde_json::Value::Object(_) => walk(k, x, out),
+                        serde_json::Value::Object(_) => walk(&inner, x, out),
                         _ => {}
                     }
                 }

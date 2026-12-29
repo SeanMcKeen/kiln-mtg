@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Kinsbaile Balloonist: whenever it attacks, you may have target creature gain flying until end of turn (CR 702.9b)"
+cr: ["702.9b", "603.5"]
+verifies: [Kinsbaile Balloonist]
+players:
+  - battlefield: [Kinsbaile Balloonist, Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Kinsbaile Balloonist attacks P2"
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

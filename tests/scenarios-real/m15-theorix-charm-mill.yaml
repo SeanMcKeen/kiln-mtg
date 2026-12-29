@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Theorix Charm: mill three cards, then draw a card (CR 701.17a, 700.2)"
+cr: ["700.2", "701.17a", "121.1"]
+verifies: [Theorix Charm]
+players:
+  - battlefield: [Island, Swamp]
+    hand: [Theorix Charm]
+    library: [Island, Swamp, Forest, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Theorix Charm"
+  - { check: { decision: { player: P1, options: ["Mode 3"] } } }
+  - choose: "Mode 3"
+  - choose: "Pay with Island, Swamp"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island, Swamp, Forest, Theorix Charm], P1.hand: [Mountain] }

@@ -39,6 +39,10 @@ Option 2.
   variants, `true` flags and identifier values of a card's serialized IR, on
   every face. Numbers and free text (names, types, subtypes, mana symbols)
   are left out.
+- Each path names its field with the two fields above it
+  (`cost_increase.spells/controller=you`), so the same field under
+  another effect is another construct. Adopted 2026-12-29 after a cost
+  increase was trusted from cost reductions' scenarios; it demoted 95 cards.
 - **Rule** (`Library::promote_by_constructs`): a card with parser provenance
   and coverage `parsed` becomes `verified` when all its constructs are among
   the constructs of the scenario-verified cards. Its `tests` list holds

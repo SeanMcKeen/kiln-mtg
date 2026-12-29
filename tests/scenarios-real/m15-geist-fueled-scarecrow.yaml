@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Geist-Fueled Scarecrow: creature spells you cast cost {1} more (CR 601.2f)"
+cr: ["601.2f", "117.7"]
+verifies: [Geist-Fueled Scarecrow]
+players:
+  - battlefield: [Geist-Fueled Scarecrow, Forest, Forest, Forest]
+    hand: [Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - { check: { decision: { player: P1, options_include: ["Pay with Forest, Forest, Forest"] } } }
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Geist-Fueled Scarecrow, Grizzly Bears, Forest, Forest, Forest] }
+  tapped: { "Forest#3": true }

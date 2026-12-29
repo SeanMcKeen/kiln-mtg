@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Betrayal: enchant creature an opponent controls; whenever it becomes tapped, you draw a card (CR 303.4a, 603.2)"
+cr: ["303.4a", "115.1", "603.2"]
+verifies: [Betrayal]
+players:
+  - battlefield: [Island, Icy Manipulator, Test Wastes, Grizzly Bears]
+    hand: [Betrayal]
+    library: [Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Betrayal"
+  - { check: { decision: { player: P1, options: ["Target Hill Giant (P2)"] } } }
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island"
+  - pass_all
+  - choose: "Activate Icy Manipulator ability 1"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Island] }
