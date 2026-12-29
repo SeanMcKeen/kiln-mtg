@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Maze of Shadows: untap target attacking creature with shadow; prevent combat damage to and by it (CR 615.1a, 702.28b)"
+cr: ["615.1a", "702.28b"]
+verifies: [Maze of Shadows]
+players:
+  - battlefield: [Maze of Shadows]
+  - battlefield: [Dauthi Slayer]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Dauthi Slayer attacks P1" }
+  - { player: P2, choose: "Pass" }
+  - choose: "Activate Maze of Shadows ability 2"
+  - choose: "Target Dauthi Slayer (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20 }
+  tapped: { Dauthi Slayer: false }

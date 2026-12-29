@@ -6509,7 +6509,24 @@ fn conditional_sentence(
         .or_else(|| body.strip_prefix("it deals "))
         .map_or_else(|| body.to_owned(), |b| format!("~ deals {b}"));
     let mark = ctx.targets.len();
-    let then = effect_text(&body, ctx)?;
+    // "~ deals 2 damage to any target. if ~ was kicked, it deals 4 damage
+    // instead" (Burst Lightning): the same recipient, another amount.
+    let same_recipient = match (
+        body.strip_prefix("~ deals ")
+            .and_then(|b| b.strip_suffix(" damage"))
+            .and_then(|n| n.parse::<i64>().ok()),
+        effects.last(),
+    ) {
+        (Some(n), Some(Effect::DealDamage { to, .. })) if instead => Some(Effect::DealDamage {
+            to: to.clone(),
+            amount: Quantity::Fixed(n),
+        }),
+        _ => None,
+    };
+    let then = match same_recipient {
+        Some(e) => e,
+        None => effect_text(&body, ctx)?,
+    };
     if ctx.targets.len() > mark && !matches!(cond, Condition::Kicked | Condition::GiftPromised) {
         return None;
     }
@@ -10986,6 +11003,29 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         });
     }
     ctx.targets.truncate(mark);
+    // "untap target attacking creature. prevent all combat damage that
+    // would be dealt to and dealt by that creature this turn" (Maze of Ith;
+    // CR 615.1a): both preventions on the creature until end of turn.
+    let mut probe = *c;
+    if probe.lit(
+        "prevent all combat damage that would be dealt to and dealt by that creature this turn",
+    ) && let Some(last) = ctx.targets.len().checked_sub(1)
+        && let Ok(t) = u8::try_from(last)
+    {
+        *c = probe;
+        let grant = |rule| Effect::GainAbility {
+            what: ObjectSet::One(ObjectRef::Target(t)),
+            ability: Box::new(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(rule),
+                condition: None,
+            })),
+            permanent: false,
+        };
+        return Some(Effect::Seq(vec![
+            grant(RuleMod::PreventAllCombatDamageToThis),
+            grant(RuleMod::PreventAllCombatDamageByThis),
+        ]));
+    }
     // "prevent the next 3 damage that would be dealt to any target this
     // turn", "prevent all damage that would be dealt to target creature this
     // turn" (CR 615.7).

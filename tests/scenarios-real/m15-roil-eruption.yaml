@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Roil Eruption: kicked, it deals the larger amount to the same target (CR 702.33d)"
+cr: ["702.33d", "608.2c"]
+verifies: [Roil Eruption]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Roil Eruption]
+  - battlefield: [Craw Wurm]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Roil Eruption"
+  - choose: "Kick"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm] }

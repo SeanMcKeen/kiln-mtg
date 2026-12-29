@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Shivan Fire: kicked, it deals the larger amount to the same target (CR 702.33d)"
+cr: ["702.33d", "608.2c"]
+verifies: [Shivan Fire]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Shivan Fire]
+  - battlefield: [Craw Wurm]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shivan Fire"
+  - choose: "Kick"
+  - choose: "Target Craw Wurm (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Craw Wurm] }

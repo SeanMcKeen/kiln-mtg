@@ -5307,6 +5307,7 @@ impl CardPool {
                 .is_ok_and(|j| {
                     j.contains("\"must_be_blocked\"")
                         || j.contains("\"prevent_all_combat_damage_by_this\"")
+                        || j.contains("\"prevent_all_combat_damage_to_this\"")
                 });
         self.has_zone_replacements |= def.abilities.iter().any(|a| {
             matches!(a, Ability::Replacement(r)

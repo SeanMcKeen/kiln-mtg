@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Ebony Horse: untap target attacking creature you control; prevent combat damage to and by it (CR 615.1a)"
+cr: ["615.1a", "510.2", "701.26b"]
+verifies: [Ebony Horse]
+players:
+  - battlefield: [Ebony Horse, Grizzly Bears, Mountain, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Activate Ebony Horse ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  tapped: { Grizzly Bears: false }

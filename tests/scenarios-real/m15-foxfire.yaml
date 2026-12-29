@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Foxfire: untap target attacking creature; prevent all combat damage dealt to and by it this turn (CR 615.1a)"
+cr: ["615.1a", "510.2", "701.26b"]
+verifies: [Foxfire]
+players:
+  - battlefield: [Forest, Forest, Forest, Trained Armodon]
+    hand: [Foxfire]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - { player: P2, choose: "Pass" }
+  - choose: "Cast Foxfire"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Forest, Forest, Forest"
+  - pass_all
+  - pass_all
+  - choose: "Trained Armodon blocks Hill Giant (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Forest, Forest, Trained Armodon], P2.battlefield: [Hill Giant], P1.graveyard: [Foxfire] }
+  tapped: { Hill Giant: false }

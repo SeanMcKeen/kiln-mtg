@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fiery Impulse: with spell mastery it deals 3 damage instead of 2 (CR 608.2c)"
+cr: ["608.2c", "702.33d"]
+verifies: [Fiery Impulse]
+players:
+  - battlefield: [Mountain]
+    hand: [Fiery Impulse]
+    graveyard: [Lightning Bolt, Shock]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fiery Impulse"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

@@ -563,6 +563,15 @@ pub fn canonical(text: &str) -> Vec<String> {
             "if ~ was kicked, instead it deals ",
             "if ~ was kicked, instead ~ deals ",
         );
+    // "… it deals 4 damage instead" (Burst Lightning): the same recipient,
+    // which the rendering names as "it".
+    if let Some(pos) = lower.find(", ~ deals ") {
+        let at = pos + ", ~ deals ".len();
+        let digits = lower[at..].bytes().take_while(u8::is_ascii_digit).count();
+        if digits > 0 && lower[at + digits..].starts_with(" damage instead") {
+            lower.insert_str(at + digits + " damage".len(), " to it");
+        }
+    }
     // "if [condition], instead [effect]" (any condition, CR 608.2c).
     if let Some(comma) = lower.find(", instead ")
         && lower[..comma].rfind(". ").map_or(0, |p| p + 2).min(comma)
@@ -3907,6 +3916,17 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 }
                 _ => String::new(),
             }
+        }
+        // Maze of Ith: "prevent all combat damage that would be dealt to and
+        // dealt by that creature this turn" (the earlier target).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::GainAbility { what: a, ability: x, permanent: false }, Effect::GainAbility { what: b, ability: y, permanent: false }]
+                if a == b
+                    && matches!(a, ObjectSet::One(ObjectRef::Target(_)))
+                    && matches!(&**x, crate::ir::Ability::Static(crate::ir::StaticAbility { effect: StaticEffect::Rule(crate::ir::RuleMod::PreventAllCombatDamageToThis), condition: None }))
+                    && matches!(&**y, crate::ir::Ability::Static(crate::ir::StaticAbility { effect: StaticEffect::Rule(crate::ir::RuleMod::PreventAllCombatDamageByThis), condition: None }))) =>
+        {
+            "prevent all combat damage that would be dealt to and dealt by that creature this turn".into()
         }
         // "target creature gets +1/+0 until end of turn. it can't be
         // blocked this turn" (Distortion Strike).
