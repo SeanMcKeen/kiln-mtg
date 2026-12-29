@@ -1486,6 +1486,7 @@ impl Game {
         }
         // CR 510.2: all assigned combat damage is dealt simultaneously.
         let mut by_player: Vec<(PlayerId, Vec<ObjectId>)> = Vec::new();
+        self.damage_batch = Some(Vec::new());
         for (source, r, n) in std::mem::take(&mut t.assignments) {
             let target = match r {
                 DamageRecipient::Creature(id) => Target::Object(id),
@@ -1501,6 +1502,7 @@ impl Game {
                 }
             }
         }
+        self.damage_batch = None;
         // "one or more creatures deal combat damage to a player".
         for (player, sources) in by_player {
             self.log(Event::CombatDamageBatch { player, sources });

@@ -15378,6 +15378,13 @@ fn static_line(line: &str) -> Option<Ability> {
         "all creatures able to block ~ do so" => {
             return fixed(StaticEffect::Rule(RuleMod::AllAbleBlockIt));
         }
+        // Phantom Centaur (CR 615.1a).
+        "if damage would be dealt to ~, prevent that damage. remove a +1/+1 counter from ~"
+        | "if damage would be dealt to ~, prevent that damage. remove a +1/+1 counter from ~." => {
+            return fixed(StaticEffect::Rule(
+                RuleMod::PreventDamageToThisRemovingCounter(CounterKind::PlusOne),
+            ));
+        }
         // CR 615.1a: prevention shields on the permanent itself.
         "prevent all damage that would be dealt to ~" => {
             return fixed(StaticEffect::Rule(RuleMod::PreventAllDamageToThis));

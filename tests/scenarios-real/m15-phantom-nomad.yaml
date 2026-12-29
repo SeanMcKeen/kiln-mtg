@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Phantom Nomad: damage to it is prevented and a +1/+1 counter comes off; two blockers' simultaneous damage removes only one (CR 615.1a, 510.2)"
+cr: ["615.1a", "510.2", "122.1"]
+verifies: [Phantom Nomad]
+players:
+  - battlefield: [{ card: Phantom Nomad, counters: { "+1/+1": 3 } }, Mountain]
+    hand: [Lightning Bolt]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Phantom Nomad (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Phantom Nomad attacks P2"
+  - pass_all
+  - { player: P2, choose: "Grizzly Bears blocks Phantom Nomad (P1)" }
+  - { player: P2, choose: "Hill Giant blocks Phantom Nomad (P1)" }
+  - pass_all
+  - choose: "1 damage to Grizzly Bears (P2)"
+  - choose: "1 damage to Hill Giant (P2)"
+expect:
+  counters: { Phantom Nomad: { "+1/+1": 1 } }

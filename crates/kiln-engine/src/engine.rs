@@ -372,6 +372,11 @@ pub struct Game {
     pub(crate) ability_mana: Vec<(ObjectId, [u32; 6])>,
     /// Damage can't be prevented this turn (CR 615.12; Alchemist's Gambit).
     pub(crate) unpreventable: bool,
+    /// While combat damage is dealt (CR 510.2, simultaneously): the
+    /// permanents a "prevent that damage. remove a counter" effect has
+    /// already removed a counter from in this batch. Empty (`None`) at every
+    /// decision, so not part of the state hash.
+    pub(crate) damage_batch: Option<Vec<ObjectId>>,
     /// Prepared permanents and the copies of their prepare spells in exile
     /// (CR 722.3c).
     pub(crate) prepared: Vec<(ObjectId, ObjectId)>,
@@ -770,6 +775,7 @@ impl Game {
             morphed: Vec::new(),
             held_tapped: Vec::new(),
             unpreventable: false,
+            damage_batch: None,
             ability_mana: Vec::new(),
             prepared: Vec::new(),
             known_in_library: Vec::new(),
@@ -5897,6 +5903,35 @@ impl Game {
                 // CR 122.1c: a shield counter prevents the damage and is removed.
                 if !self.unpreventable && self.counters_on(id, ir::CounterKind::Shield) > 0 {
                     self.remove_counters(id, ir::CounterKind::Shield, 1);
+                    self.log(Event::DamagePrevented {
+                        source,
+                        target,
+                        amount,
+                    });
+                    return 0;
+                }
+                // CR 615.1a: "if damage would be dealt to ~, prevent that
+                // damage. remove a +1/+1 counter from ~" (Phantom Centaur).
+                let phantom = if !self.unpreventable && self.pool.has_rule_statics() {
+                    self.active_rule_statics()
+                        .iter()
+                        .find_map(|(s, _, e)| match e {
+                            ir::StaticEffect::Rule(
+                                ir::RuleMod::PreventDamageToThisRemovingCounter(k),
+                            ) if *s == id => Some(*k),
+                            _ => None,
+                        })
+                } else {
+                    None
+                };
+                if let Some(k) = phantom {
+                    let first = self.damage_batch.as_ref().is_none_or(|b| !b.contains(&id));
+                    if first {
+                        self.remove_counters(id, k, 1);
+                        if let Some(b) = self.damage_batch.as_mut() {
+                            b.push(id);
+                        }
+                    }
                     self.log(Event::DamagePrevented {
                         source,
                         target,

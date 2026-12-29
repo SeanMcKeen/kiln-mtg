@@ -8975,6 +8975,10 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::PreventAllDamageToThis) => {
             "prevent all damage that would be dealt to ~".into()
         }
+        StaticEffect::Rule(RuleMod::PreventDamageToThisRemovingCounter(k)) => format!(
+            "if damage would be dealt to ~, prevent that damage. remove a {} counter from ~",
+            counter_word(k)
+        ),
         StaticEffect::Rule(RuleMod::PreventAllCombatDamageToThis) => {
             "prevent all combat damage that would be dealt to ~".into()
         }

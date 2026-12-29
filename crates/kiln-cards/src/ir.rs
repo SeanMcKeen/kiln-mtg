@@ -1277,6 +1277,11 @@ pub enum RuleMod {
     },
     /// "Prevent all damage that would be dealt to [this]" (CR 615.1a).
     PreventAllDamageToThis,
+    /// "If damage would be dealt to ~, prevent that damage. Remove a +1/+1
+    /// counter from ~" (Phantom Centaur; CR 615.1a): the damage is prevented
+    /// even with no counter left; damage dealt at the same time (several
+    /// blockers, CR 510.2) removes only one counter.
+    PreventDamageToThisRemovingCounter(CounterKind),
     /// "Prevent all combat damage that would be dealt to [this]" (Diamond
     /// Weapon; CR 615.1a, 510.2).
     PreventAllCombatDamageToThis,

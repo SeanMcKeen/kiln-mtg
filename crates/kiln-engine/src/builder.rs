@@ -362,6 +362,7 @@ impl GameBuilder {
             morphed: Vec::new(),
             held_tapped: Vec::new(),
             unpreventable: false,
+            damage_batch: None,
             ability_mana: Vec::new(),
             prepared: Vec::new(),
             known_in_library: Vec::new(),
