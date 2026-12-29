@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Inspirited Vanguard: whenever it attacks, it endures 2 (CR 701.63a)"
+cr: ["701.63a", "603.2"]
+verifies: [Inspirited Vanguard]
+players:
+  - battlefield: [Inspirited Vanguard]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Inspirited Vanguard attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Inspirited Vanguard: [5, 4] }

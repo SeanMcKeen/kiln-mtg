@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sandskitter Outrider: when it enters, it endures (CR 701.63a)"
+cr: ["701.63a", "603.2"]
+verifies: [Sandskitter Outrider]
+players:
+  - hand: ["Sandskitter Outrider"]
+    battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sandskitter Outrider"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "No"
+expect:
+  pt: { Sandskitter Outrider: [2, 1], Spirit Token: [2, 2] }

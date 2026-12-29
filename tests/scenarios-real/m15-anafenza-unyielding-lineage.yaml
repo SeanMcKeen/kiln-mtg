@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Anafenza, Unyielding Lineage: whenever another nontoken creature you control dies, it endures 2 (CR 701.63a)"
+cr: ["701.63a", "603.2"]
+verifies: ["Anafenza, Unyielding Lineage"]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: ["Anafenza, Unyielding Lineage", Grizzly Bears, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { "Anafenza, Unyielding Lineage": [4, 4] }

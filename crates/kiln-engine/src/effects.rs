@@ -9380,6 +9380,15 @@ impl Game {
                     .iter()
                     .any(|id| !self.cant_sacrifice.contains(id)),
             },
+            // Counters can be put only on a permanent still on the
+            // battlefield (CR 122.1; endure, CR 701.63a).
+            Effect::PutCounters {
+                what: ObjectSet::One(r),
+                ..
+            } => self
+                .object_refs(ctx, r)
+                .iter()
+                .any(|id| self.battlefield.contains(id)),
             Effect::Reveal(ObjectSet::ChosenFrom {
                 zone: ZoneName::Hand,
                 filter,

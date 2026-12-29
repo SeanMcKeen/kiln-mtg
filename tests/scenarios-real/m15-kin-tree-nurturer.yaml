@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kin-Tree Nurturer: when it enters, it endures (CR 701.63a)"
+cr: ["701.63a", "603.2"]
+verifies: [Kin-Tree Nurturer]
+players:
+  - hand: ["Kin-Tree Nurturer"]
+    battlefield: [Swamp, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kin-Tree Nurturer"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "No"
+expect:
+  pt: { Kin-Tree Nurturer: [2, 1], Spirit Token: [1, 1] }

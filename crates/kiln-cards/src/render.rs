@@ -6050,6 +6050,31 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 effect(then, t)
             )
         }
+        // "it endures 2" (CR 701.63a).
+        Effect::IfDoes {
+            who: PlayerRef::You,
+            action,
+            then,
+            otherwise: Some(otherwise),
+        } if matches!(&**then, Effect::Seq(v) if v.is_empty())
+            && matches!(&**action, Effect::PutCounters { amount: Quantity::Fixed(n), .. }
+                if *e == crate::parse::endure((**action).clone(), *n as i32))
+            && effect(action, t).starts_with("put ") =>
+        {
+            let Effect::PutCounters {
+                amount: Quantity::Fixed(n),
+                ..
+            } = &**action
+            else {
+                unreachable!()
+            };
+            let put = effect(action, t);
+            let on = put
+                .split_once(" counters on ")
+                .map_or("it", |(_, w)| w)
+                .to_owned();
+            format!("{on} endures {n}")
+        }
         // Dwarven Scorcher: "[effect] unless that creature's controller has ~
         // deal N damage to them".
         Effect::IfDoes {

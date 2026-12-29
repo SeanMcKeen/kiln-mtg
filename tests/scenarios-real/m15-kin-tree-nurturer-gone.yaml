@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Kin-Tree Nurturer: if it has left the battlefield, enduring creates the Spirit token (CR 701.63a)"
+cr: ["701.63a", "603.2"]
+verifies: [Kin-Tree Nurturer]
+players:
+  - hand: [Kin-Tree Nurturer]
+    battlefield: [Swamp, Test Wastes, Test Wastes]
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kin-Tree Nurturer"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass: 1
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Kin-Tree Nurturer (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  pt: { Spirit Token: [1, 1] }
+  zones: { P1.graveyard: [Kin-Tree Nurturer] }

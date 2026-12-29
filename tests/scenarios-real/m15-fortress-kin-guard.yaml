@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Fortress Kin-Guard: when it enters, it endures (CR 701.63a)"
+cr: ["701.63a", "603.2"]
+verifies: [Fortress Kin-Guard]
+players:
+  - hand: ["Fortress Kin-Guard"]
+    battlefield: [Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Fortress Kin-Guard"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Fortress Kin-Guard: [2, 3] }

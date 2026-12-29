@@ -1252,6 +1252,33 @@ fn where_x(sentence: &str, ctx: &mut Ctx) -> Option<Effect> {
 
 /// "[create a number of] treasure tokens equal to …".
 #[inline(never)]
+/// "[permanent] endures N" (CR 701.63a): "you may [put N +1/+1 counters
+/// on it]; if you don't, create an N/N white Spirit creature token".
+pub(crate) fn endure(put: Effect, n: i32) -> Effect {
+    Effect::IfDoes {
+        who: PlayerRef::You,
+        action: Box::new(put),
+        then: Box::new(Effect::Seq(Vec::new())),
+        otherwise: Some(Box::new(Effect::CreateToken {
+            token: TokenSpec::Creature {
+                power: n,
+                toughness: n,
+                colors: "W".into(),
+                subtypes: vec!["Spirit".into()],
+                keywords: Vec::new(),
+                name: None,
+                types: Vec::new(),
+                abilities: Vec::new(),
+            },
+            count: Quantity::Fixed(1),
+            controller: PlayerRef::You,
+            attacking: false,
+            tapped: false,
+            remember: None,
+        })),
+    }
+}
+
 fn tokens_equal_to(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     // "create a number of 1/1 red goblin creature tokens equal to ~'s
     // power" (Krenko, Tin Street Kingpin; CR 111.1).
@@ -9426,6 +9453,28 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             counter: CounterKind::PlusOne,
             amount: Quantity::Fixed(1),
         });
+    }
+    // "it endures 2" (CR 701.63a): its controller creates an N/N white
+    // Spirit token unless they put N +1/+1 counters on it.
+    let mut end = *c;
+    let who = if end.lit("it endures ") {
+        "it"
+    } else if end.lit("~ endures ") {
+        "~"
+    } else {
+        ""
+    };
+    if !who.is_empty()
+        && let Some(n) = end.number().filter(|n| (1..=20).contains(n))
+    {
+        let text = format!("put {n} +1/+1 counters on {who}");
+        let mut q = Cur::new(&text);
+        if let Some(put) = clause(&mut q, ctx)
+            && q.s.is_empty()
+        {
+            *c = end;
+            return Some(endure(put, n as i32));
+        }
     }
     if c.lit("put ") {
         let amount = c.number()?;

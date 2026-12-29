@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Descendant of Storms: whenever it attacks, you may pay {1}{W}; if you do, it endures 1 (CR 701.63a)"
+cr: ["701.63a", "603.2"]
+verifies: [Descendant of Storms]
+players:
+  - battlefield: [Descendant of Storms, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Descendant of Storms attacks P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Plains, Test Wastes"
+  - choose: "No"
+expect:
+  pt: { Descendant of Storms: [2, 1], Spirit Token: [1, 1] }
