@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Skyshroud Condor: cast it only if you've cast another spell this turn (CR 601.3)"
+cr: ["601.3", "601.2a"]
+verifies: [Skyshroud Condor]
+players:
+  - battlefield: [Mountain, Island, Island]
+    hand: [Shock, Skyshroud Condor]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Skyshroud Condor"
+  - choose: "Pay with Island, Island"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Island, Island, Skyshroud Condor] }
+  life: { P2: 18 }

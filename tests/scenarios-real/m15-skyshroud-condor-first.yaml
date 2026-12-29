@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Skyshroud Condor: as the first spell of the turn it can't be cast (CR 601.3)"
+cr: ["601.3", "601.2a"]
+verifies: [Skyshroud Condor]
+players:
+  - battlefield: [Mountain, Island, Island]
+    hand: [Shock, Skyshroud Condor]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_include: ["Cast Shock"], options_exclude: ["Cast Skyshroud Condor"] } }

@@ -515,9 +515,10 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             out.lines.push((line, true));
             continue;
         }
-        // "Cast this spell only during combat" (CR 601.3).
-        if is_spell
-            && cast_only.is_none()
+        // "Cast this spell only during combat" (CR 601.3); a permanent
+        // card's restriction rides on its own spell ability (Illusory
+        // Angel: "cast ~ only if you've cast another spell this turn").
+        if cast_only.is_none()
             && let Some(c) = line
                 .strip_prefix("cast ~ only ")
                 .and_then(|r| r.strip_suffix('.'))
@@ -815,7 +816,8 @@ fn parse_face_with(text: &str, name: &str, is_spell: bool, lint: bool) -> Parsed
             || free_if.is_some()
             || !cond_alt.is_empty()
             || !extra_costs.is_empty()
-            || !cost_options.is_empty())
+            || !cost_options.is_empty()
+            || cast_only.is_some())
     {
         spell = Some(SpellAbility {
             targets: Vec::new(),

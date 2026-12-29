@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Hewed Stone Retainers: cast it only if you've cast another spell this turn (CR 601.3)"
+cr: ["601.3", "601.2a"]
+verifies: [Hewed Stone Retainers]
+players:
+  - battlefield: [Mountain, Island, Island, Island]
+    hand: [Shock, Hewed Stone Retainers]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Hewed Stone Retainers"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Island, Island, Island, Hewed Stone Retainers] }
+  life: { P2: 18 }

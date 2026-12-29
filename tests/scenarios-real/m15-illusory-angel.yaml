@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Illusory Angel: cast it only if you've cast another spell this turn (CR 601.3)"
+cr: ["601.3", "601.2a"]
+verifies: [Illusory Angel]
+players:
+  - battlefield: [Mountain, Island, Island, Island]
+    hand: [Shock, Illusory Angel]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shock"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Illusory Angel"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Island, Island, Island, Illusory Angel] }
+  life: { P2: 18 }

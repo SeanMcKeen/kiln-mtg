@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Hewed Stone Retainers: as the first spell of the turn it can't be cast (CR 601.3)"
+cr: ["601.3", "601.2a"]
+verifies: [Hewed Stone Retainers]
+players:
+  - battlefield: [Mountain, Island, Island, Island]
+    hand: [Shock, Hewed Stone Retainers]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, options_include: ["Cast Shock"], options_exclude: ["Cast Hewed Stone Retainers"] } }
