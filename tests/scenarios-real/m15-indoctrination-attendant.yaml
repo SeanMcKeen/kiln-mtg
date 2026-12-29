@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Indoctrination Attendant: toxic 1: combat damage to a player gives a poison counter (CR 702.164a)"
+cr: ["702.164a", "510.2"]
+verifies: [Indoctrination Attendant]
+players:
+  - battlefield: [Indoctrination Attendant]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Indoctrination Attendant attacks P2"
+  - pass_all
+  - pass_all
+expect:
+  poison: { P2: 1 }
+  life: { P2: 17 }

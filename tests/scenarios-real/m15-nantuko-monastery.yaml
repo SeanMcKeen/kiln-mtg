@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Nantuko Monastery: {T}: add {C} (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Nantuko Monastery]
+players:
+  - battlefield: ["Nantuko Monastery"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Nantuko Monastery for {C}"
+expect:
+  pool: { P1: "{C}" }

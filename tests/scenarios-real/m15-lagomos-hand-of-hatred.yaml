@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Lagomos, Hand of Hatred: at the beginning of combat on your turn, create a 2/1 Elemental (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Lagomos, Hand of Hatred"]
+players:
+  - battlefield: ["Lagomos, Hand of Hatred"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  pt: { Elemental Token: [2, 1] }

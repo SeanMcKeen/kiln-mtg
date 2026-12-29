@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Flagstones of Trokair: {T}: add {W} (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Flagstones of Trokair]
+players:
+  - battlefield: ["Flagstones of Trokair"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Flagstones of Trokair for {W}"
+expect:
+  pool: { P1: "{W}" }
