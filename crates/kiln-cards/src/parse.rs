@@ -11353,6 +11353,9 @@ fn equal_qty(c: &mut Cur, ctx: &Ctx) -> Option<Quantity> {
         QuantityExpr::CardsInHand(PlayerRef::Target(t))
     } else if p.lit("your life total") {
         QuantityExpr::LifeOf(PlayerRef::You)
+    } else if p.lit("the number of basic land types among lands you control") {
+        // Domain (CR 207.2c).
+        QuantityExpr::Domain
     } else if p.lit("the number of ")
         && let Some((f, true)) = filter(&mut p)
         && !f.this
@@ -16114,6 +16117,10 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     }
     if c.lit("card in your hand") {
         return Some(QuantityExpr::CardsInHand(PlayerRef::You));
+    }
+    // Domain (CR 207.2c).
+    if c.lit("basic land type among lands you control") {
+        return Some(QuantityExpr::Domain);
     }
     // "for each creature that died this turn" (CR 700.4).
     if c.lit("creature that died this turn") {

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Planar Despair: all creatures get -1/-1 for each type, counting basic land types among lands you control (CR 207.2c)"
+cr: ["207.2c", "205.3i"]
+verifies: [Planar Despair]
+players:
+  - hand: ["Planar Despair"]
+    battlefield: [Swamp, Swamp, Plains, Island, Mountain, Air Elemental]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Planar Despair"
+  - choose: "Pay with Swamp, Swamp, Plains, Island, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: [Planar Despair, Air Elemental] }

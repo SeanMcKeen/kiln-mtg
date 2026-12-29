@@ -2120,6 +2120,9 @@ fn equal_qty(q: &Quantity) -> Option<String> {
             counter: CounterKind::PlusOne,
         } => Some("the number of +1/+1 counters on ~".into()),
         QuantityExpr::Opponents => Some("the number of opponents you have".into()),
+        QuantityExpr::Domain => {
+            Some("the number of basic land types among lands you control".into())
+        }
         QuantityExpr::SpellsCastThisTurn {
             by: PlayerRel::You,
             color: None,
@@ -7350,6 +7353,7 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
             format!("{} card in your graveyard", filter_phrase(&bare, false))
         }
         QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
+        QuantityExpr::Domain => "basic land type among lands you control".into(),
         QuantityExpr::CreaturesDiedThisTurn(f)
             if *f
                 == (ObjectFilter {

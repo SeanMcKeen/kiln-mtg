@@ -3861,6 +3861,9 @@ pub enum QuantityExpr {
     /// The number of colors of mana spent to cast it (sunburst, converge;
     /// CR 702.44a, 601.2h).
     ColorsSpentToCast(ObjectRef),
+    /// "The number of basic land types among lands you control" (domain;
+    /// CR 207.2c, 205.3i).
+    Domain,
 }
 
 /// A part of a turn, for "cast this spell only during …" (CR 601.3, 500.1).

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Drag to the Bottom: each creature gets -X/-X, X 1 plus the number of types, counting basic land types among lands you control (CR 207.2c)"
+cr: ["207.2c", "205.3i"]
+verifies: [Drag to the Bottom]
+players:
+  - hand: ["Drag to the Bottom"]
+    battlefield: [Swamp, Swamp, Plains, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Drag to the Bottom"
+  - choose: "Pay with Swamp, Swamp, Plains, Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

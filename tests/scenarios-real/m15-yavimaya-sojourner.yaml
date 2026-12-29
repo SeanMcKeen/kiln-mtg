@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Yavimaya Sojourner: costs {1} less for each type, counting basic land types among lands you control (CR 207.2c)"
+cr: ["207.2c", "205.3i"]
+verifies: [Yavimaya Sojourner]
+players:
+  - hand: ["Yavimaya Sojourner"]
+    battlefield: [Forest, Plains, Island, Swamp, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yavimaya Sojourner"
+  - choose: "Pay with Forest, Plains, Island"
+  - pass_all
+expect:
+  pt: { Yavimaya Sojourner: [4, 6] }

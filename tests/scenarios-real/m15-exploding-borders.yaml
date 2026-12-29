@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Exploding Borders: fetch a basic land tapped, then X damage, counting the new land (CR 207.2c)"
+cr: ["207.2c", "205.3i"]
+verifies: [Exploding Borders]
+players:
+  - hand: [Exploding Borders]
+    battlefield: [Mountain, Forest, Plains, Island]
+    library: [Swamp, Memnite]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Exploding Borders"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain, Forest, Plains, Island"
+  - pass_all
+  - choose: "Find Swamp"
+expect:
+  life: { P2: 15 }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Power Armor: {3}, {T}: target creature gets +1/+1 for each basic land type (CR 207.2c)"
+cr: ["207.2c", "205.3i"]
+verifies: [Power Armor]
+players:
+  - battlefield: [Power Armor, Plains, Island, Swamp, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Power Armor ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Island, Swamp"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wandering Goblins: {3}: +1/+0 for each basic land type (CR 207.2c)"
+cr: ["207.2c", "205.3i"]
+verifies: [Wandering Goblins]
+players:
+  - battlefield: [Wandering Goblins, Plains, Island, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wandering Goblins ability 1"
+  - choose: "Pay with Plains, Island, Swamp"
+  - pass_all
+expect:
+  pt: { Wandering Goblins: [3, 3] }

@@ -6104,6 +6104,26 @@ impl Game {
                             .sum()
                     })
                 }
+                // Domain (CR 207.2c): basic land types among your lands.
+                QuantityExpr::Domain => {
+                    let lands: Vec<ObjectId> = self
+                        .battlefield
+                        .iter()
+                        .copied()
+                        .filter(|id| {
+                            self.obj(*id)
+                                .is_some_and(|o| o.controller == ctx.controller)
+                                && self
+                                    .chars(*id)
+                                    .is_some_and(|c| c.is(kiln_types::CardType::Land))
+                        })
+                        .collect();
+                    let n = ["Plains", "Island", "Swamp", "Mountain", "Forest"]
+                        .iter()
+                        .filter(|t| lands.iter().any(|id| self.has_subtype(*id, t)))
+                        .count();
+                    i64::try_from(n).unwrap_or(0)
+                }
                 // CR 702.44a: the colors of mana spent (W, U, B, R, G; not C).
                 QuantityExpr::ColorsSpentToCast(r) => self
                     .object_refs(ctx, r)

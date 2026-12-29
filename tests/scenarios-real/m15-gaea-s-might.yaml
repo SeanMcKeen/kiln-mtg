@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Gaea's Might: +1/+1 for each type, counting basic land types among lands you control (CR 207.2c)"
+cr: ["207.2c", "205.3i"]
+verifies: ["Gaea's Might"]
+players:
+  - hand: ["Gaea's Might"]
+    battlefield: [Forest, Plains, Island, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gaea's Might"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5] }

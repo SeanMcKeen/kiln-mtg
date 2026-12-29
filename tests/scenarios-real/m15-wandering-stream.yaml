@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Wandering Stream: gain 2 life for each type, counting basic land types among lands you control (CR 207.2c)"
+cr: ["207.2c", "205.3i"]
+verifies: [Wandering Stream]
+players:
+  - hand: ["Wandering Stream"]
+    battlefield: [Forest, Plains, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wandering Stream"
+  - choose: "Pay with Forest, Plains, Island"
+  - pass_all
+expect:
+  life: { P1: 26 }

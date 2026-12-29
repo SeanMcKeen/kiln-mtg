@@ -1390,6 +1390,7 @@ fn quantity(q: &Quantity) -> Check {
             | QuantityExpr::MostSpellsCastByAnOpponent
             | QuantityExpr::LifeOf(_)
             | QuantityExpr::Opponents
+            | QuantityExpr::Domain
             | QuantityExpr::NumberRemembered(_)
             | QuantityExpr::ManaSpentOf { .. }
             | QuantityExpr::ColorsOf(_)

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Leyline Binding: costs {1} less for each basic land type; exiles target nonland permanent an opponent controls (CR 207.2c)"
+cr: ["207.2c", "205.3i"]
+verifies: [Leyline Binding]
+players:
+  - hand: [Leyline Binding]
+    battlefield: [Plains, Island, Swamp, Mountain, Forest]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Leyline Binding"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }
