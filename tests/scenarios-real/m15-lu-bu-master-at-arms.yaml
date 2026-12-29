@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Lu Bu, Master-at-Arms: haste and horsemanship (CR 702.31b, 702.10b)"
+cr: ["702.31b", "702.10b"]
+verifies: ["Lu Bu, Master-at-Arms"]
+players:
+  - battlefield: ["Lu Bu, Master-at-Arms"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Lu Bu, Master-at-Arms attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

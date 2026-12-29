@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Teeka's Dragon: flying, trample and rampage 4 (CR 702.23a, 702.9b)"
+cr: ["702.23a", "702.9b"]
+verifies: ["Teeka's Dragon"]
+players:
+  - battlefield: ["Teeka's Dragon"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Teeka's Dragon attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 15 }

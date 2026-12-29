@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Knight of Sursi: flying and flanking (CR 702.25a, 702.9b)"
+cr: ["702.25a", "702.9b"]
+verifies: [Knight of Sursi]
+players:
+  - battlefield: [Knight of Sursi]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Knight of Sursi attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

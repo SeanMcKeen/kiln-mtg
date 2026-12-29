@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shu General: vigilance and horsemanship: it doesn't tap and a creature without horsemanship can't block it (CR 702.31b)"
+cr: ["702.31b", "702.20b"]
+verifies: [Shu General]
+players:
+  - battlefield: [Shu General]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Shu General attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }
+  tapped: { Shu General: false }

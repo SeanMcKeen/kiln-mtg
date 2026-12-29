@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Giant Solifuge: trample, haste and shroud: an opponent's spell can't target it (CR 702.18a)"
+cr: ["702.18a", "702.19b"]
+verifies: [Giant Solifuge]
+players:
+  - battlefield: [Giant Solifuge]
+  - battlefield: [Mountain]
+    hand: [Lightning Bolt]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - { player: P1, choose: "Pass" }
+  - { player: P2, choose: "Cast Lightning Bolt" }
+  - check: { decision: { player: P2, options_include: ["Target P1"], options_exclude: ["Target Giant Solifuge (P1)"] } }

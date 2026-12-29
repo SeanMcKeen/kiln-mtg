@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Phobian Phantasm: flying and fear (CR 702.36b, 702.9b)"
+cr: ["702.36b", "702.9b"]
+verifies: [Phobian Phantasm]
+players:
+  - battlefield: [Phobian Phantasm]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Phobian Phantasm attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

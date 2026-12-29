@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Zhang Fei, Fierce Warrior: vigilance and horsemanship (CR 702.31b, 702.20b)"
+cr: ["702.31b", "702.20b"]
+verifies: ["Zhang Fei, Fierce Warrior"]
+players:
+  - battlefield: ["Zhang Fei, Fierce Warrior"]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Zhang Fei, Fierce Warrior attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  tapped: { "Zhang Fei, Fierce Warrior": false }

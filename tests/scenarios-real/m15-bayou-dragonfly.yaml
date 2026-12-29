@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bayou Dragonfly: flying and swampwalk: unblockable while the defender controls a Swamp (CR 702.14c)"
+cr: ["702.14c", "702.9b"]
+verifies: [Bayou Dragonfly]
+players:
+  - battlefield: [Bayou Dragonfly]
+  - battlefield: [Grizzly Bears, Swamp]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Bayou Dragonfly attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 19 }

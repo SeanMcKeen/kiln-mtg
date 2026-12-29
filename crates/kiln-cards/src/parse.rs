@@ -1611,6 +1611,14 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             " until end of turn. it can't be blocked this turn",
         );
     }
+    // "flying; fear" (Dust Elemental): older keyword lists use semicolons
+    // (CR 702.1). Only when every part is a keyword.
+    if l.contains("; ") {
+        let commas = l.replace("; ", ", ");
+        if keyword_line(&commas).is_some() {
+            l = commas;
+        }
+    }
     // "creatures you control get +1/+1 until end of turn. untap them"
     // (Rallying Roar): the same creatures, all untapped as it resolves
     // (CR 608.2c).
