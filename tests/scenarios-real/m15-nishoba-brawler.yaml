@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Nishoba Brawler: power equals the number of basic land types among lands you control; toughness stays 3 (CR 604.3)"
+cr: ["207.2c", "604.3"]
+verifies: [Nishoba Brawler]
+players:
+  - hand: [Forest]
+    battlefield: [Nishoba Brawler, Forest, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+expect:
+  pt: { Nishoba Brawler: [2, 3] }

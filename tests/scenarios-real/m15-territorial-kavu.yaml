@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Territorial Kavu: domain counts land types added by other effects (Urborg; CR 604.3, 613.1d)"
+cr: ["207.2c", "604.3", "613.1d"]
+verifies: [Territorial Kavu]
+players:
+  - battlefield: [Territorial Kavu, Mountain, Forest, "Urborg, Tomb of Yawgmoth"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Territorial Kavu: [3, 3] }

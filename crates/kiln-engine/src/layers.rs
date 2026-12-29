@@ -1770,11 +1770,12 @@ impl Game {
             }
             // "power and toughness are each equal to the number of …" (CR 604.3).
             if let Part::Static(StaticEffect::SetBasePt {
-                power: power @ (BasePt::Count(_) | BasePt::Printed),
-                toughness: toughness @ (BasePt::Count(_) | BasePt::Printed),
+                power: power @ (BasePt::Count(_) | BasePt::Printed | BasePt::Domain),
+                toughness: toughness @ (BasePt::Count(_) | BasePt::Printed | BasePt::Domain),
                 ..
             }) = part
-                && (matches!(power, BasePt::Count(_)) || matches!(toughness, BasePt::Count(_)))
+                && (matches!(power, BasePt::Count(_) | BasePt::Domain)
+                    || matches!(toughness, BasePt::Count(_) | BasePt::Domain))
             {
                 let this = l.source.map(|(s, _)| s);
                 let count = |f: &ObjectFilter| {
@@ -1824,8 +1825,30 @@ impl Game {
                     i32::try_from(n).unwrap_or(i32::MAX)
                 };
                 // A printed value stays (CR 604.3: only the defined one changes).
+                // Domain (CR 207.2c): basic land types among your lands, as
+                // the board stands in this layer.
+                let domain = || {
+                    let n = ["Plains", "Island", "Swamp", "Mountain", "Forest"]
+                        .iter()
+                        .filter(|t| {
+                            let f = ObjectFilter {
+                                types: vec!["land".into()],
+                                subtypes: vec![(**t).into()],
+                                controller: kiln_cards::ir::PlayerRel::You,
+                                ..ObjectFilter::default()
+                            };
+                            board
+                                .ids
+                                .iter()
+                                .zip(&board.chars)
+                                .any(|(id, c)| self.chars_match(c, *id, &f, l.controller, this))
+                        })
+                        .count();
+                    i32::try_from(n).unwrap_or(0)
+                };
                 let stat = |b: &BasePt| match b {
                     BasePt::Count(f) => Some(count(f)),
+                    BasePt::Domain => Some(domain()),
                     _ => None,
                 };
                 let (p, t) = (stat(power), stat(toughness));
@@ -2168,6 +2191,7 @@ impl Game {
                     | BasePt::CardsInYour(_)
                     | BasePt::Printed
                     | BasePt::TotalPowerOfLinked(_)
+                    | BasePt::Domain
                     | BasePt::CountLinked(_) => 0,
                 };
                 if *power != BasePt::Printed {

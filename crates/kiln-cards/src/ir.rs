@@ -1666,6 +1666,9 @@ pub enum BasePt {
     /// The total power of the cards linked to it under this name ("the
     /// exiled cards used to craft it", CR 702.167c; Wretched Bonemass).
     TotalPowerOfLinked(String),
+    /// "the number of basic land types among lands you control" (domain;
+    /// CR 207.2c, 604.3).
+    Domain,
 }
 
 // ---- effects -----------------------------------------------------------------

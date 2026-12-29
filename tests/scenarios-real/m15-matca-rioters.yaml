@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Matca Rioters: power and toughness equal the number of basic land types among lands you control; a dual land counts both (CR 604.3)"
+cr: ["207.2c", "604.3"]
+verifies: [Matca Rioters]
+players:
+  - battlefield: [Matca Rioters, Forest, Tundra]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Matca Rioters: [3, 3] }

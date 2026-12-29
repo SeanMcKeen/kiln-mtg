@@ -8427,6 +8427,19 @@ fn static_effect(s: &StaticEffect) -> String {
         }
         StaticEffect::SetBasePt {
             affected,
+            power: crate::ir::BasePt::Domain,
+            toughness,
+        } if affected.this
+            && matches!(toughness, crate::ir::BasePt::Domain | crate::ir::BasePt::Printed) =>
+        {
+            if *toughness == crate::ir::BasePt::Domain {
+                "~'s power and toughness are each equal to the number of basic land types among lands you control".into()
+            } else {
+                "~'s power is equal to the number of basic land types among lands you control".into()
+            }
+        }
+        StaticEffect::SetBasePt {
+            affected,
             power: crate::ir::BasePt::CardsInYour(z),
             toughness: crate::ir::BasePt::CardsInYour(w),
         } if affected.this && z == w => format!(

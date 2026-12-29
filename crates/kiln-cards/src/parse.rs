@@ -14822,6 +14822,21 @@ fn static_line(line: &str) -> Option<Ability> {
             return Some(Ability::Static(s));
         }
     }
+    // "~'s power is equal to the number of basic land types among lands
+    // you control" (domain; CR 207.2c, 604.3).
+    if l == "~'s power is equal to the number of basic land types among lands you control" {
+        return Some(Ability::Static(StaticAbility {
+            effect: StaticEffect::SetBasePt {
+                affected: ObjectFilter {
+                    this: true,
+                    ..ObjectFilter::default()
+                },
+                power: crate::ir::BasePt::Domain,
+                toughness: crate::ir::BasePt::Printed,
+            },
+            condition: None,
+        }));
+    }
     // "~'s power is equal to the number of creatures you control" (CR 604.3).
     if let Some(rest) = l.strip_prefix("~'s power is equal to the number of ") {
         // "… instant and sorcery cards in your graveyard" (Haughty Djinn).
@@ -14919,6 +14934,14 @@ fn static_line(line: &str) -> Option<Ability> {
     // "~'s power and toughness are each equal to the number of lands you
     // control" (CR 604.3).
     if let Some(rest) = l.strip_prefix("~'s power and toughness are each equal to the number of ") {
+        // Domain (Territorial Allosaurus-like; CR 207.2c, 604.3).
+        if rest == "basic land types among lands you control" {
+            return fixed(StaticEffect::SetBasePt {
+                affected: this,
+                power: crate::ir::BasePt::Domain,
+                toughness: crate::ir::BasePt::Domain,
+            });
+        }
         // "… cards in your hand" (Psychosis Crawler, CR 604.3).
         let zone = match rest {
             "cards in your hand" => Some(ZoneName::Hand),

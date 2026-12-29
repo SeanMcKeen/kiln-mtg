@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Matca Rioters: playing a land of a new basic type grows it (CR 604.3)"
+cr: ["207.2c", "604.3"]
+verifies: [Matca Rioters]
+players:
+  - hand: [Swamp]
+    battlefield: [Matca Rioters, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Swamp"
+expect:
+  pt: { Matca Rioters: [2, 2] }
