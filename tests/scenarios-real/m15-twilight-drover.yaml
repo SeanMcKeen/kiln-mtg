@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Twilight Drover: whenever a creature token leaves the battlefield, a +1/+1 counter on it (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: [Twilight Drover]
+players:
+  - hand: [Hill Giant, Doom Blade]
+    battlefield: [Twilight Drover, Pegasus Refuge, Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pegasus Refuge ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - choose: "Discard Hill Giant"
+  - pass_all
+  - choose: "Cast Doom Blade"
+  - choose: "Target Pegasus Token (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Twilight Drover: { "+1/+1": 1 } }

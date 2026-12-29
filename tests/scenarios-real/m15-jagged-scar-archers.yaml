@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Jagged-Scar Archers: power and toughness equal to the number of Elves you control (CR 604.3)"
+cr: ["604.3"]
+verifies: [Jagged-Scar Archers]
+players:
+  - battlefield: [Jagged-Scar Archers, Llanowar Elves]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Jagged-Scar Archers: [2, 2] }

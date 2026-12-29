@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Quiet Contemplation: whenever you cast a noncreature spell, you may pay {1}; if you do, tap target creature an opponent controls (CR 603.2)"
+cr: ["603.2"]
+verifies: [Quiet Contemplation]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Quiet Contemplation, Mountain, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  tapped: { Hill Giant: true }

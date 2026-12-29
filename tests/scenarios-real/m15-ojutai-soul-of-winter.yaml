@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ojutai, Soul of Winter: whenever a Dragon you control attacks, tap target nonland permanent an opponent controls (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: ["Ojutai, Soul of Winter"]
+players:
+  - battlefield: ["Ojutai, Soul of Winter"]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Ojutai, Soul of Winter attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

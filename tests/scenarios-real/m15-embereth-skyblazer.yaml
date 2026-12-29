@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Embereth Skyblazer: whenever it attacks, you may pay {2}{R}; creatures you control get +X/+0, X your opponents (CR 603.2)"
+cr: ["603.2"]
+verifies: [Embereth Skyblazer]
+players:
+  - battlefield: [Embereth Skyblazer, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Embereth Skyblazer attacks P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+expect:
+  pt: { Embereth Skyblazer: [5, 3] }

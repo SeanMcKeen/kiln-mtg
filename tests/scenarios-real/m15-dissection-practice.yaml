@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dissection Practice: drain 1; up to one creature gets +1/+1, up to one gets -1/-1 (CR 115.1)"
+cr: ["115.1", "611.2c"]
+verifies: [Dissection Practice]
+players:
+  - hand: [Dissection Practice]
+    battlefield: [Grizzly Bears, Swamp]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dissection Practice"
+  - choose: "Target P2"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Savannah Lions (P2)"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { P2.graveyard: [Savannah Lions] }

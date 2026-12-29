@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Slimy Piper: whenever it attacks, it gets +1/+1 (CR 603.2)"
+cr: ["603.2"]
+verifies: [Slimy Piper]
+players:
+  - battlefield: [Slimy Piper]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Slimy Piper attacks P2"
+  - pass_all
+expect:
+  pt: { Slimy Piper: [3, 2] }

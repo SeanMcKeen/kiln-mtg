@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sephiroth, Planet's Heir: when it enters, opponents' creatures get -2/-2; each that dies puts a +1/+1 counter on it (CR 603.6c)"
+cr: ["603.6a", "603.6c"]
+verifies: ["Sephiroth, Planet's Heir"]
+players:
+  - hand: ["Sephiroth, Planet's Heir"]
+    battlefield: [Island, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sephiroth, Planet's Heir"
+  - choose: "Pay with Island, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
+  counters: { "Sephiroth, Planet's Heir": { "+1/+1": 1 } }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Akroan Conscriptor: heroic: gain control of another target creature until end of turn; untap it; haste (CR 613.1b)"
+cr: ["613.1b", "603.2"]
+verifies: [Akroan Conscriptor]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Akroan Conscriptor, Mountain]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Akroan Conscriptor (P1)"
+  - choose: "Pay with Mountain"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Akroan Conscriptor, Mountain, Hill Giant] }
+  tapped: { Hill Giant: false }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Mascot Interception: gain control of target creature until end of turn; untap it; +2/+0 and haste (CR 613.1b)"
+cr: ["613.1b"]
+verifies: [Mascot Interception]
+players:
+  - hand: [Mascot Interception]
+    battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Mascot Interception"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes, Hill Giant] }
+  pt: { Hill Giant: [5, 3] }

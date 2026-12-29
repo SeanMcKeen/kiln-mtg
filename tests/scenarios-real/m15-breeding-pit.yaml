@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Breeding Pit: at the beginning of your end step, create a 0/1 Thrull (CR 603.2)"
+cr: ["603.2"]
+verifies: [Breeding Pit]
+players:
+  - battlefield: [Breeding Pit]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Breeding Pit, Thrull Token] }

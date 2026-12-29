@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Revoke Demise: costs {2} less for a mana value 3 or less target; return it to the battlefield and gain 2 (CR 601.2f)"
+cr: ["601.2f", "400.7"]
+verifies: [Revoke Demise]
+players:
+  - hand: [Revoke Demise]
+    battlefield: [Swamp, Test Wastes, Test Wastes]
+    graveyard: [Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Revoke Demise"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Test Wastes, Test Wastes, Grizzly Bears] }
+  life: { P1: 22 }

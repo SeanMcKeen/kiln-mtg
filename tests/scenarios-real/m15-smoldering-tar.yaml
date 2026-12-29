@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Smoldering Tar: at the beginning of your upkeep, target player loses 1 life (CR 603.2)"
+cr: ["603.2"]
+verifies: [Smoldering Tar]
+players:
+  - battlefield: [Smoldering Tar]
+  - {}
+turn: { number: 3, active: P1, step: untap }
+script:
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P2: 19 }

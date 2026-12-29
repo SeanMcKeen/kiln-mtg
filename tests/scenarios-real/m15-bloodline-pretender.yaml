@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Bloodline Pretender: choose a creature type; another creature of that type entering puts a +1/+1 counter on it (CR 603.6a)"
+cr: ["603.6a", "205.3m"]
+verifies: [Bloodline Pretender]
+players:
+  - hand: [Bloodline Pretender, Grizzly Bears]
+    battlefield: [Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bloodline Pretender"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Choose Bear"
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Bloodline Pretender: { "+1/+1": 1 } }

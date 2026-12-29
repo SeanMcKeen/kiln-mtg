@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Underhanded Designs: whenever an artifact you control enters, you may pay {1}; if you do, drain 1 (CR 603.6a)"
+cr: ["603.6a"]
+verifies: [Underhanded Designs]
+players:
+  - hand: [Ornithopter]
+    battlefield: [Underhanded Designs, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ornithopter"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes"
+expect:
+  life: { P1: 21, P2: 19 }

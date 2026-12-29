@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Myr Reservoir: {3}, {T}: return target Myr card from your graveyard to your hand (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: [Myr Reservoir]
+players:
+  - battlefield: [Myr Reservoir, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Palladium Myr]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Myr Reservoir ability 2"
+  - choose: "Target Palladium Myr"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Palladium Myr] }

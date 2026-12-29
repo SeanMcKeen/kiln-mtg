@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wildwood Mentor: whenever a token you control enters, a +1/+1 counter on it (CR 603.6a)"
+cr: ["603.6a"]
+verifies: [Wildwood Mentor]
+players:
+  - hand: [Hill Giant]
+    battlefield: [Wildwood Mentor, Pegasus Refuge, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pegasus Refuge ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Wildwood Mentor: { "+1/+1": 1 } }

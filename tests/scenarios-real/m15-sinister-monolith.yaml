@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Sinister Monolith: at the beginning of combat on your turn, each opponent loses 1 and you gain 1 (CR 603.2)"
+cr: ["603.2"]
+verifies: [Sinister Monolith]
+players:
+  - battlefield: [Sinister Monolith]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21, P2: 19 }

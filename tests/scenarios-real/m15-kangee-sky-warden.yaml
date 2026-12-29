@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Kangee, Sky Warden: whenever it attacks, attacking creatures with flying get +2/+0 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: ["Kangee, Sky Warden"]
+players:
+  - battlefield: ["Kangee, Sky Warden", Storm Crow]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Kangee, Sky Warden attacks P2"
+  - choose: "Storm Crow attacks P2"
+  - pass_all
+expect:
+  pt: { "Kangee, Sky Warden": [5, 3], Storm Crow: [3, 2] }

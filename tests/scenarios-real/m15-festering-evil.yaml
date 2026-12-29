@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Festering Evil: at the beginning of your upkeep, 1 damage to each creature and each player (CR 603.2)"
+cr: ["603.2"]
+verifies: [Festering Evil]
+players:
+  - battlefield: [Festering Evil]
+  - battlefield: [Savannah Lions]
+turn: { number: 3, active: P1, step: untap }
+script:
+  - pass_all
+expect:
+  life: { P1: 19, P2: 19 }
+  zones: { P2.graveyard: [Savannah Lions] }

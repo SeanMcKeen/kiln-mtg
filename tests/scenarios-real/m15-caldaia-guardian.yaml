@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Caldaia Guardian: when it or another creature with mana value 4+ dies, create two 1/1 Citizens (CR 603.6c)"
+cr: ["603.6c"]
+verifies: [Caldaia Guardian]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Caldaia Guardian, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Caldaia Guardian (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Test Wastes, Citizen Token, Citizen Token] }

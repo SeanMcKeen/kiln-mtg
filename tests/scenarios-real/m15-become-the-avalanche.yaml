@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Become the Avalanche: draw a card per creature with power 4+, then creatures get +X/+X, X cards in hand (CR 121.1)"
+cr: ["121.1", "611.2c"]
+verifies: [Become the Avalanche]
+players:
+  - hand: [Become the Avalanche]
+    battlefield: [Bag End Porter, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Become the Avalanche"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Storm Crow] }
+  pt: { Bag End Porter: [5, 5] }

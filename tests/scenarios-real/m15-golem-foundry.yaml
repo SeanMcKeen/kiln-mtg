@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Golem Foundry: whenever you cast an artifact spell, you may put a charge counter on it (CR 603.2)"
+cr: ["603.2"]
+verifies: [Golem Foundry]
+players:
+  - hand: [Ornithopter]
+    battlefield: [Golem Foundry]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ornithopter"
+  - pass_all
+  - choose: "Yes"
+expect:
+  counters: { Golem Foundry: { charge: 1 } }

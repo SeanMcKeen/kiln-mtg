@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Coordinated Barrage: choose a type; damage to target attacking creature equal to the permanents you control of that type (CR 120.3)"
+cr: ["120.3", "205.3m"]
+verifies: [Coordinated Barrage]
+players:
+  - hand: [Coordinated Barrage]
+    battlefield: [Grizzly Bears, Grizzly Bears, Grizzly Bears, Plains]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Coordinated Barrage"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Choose Bear"
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

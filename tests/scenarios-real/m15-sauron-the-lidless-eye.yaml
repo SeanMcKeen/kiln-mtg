@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sauron, the Lidless Eye: when it enters, gain control of target creature an opponent controls until end of turn; untap; haste (CR 613.1b)"
+cr: ["613.1b", "603.6a"]
+verifies: ["Sauron, the Lidless Eye"]
+players:
+  - hand: ["Sauron, the Lidless Eye"]
+    battlefield: [Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sauron, the Lidless Eye"
+  - choose: "Pay with Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes, "Sauron, the Lidless Eye", Hill Giant] }
+  tapped: { Hill Giant: false }

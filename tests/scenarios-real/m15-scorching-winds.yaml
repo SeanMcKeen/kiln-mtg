@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Scorching Winds: cast only in the declare attackers step if you've been attacked; 1 damage to each attacking creature (CR 508.1)"
+cr: ["508.1", "120.3"]
+verifies: [Scorching Winds]
+players:
+  - hand: [Scorching Winds]
+    battlefield: [Mountain]
+  - battlefield: [Savannah Lions]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Savannah Lions attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Scorching Winds"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }

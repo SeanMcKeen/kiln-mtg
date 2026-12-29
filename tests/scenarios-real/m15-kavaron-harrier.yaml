@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Kavaron Harrier: whenever it attacks, you may pay {2}; if you do, a 2/2 Robot tapped and attacking, sacrificed at end of combat (CR 508.4)"
+cr: ["508.4", "603.7a"]
+verifies: [Kavaron Harrier]
+players:
+  - battlefield: [Kavaron Harrier, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Kavaron Harrier attacks P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }
+  zones: { P1.battlefield: [Kavaron Harrier, Test Wastes, Test Wastes] }
