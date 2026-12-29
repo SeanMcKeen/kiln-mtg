@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Rhet-Crop Spearmaster: you may exert it as it attacks; when you do, it gets a bonus and first strike (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Rhet-Crop Spearmaster]
+players:
+  - battlefield: [Rhet-Crop Spearmaster]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Rhet-Crop Spearmaster attacks P2"
+  - choose: "Exert Rhet-Crop Spearmaster"
+  - pass_all
+expect:
+  pt: { Rhet-Crop Spearmaster: [4, 1] }

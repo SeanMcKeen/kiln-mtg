@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Emberhorn Minotaur: you may exert it as it attacks; when you do, it gets a bonus and menace (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Emberhorn Minotaur]
+players:
+  - battlefield: [Emberhorn Minotaur]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Emberhorn Minotaur attacks P2"
+  - choose: "Exert Emberhorn Minotaur"
+  - pass_all
+expect:
+  pt: { Emberhorn Minotaur: [5, 4] }

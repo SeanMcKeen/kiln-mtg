@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Startled Relic Sloth: at the beginning of combat on your turn, exile up to one target card from a graveyard (CR 603.2)"
+cr: ["603.2"]
+verifies: [Startled Relic Sloth]
+players:
+  - battlefield: [Startled Relic Sloth]
+  - graveyard: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: "Target Hill Giant"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }

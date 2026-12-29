@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Gust Walker: you may exert it as it attacks; when you do, it gets a bonus and flying (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Gust Walker]
+players:
+  - battlefield: [Gust Walker]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Gust Walker attacks P2"
+  - choose: "Exert Gust Walker"
+  - pass_all
+expect:
+  pt: { Gust Walker: [3, 3] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Bitterblade Warrior: you may exert it as it attacks; when you do, it gets a bonus and deathtouch (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Bitterblade Warrior]
+players:
+  - battlefield: [Bitterblade Warrior]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Bitterblade Warrior attacks P2"
+  - choose: "Exert Bitterblade Warrior"
+  - pass_all
+expect:
+  pt: { Bitterblade Warrior: [3, 2] }

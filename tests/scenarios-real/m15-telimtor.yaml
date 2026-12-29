@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Telim'Tor: whenever it attacks, attacking creatures with flanking get +1/+1 (CR 702.25a)"
+cr: ["702.25a", "611.2c"]
+verifies: ["Telim'Tor"]
+players:
+  - battlefield: ["Telim'Tor"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Telim'Tor attacks P2"
+  - pass_all
+expect:
+  pt: { "Telim'Tor": [3, 3] }

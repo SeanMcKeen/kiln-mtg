@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Glory-Bound Initiate: you may exert it as it attacks; when you do, it gets a bonus and lifelink (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Glory-Bound Initiate]
+players:
+  - battlefield: [Glory-Bound Initiate]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Glory-Bound Initiate attacks P2"
+  - choose: "Exert Glory-Bound Initiate"
+  - pass_all
+expect:
+  pt: { Glory-Bound Initiate: [4, 4] }

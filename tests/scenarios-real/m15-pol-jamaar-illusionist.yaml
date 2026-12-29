@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Pol Jamaar, Illusionist: when it enters, choose a creature type; draw a card for each creature you control of that type (CR 603.6a)"
+cr: ["603.6a", "205.3m"]
+verifies: ["Pol Jamaar, Illusionist"]
+players:
+  - hand: ["Pol Jamaar, Illusionist"]
+    battlefield: [Grizzly Bears, Grizzly Bears, Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    library: [Hill Giant, Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pol Jamaar, Illusionist"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Choose Bear"
+expect:
+  zones: { P1.hand: [Hill Giant, Storm Crow] }

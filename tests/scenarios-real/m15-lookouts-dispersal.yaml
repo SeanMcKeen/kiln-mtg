@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Lookout's Dispersal: counter target spell unless its controller pays {4}; P2 can't (CR 701.6a)"
+cr: ["701.6a", "118.12a"]
+verifies: ["Lookout's Dispersal"]
+players:
+  - hand: ["Lookout's Dispersal"]
+    battlefield: [Island, Test Wastes, Test Wastes]
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Lightning Bolt" }
+  - { player: P2, choose: "Target P1" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Lookout's Dispersal"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt] }
+  life: { P1: 20 }

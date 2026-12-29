@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Baton of Courage: sunburst: it enters with a charge counter for each color of mana spent (CR 702.44a)"
+cr: ["702.44a"]
+verifies: [Baton of Courage]
+players:
+  - hand: [Baton of Courage]
+    battlefield: [Forest, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Baton of Courage"
+  - choose: "Pay with Forest, Plains, Test Wastes"
+  - pass_all
+expect:
+  counters: { Baton of Courage: { charge: 2 } }

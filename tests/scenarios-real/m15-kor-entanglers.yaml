@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Kor Entanglers: rally: whenever it or another Ally enters, tap target creature an opponent controls (CR 603.6a)"
+cr: ["603.6a", "701.26a"]
+verifies: [Kor Entanglers]
+players:
+  - hand: [Kor Entanglers]
+    battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Kor Entanglers"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

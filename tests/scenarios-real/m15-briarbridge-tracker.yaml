@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Briarbridge Tracker: when it enters, investigate; it gets +2/+0 while you control a token (CR 701.16a)"
+cr: ["701.16a", "613.4c"]
+verifies: [Briarbridge Tracker]
+players:
+  - hand: [Briarbridge Tracker]
+    battlefield: [Forest, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Briarbridge Tracker"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Forest, Test Wastes, Test Wastes, Briarbridge Tracker, Clue] }
+  pt: { Briarbridge Tracker: [4, 3] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Embrace the Unknown: exile the top two cards of your library; you may play them until the end of your next turn (CR 406.3)"
+cr: ["406.3", "601.3"]
+verifies: [Embrace the Unknown]
+players:
+  - hand: [Embrace the Unknown]
+    battlefield: [Mountain, Test Wastes, Test Wastes]
+    library: [Hill Giant, Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Embrace the Unknown"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant, Storm Crow] }
