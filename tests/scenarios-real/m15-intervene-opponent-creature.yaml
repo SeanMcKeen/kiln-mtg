@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Intervene: a spell that targets the opponent's own creature is also a legal target (CR 115.1)"
+cr: ["701.6a", "115.1"]
+verifies: [Intervene]
+players:
+  - hand: [Intervene]
+    battlefield: [Island]
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain, Hill Giant]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain"
+  - pass: 1
+  - choose: "Cast Intervene"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt], P2.battlefield: [Mountain, Hill Giant] }

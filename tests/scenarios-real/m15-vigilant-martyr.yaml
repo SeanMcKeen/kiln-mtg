@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Vigilant Martyr: {W}{W}, {T}, sacrifice it: counter target spell that targets an enchantment (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: [Vigilant Martyr]
+players:
+  - battlefield: [Vigilant Martyr, Plains, Plains]
+  - hand: [Disenchant]
+    battlefield: [Plains, Test Wastes, Glorious Anthem]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Disenchant"
+  - choose: "Target Glorious Anthem (P2)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass: 1
+  - choose: "Activate Vigilant Martyr ability 2"
+  - choose: "Target Disenchant"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Disenchant], P2.battlefield: [Plains, Test Wastes, Glorious Anthem], P1.graveyard: [Vigilant Martyr] }

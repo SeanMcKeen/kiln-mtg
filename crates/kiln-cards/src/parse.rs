@@ -3215,12 +3215,25 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             *c = probe;
             true
         };
+        // "counter target spell that targets a creature you control"
+        // (Turn Aside; CR 115.1).
+        let mut probe = *c;
+        let targets_matching = if (probe.lit(" that targets a ") || probe.lit(" that targets an "))
+            && let Some((g, false)) = filter(&mut probe)
+            && g.zone.is_none()
+        {
+            *c = probe;
+            Some(Box::new(g))
+        } else {
+            None
+        };
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Spell(ObjectFilter {
                 single_target,
                 min_mana_value,
                 max_mana_value,
                 mana_value_x,
+                targets_matching,
                 ..ObjectFilter::default()
             }),
             up_to,

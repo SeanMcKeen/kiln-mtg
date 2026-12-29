@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Hydromorph Gull: {U}, sacrifice it: counter target spell that targets a creature you control (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: [Hydromorph Gull]
+players:
+  - battlefield: [Grizzly Bears, "Hydromorph Gull", Island]
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass: 1
+  - choose: "Activate Hydromorph Gull ability 2"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  zones: { P2.graveyard: [Lightning Bolt], P1.graveyard: ["Hydromorph Gull"] }

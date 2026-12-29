@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Turn Aside: a spell that targets only a player isn't a legal target (CR 115.1)"
+cr: ["701.6a", "115.1"]
+verifies: [Turn Aside]
+players:
+  - hand: [Turn Aside]
+    battlefield: [Grizzly Bears, Island]
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P1"
+  - choose: "Pay with Mountain"
+  - pass: 1
+  - check: { decision: { player: P1, options_exclude: ["Cast Turn Aside"] } }

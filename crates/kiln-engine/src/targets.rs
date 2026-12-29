@@ -439,6 +439,19 @@ impl Game {
         {
             return false;
         }
+        // "a spell that targets a creature you control" (Turn Aside): the
+        // spell's targets, as chosen.
+        if let Some(g) = &f.targets_matching
+            && !self.stack.iter().any(|s| {
+                s.object == id
+                    && s.targets.iter().any(|t| {
+                        matches!(t, crate::state::Target::Object(o)
+                            if self.matches_filter(*o, g, you, this))
+                    })
+            })
+        {
+            return false;
+        }
         // "that player controls" / "defending player controls": unknown
         // before the trigger or attack exists, so unchecked then.
         if (f.controller_triggering || f.controller_defending)

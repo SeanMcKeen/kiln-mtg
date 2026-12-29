@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Confound: counter target spell that targets a creature (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: [Confound]
+players:
+  - hand: ["Confound"]
+    battlefield: [Grizzly Bears, Island, Test Wastes]
+    library: [Memnite]
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass: 1
+  - choose: "Cast Confound"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  zones: { P2.graveyard: [Lightning Bolt], P1.hand: [Memnite] }

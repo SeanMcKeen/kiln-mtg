@@ -2695,6 +2695,19 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             } else {
                 tail.to_owned()
             };
+            // "target spell that targets a creature you control" (Turn Aside).
+            let tail = match g.targets_matching.take() {
+                Some(t) => {
+                    let p = filter_phrase(&t, false);
+                    let a = if p.starts_with(['a', 'e', 'i', 'o', 'u']) {
+                        "an"
+                    } else {
+                        "a"
+                    };
+                    format!("{tail} that targets {a} {p}")
+                }
+                None => tail,
+            };
             let adj = spell_adjectives(&g);
             if adj.is_empty() {
                 format!("target spell{tail}")

@@ -3563,6 +3563,10 @@ pub struct ObjectFilter {
     /// object among its targets (CR 115.1).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub targets_this: bool,
+    /// "a spell that targets a permanent you control" (Turn Aside): a
+    /// spell on the stack with an object target matching this (CR 115.1).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub targets_matching: Option<Box<ObjectFilter>>,
     /// "with mana value X or less", as `max_power_x`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub max_mana_value_x: bool,

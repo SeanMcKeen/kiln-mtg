@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Rebuff the Wicked: counter target spell that targets a permanent you control (CR 701.6a)"
+cr: ["701.6a", "115.1"]
+verifies: [Rebuff the Wicked]
+players:
+  - hand: ["Rebuff the Wicked"]
+    battlefield: [Grizzly Bears, Plains]
+    library: [Memnite]
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass: 1
+  - choose: "Cast Rebuff the Wicked"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  zones: { P2.graveyard: [Lightning Bolt] }
