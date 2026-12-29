@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Stonecoil Serpent: enters with X +1/+1 counters; protection from multicolored (CR 107.3m, 702.16b)"
+cr: ["107.3m", "702.16b"]
+verifies: [Stonecoil Serpent]
+players:
+  - hand: [Stonecoil Serpent, Terminate]
+    battlefield: [Swamp, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Stonecoil Serpent"
+  - choose: "Choose 3"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Terminate"
+  - check: { decision: { player: P1, options_exclude: ["Target Stonecoil Serpent (P1)"] } }
+expect:
+  pt: { Stonecoil Serpent: [3, 3] }

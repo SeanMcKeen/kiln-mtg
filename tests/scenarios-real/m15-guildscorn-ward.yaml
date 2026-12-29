@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Guildscorn Ward: enchanted creature has protection from multicolored (CR 702.16b)"
+cr: ["702.16a", "702.16b"]
+verifies: [Guildscorn Ward]
+players:
+  - hand: [Guildscorn Ward, Terminate]
+    battlefield: [Grizzly Bears, Plains, Swamp, Mountain]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Guildscorn Ward"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Cast Terminate"
+  - check: { decision: { player: P1, options_exclude: ["Target Grizzly Bears (P1)"] } }

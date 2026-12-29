@@ -12165,6 +12165,14 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
             *c = probe;
             return Some(Keyword::Protection(f));
         }
+        // "protection from multicolored" (Spectrum Sentinel; CR 702.16a,
+        // 105.4): from anything with two or more colors.
+        if c.word("multicolored") {
+            return Some(Keyword::Protection(ObjectFilter {
+                multicolored: true,
+                ..ObjectFilter::default()
+            }));
+        }
         // "protection from each color" (Akroma's Will; CR 702.16a): from
         // anything with any color.
         if c.lit("each color") {

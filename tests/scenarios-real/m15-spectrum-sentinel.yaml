@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Spectrum Sentinel: protection from multicolored, so Terminate can't target it (CR 702.16b)"
+cr: ["702.16a", "702.16b"]
+verifies: [Spectrum Sentinel]
+players:
+  - hand: ["Terminate"]
+    battlefield: [Swamp, Mountain]
+  - battlefield: ["Spectrum Sentinel", Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Terminate"
+  - check: { decision: { player: P1, options_exclude: ["Target Spectrum Sentinel (P2)"] } }

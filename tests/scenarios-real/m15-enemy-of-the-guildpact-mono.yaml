@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Enemy of the Guildpact: a monocolored spell can still target it (CR 702.16a, 105.4)"
+cr: ["702.16a", "105.4"]
+verifies: [Enemy of the Guildpact]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+  - battlefield: [Enemy of the Guildpact]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Enemy of the Guildpact (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Enemy of the Guildpact] }

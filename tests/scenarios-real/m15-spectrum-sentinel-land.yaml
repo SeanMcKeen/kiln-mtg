@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Spectrum Sentinel: whenever a nonbasic land an opponent controls enters, you gain 1 life (CR 603.2)"
+cr: ["603.2", "205.4a"]
+verifies: [Spectrum Sentinel]
+players:
+  - battlefield: [Spectrum Sentinel]
+  - hand: [Ancient Tomb, Mountain]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Play Ancient Tomb"
+  - pass_all
+expect:
+  life: { P1: 21 }

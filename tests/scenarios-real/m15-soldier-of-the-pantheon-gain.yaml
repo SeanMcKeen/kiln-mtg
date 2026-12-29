@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Soldier of the Pantheon: whenever an opponent casts a multicolored spell, you gain 1 life (CR 603.2)"
+cr: ["603.2", "105.4"]
+verifies: [Soldier of the Pantheon]
+players:
+  - battlefield: [Soldier of the Pantheon]
+  - hand: [Lightning Helix]
+    battlefield: [Mountain, Plains]
+turn: { number: 4, active: P2, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - choose: "Target P1"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 18, P2: 23 }

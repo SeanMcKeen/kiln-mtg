@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Soldier of the Pantheon: protection from multicolored, so Lightning Helix can't target it (CR 702.16b)"
+cr: ["702.16a", "702.16b"]
+verifies: [Soldier of the Pantheon]
+players:
+  - hand: ["Lightning Helix"]
+    battlefield: [Mountain, Plains]
+  - battlefield: ["Soldier of the Pantheon", Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Helix"
+  - check: { decision: { player: P1, options_exclude: ["Target Soldier of the Pantheon (P2)"] } }

@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Enemy of the Guildpact: protection from multicolored, so Terminate can't target it (CR 702.16b)"
+cr: ["702.16a", "702.16b"]
+verifies: [Enemy of the Guildpact]
+players:
+  - hand: ["Terminate"]
+    battlefield: [Swamp, Mountain]
+  - battlefield: ["Enemy of the Guildpact", Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Terminate"
+  - check: { decision: { player: P1, options_exclude: ["Target Enemy of the Guildpact (P2)"] } }

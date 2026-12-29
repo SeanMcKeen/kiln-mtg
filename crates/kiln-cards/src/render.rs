@@ -1728,6 +1728,15 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Partner => "partner".into(),
         Keyword::PartnerWith(n) => format!("partner with {n}"),
         Keyword::Deckbuilding(text) => text.clone(),
+        Keyword::Protection(f)
+            if *f
+                == ObjectFilter {
+                    multicolored: true,
+                    ..ObjectFilter::default()
+                } =>
+        {
+            "protection from multicolored".into()
+        }
         Keyword::Protection(f) if f.color.is_none() => {
             format!("protection from {}", filter_phrase(f, true))
         }
