@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Liesa, Forgotten Archangel: a creature an opponent controls that would die is exiled instead (CR 614.1a)"
+cr: ["614.1a"]
+verifies: ["Liesa, Forgotten Archangel"]
+players:
+  - battlefield: ["Liesa, Forgotten Archangel", Swamp, Swamp]
+    hand: [Doom Blade]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P2.graveyard: [] }

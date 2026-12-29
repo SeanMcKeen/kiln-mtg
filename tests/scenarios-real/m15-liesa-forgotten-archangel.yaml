@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Liesa, Forgotten Archangel: another nontoken creature of yours dies, return it to hand at the next end step (CR 603.7)"
+cr: ["603.7", "400.7"]
+verifies: ["Liesa, Forgotten Archangel"]
+players:
+  - battlefield: ["Liesa, Forgotten Archangel", Grizzly Bears, Swamp, Swamp]
+    hand: [Doom Blade]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - check: { zones: { P1.graveyard: [Grizzly Bears, Doom Blade] } }
+  - pass_all
+  - pass_all
+  - choose: "Liesa, Forgotten Archangel doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

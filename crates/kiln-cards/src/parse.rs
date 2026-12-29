@@ -8639,6 +8639,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             under_owners: false,
         });
     }
+    // "when enchanted creature dies, return that card to its owner's hand"
+    // (Demonic Vigor): the card it became (CR 400.7).
+    if ctx.trigger
+        && ctx.about_other
+        && ctx.targets.is_empty()
+        && c.lit("return that card to its owner's hand")
+    {
+        return Some(Effect::Move {
+            what: ObjectSet::One(ObjectRef::Remembered("became".into())),
+            to: Destination::Hand,
+            under_owners: false,
+        });
+    }
     // "each player returns all black and all red creature cards from their
     // graveyard to the battlefield" (Balthor): one move of every such card
     // in every graveyard, each under its owner's control (CR 101.4).
@@ -8878,6 +8891,22 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         return Some(Effect::Move {
             what,
             to: Destination::TopOfLibrary,
+            under_owners: false,
+        });
+    }
+    ctx.targets.truncate(mark);
+    // "put target creature into its owner's library second from the top"
+    // (Chronostutter; CR 401.7).
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("put ")
+        && let Some(what) = objects(&mut probe, ctx)
+        && probe.lit(" into its owner's library second from the top")
+    {
+        *c = probe;
+        return Some(Effect::Move {
+            what,
+            to: Destination::SecondFromTop,
             under_owners: false,
         });
     }

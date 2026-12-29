@@ -7192,7 +7192,9 @@ impl Game {
     fn destination_zone(&self, id: ObjectId, to: Destination) -> Option<ZoneId> {
         let owner = self.obj(id)?.owner;
         Some(match to {
-            Destination::TopOfLibrary | Destination::BottomOfLibrary => ZoneId::Library(owner),
+            Destination::TopOfLibrary
+            | Destination::BottomOfLibrary
+            | Destination::SecondFromTop => ZoneId::Library(owner),
             Destination::Hand => ZoneId::Hand(owner),
             Destination::Graveyard => ZoneId::Graveyard(owner),
             Destination::Exile | Destination::ExileFaceDown => ZoneId::Exile,
@@ -7247,6 +7249,24 @@ impl Game {
                     if top { lib.push(id) } else { lib.insert(0, id) }
                 } else {
                     self.fx_move(ctx, id, ZoneId::Library(owner), top);
+                }
+            }
+            // On top, then under the card that was on top (the library's
+            // top is its last element). With one other card that's the
+            // bottom, as CR 401.7 says; with none it's the only card.
+            Destination::SecondFromTop => {
+                let new = if o.zone == ZoneId::Library(owner) {
+                    let lib = &mut self.player_mut(owner).library;
+                    lib.retain(|x| *x != id);
+                    lib.push(id);
+                    Some(id)
+                } else {
+                    self.fx_move(ctx, id, ZoneId::Library(owner), true)
+                };
+                let lib = &mut self.player_mut(owner).library;
+                let n = lib.len();
+                if n >= 2 && new.is_some_and(|x| lib[n - 1] == x) {
+                    lib.swap(n - 1, n - 2);
                 }
             }
             Destination::Hand => {
@@ -10241,7 +10261,7 @@ fn purpose_for(to: Destination) -> CardPurpose {
         Destination::Battlefield
         | Destination::BattlefieldTapped
         | Destination::BattlefieldAttacking => CardPurpose::PutOntoBattlefield,
-        Destination::TopOfLibrary => CardPurpose::PutOnTop,
+        Destination::TopOfLibrary | Destination::SecondFromTop => CardPurpose::PutOnTop,
         Destination::BottomOfLibrary => CardPurpose::PutOnBottom,
         Destination::Graveyard => CardPurpose::PutIntoGraveyard,
         Destination::Exile | Destination::ExileFaceDown => CardPurpose::Exile,

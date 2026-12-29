@@ -6124,6 +6124,14 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         }
         Effect::Move {
             what,
+            to: Destination::SecondFromTop,
+            under_owners: false,
+        } => format!(
+            "put {} into its owner's library second from the top",
+            objects(what, t)
+        ),
+        Effect::Move {
+            what,
             to: Destination::BottomOfLibrary,
             under_owners: false,
         } => {

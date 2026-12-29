@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Squee's Embrace: enchanted creature gets +2/+2; when it dies, return that card to its owner's hand (CR 400.7)"
+cr: ["700.4", "400.7", "603.10a"]
+verifies: ["Squee's Embrace"]
+players:
+  - battlefield: [Grizzly Bears, Mountain, Plains, Swamp, Swamp]
+    hand: ["Squee's Embrace", Doom Blade]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Squee's Embrace"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Plains"
+  - pass_all
+  - check: { pt: { Grizzly Bears: [4, 4] } }
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears] }

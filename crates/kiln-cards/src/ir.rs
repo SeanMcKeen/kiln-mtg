@@ -3012,6 +3012,9 @@ pub enum Destination {
     BattlefieldAttacking,
     TopOfLibrary,
     BottomOfLibrary,
+    /// "Into its owner's library second from the top" (Chronostutter;
+    /// CR 401.7): on top of the library, then under its top card.
+    SecondFromTop,
     Graveyard,
     Exile,
     /// Exiled face down (CR 406.3; Beseech the Mirror).

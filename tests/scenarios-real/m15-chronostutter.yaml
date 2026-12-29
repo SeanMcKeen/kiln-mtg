@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Chronostutter: put target creature into its owner's library second from the top (CR 401.7)"
+cr: ["401.7", "400.7"]
+verifies: [Chronostutter]
+players:
+  - battlefield: [Island, Island, Island, Island, Island, Island]
+    hand: [Chronostutter]
+  - battlefield: [Hill Giant]
+    library: [Island, Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chronostutter"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island, Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P2.library: [Island, Hill Giant, Forest], P2.battlefield: [] }

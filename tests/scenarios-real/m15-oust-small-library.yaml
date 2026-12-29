@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Oust: with one card in the library, the creature goes under it (CR 401.7)"
+cr: ["401.7", "400.7"]
+verifies: [Oust]
+players:
+  - battlefield: [Plains]
+    hand: [Oust]
+  - battlefield: [Hill Giant]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Oust"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.library: [Island, Hill Giant] }

@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Demonic Vigor: when enchanted creature dies, return that card to its owner's hand (CR 400.7)"
+cr: ["700.4", "400.7", "603.10a"]
+verifies: [Demonic Vigor]
+players:
+  - battlefield: [Grizzly Bears, Swamp, Swamp, Swamp]
+    hand: [Demonic Vigor, Doom Blade]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Demonic Vigor"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Demonic Vigor, Doom Blade] }

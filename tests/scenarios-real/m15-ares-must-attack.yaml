@@ -1,0 +1,10 @@
+scenario: kiln-scenario/1
+name: "Ares, God of War: it attacks each combat if able (CR 508.1d)"
+cr: ["508.1d"]
+verifies: ["Ares, God of War"]
+players:
+  - battlefield: ["Ares, God of War"]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - check: { decision: { player: P1, options_include: ["Ares, God of War attacks P2"], options_exclude: ["Ares, God of War doesn't attack"] } }
