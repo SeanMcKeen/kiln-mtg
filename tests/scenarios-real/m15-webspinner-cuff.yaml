@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Webspinner Cuff: reconfigure: attach it to target creature you control; it stops being a creature (CR 702.151a)"
+cr: ["702.151a", "301.5a"]
+verifies: [Webspinner Cuff]
+players:
+  - battlefield: [Webspinner Cuff, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Webspinner Cuff ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 6] }

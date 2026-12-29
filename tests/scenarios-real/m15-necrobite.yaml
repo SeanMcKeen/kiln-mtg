@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Necrobite: target creature gains deathtouch; regenerate it, so it survives Lightning Bolt tapped (CR 701.19a)"
+cr: ["701.19a", "701.19b"]
+verifies: [Necrobite]
+players:
+  - hand: [Necrobite, Lightning Bolt]
+    battlefield: [Grizzly Bears, Swamp, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Necrobite"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  tapped: { Grizzly Bears: true }

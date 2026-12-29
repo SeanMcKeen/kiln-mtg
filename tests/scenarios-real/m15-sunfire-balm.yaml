@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Sunfire Balm: prevent the next 4 damage to any target; the Bears survive Lightning Bolt (CR 615.7)"
+cr: ["615.7"]
+verifies: [Sunfire Balm]
+players:
+  - hand: [Sunfire Balm, Lightning Bolt]
+    battlefield: [Grizzly Bears, Plains, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sunfire Balm"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Plains, Mountain, Test Wastes, Test Wastes] }

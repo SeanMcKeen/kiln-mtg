@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Jolrael's Favor: {1}{G}: regenerate the enchanted creature (CR 701.19a)"
+cr: ["701.19a", "303.4"]
+verifies: ["Jolrael's Favor"]
+players:
+  - hand: ["Jolrael's Favor", Lightning Bolt]
+    battlefield: [Grizzly Bears, Forest, Forest, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Jolrael's Favor"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Activate Jolrael's Favor ability 3"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  tapped: { Grizzly Bears: true }

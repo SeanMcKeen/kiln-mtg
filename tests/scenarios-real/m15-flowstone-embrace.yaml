@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Flowstone Embrace: {T}: the enchanted creature gets +2/-2 (CR 602.2)"
+cr: ["602.2", "303.4"]
+verifies: [Flowstone Embrace]
+players:
+  - hand: [Flowstone Embrace]
+    battlefield: [Hill Giant, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Flowstone Embrace"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - choose: "Activate Flowstone Embrace ability 2"
+  - pass_all
+expect:
+  pt: { Hill Giant: [5, 1] }

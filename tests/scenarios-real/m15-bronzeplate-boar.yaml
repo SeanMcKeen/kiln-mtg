@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Bronzeplate Boar: reconfigure: attach it to target creature you control; it stops being a creature (CR 702.151a)"
+cr: ["702.151a", "301.5a"]
+verifies: [Bronzeplate Boar]
+players:
+  - battlefield: [Bronzeplate Boar, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Bronzeplate Boar ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 4] }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Vibranium Energy Daggers: equip; the equipped creature gets the bonus (CR 702.6a, 301.5a)"
+cr: ["702.6a", "301.5a"]
+verifies: [Vibranium Energy Daggers]
+players:
+  - battlefield: [Vibranium Energy Daggers, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vibranium Energy Daggers ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

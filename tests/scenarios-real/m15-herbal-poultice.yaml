@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Herbal Poultice: {3}, sacrifice it: regenerate target creature (CR 701.19a)"
+cr: ["701.19a", "602.2"]
+verifies: [Herbal Poultice]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Herbal Poultice, Grizzly Bears, Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Herbal Poultice ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  tapped: { Grizzly Bears: true }

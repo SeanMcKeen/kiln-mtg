@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Soul Channeling: pay 2 life: regenerate the enchanted creature (CR 701.19a)"
+cr: ["701.19a", "119.4"]
+verifies: [Soul Channeling]
+players:
+  - hand: [Soul Channeling, Lightning Bolt]
+    battlefield: [Grizzly Bears, Swamp, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Soul Channeling"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Soul Channeling ability 2"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [2, 2] }
+  tapped: { Grizzly Bears: true }
+  life: { P1: 18 }
