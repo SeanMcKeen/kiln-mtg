@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Run Ashore: the owner of target nonland permanent puts it on their choice of the top or bottom of their library (CR 700.2, 401.4)"
+cr: ["700.2", "401.4", "608.2d"]
+verifies: [Run Ashore]
+players:
+  - battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Run Ashore]
+  - battlefield: [Hill Giant]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Run Ashore"
+  - choose: "Mode 1"
+  - choose: "No more modes"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - { player: P2, choose: "Yes" }
+expect:
+  zones: { P2.library: [Island, Hill Giant] }
+  library_top: { P2: [Island, Hill Giant] }

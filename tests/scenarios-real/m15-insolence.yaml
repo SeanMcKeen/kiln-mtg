@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Insolence: whenever enchanted creature becomes tapped, it deals 2 damage to that creature's controller (CR 603.2, 120.3)"
+cr: ["603.2", "120.3", "303.4b"]
+verifies: [Insolence]
+players:
+  - battlefield: [Mountain, Test Wastes, Test Wastes, Icy Manipulator, Test Wastes]
+    hand: [Insolence]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Insolence"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Icy Manipulator ability 1"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 20, P2: 18 }
+  tapped: { Hill Giant: true }

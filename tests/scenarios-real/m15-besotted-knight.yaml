@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Besotted Knight: Betroth the Beast creates a Royal Role attached to target creature you control; the card goes on an adventure (CR 715.3d, 303.7)"
+cr: ["715.3d", "303.7", "702.21a"]
+verifies: [Besotted Knight // Betroth the Beast]
+players:
+  - battlefield: [Plains, Grizzly Bears]
+    hand: [Besotted Knight]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Besotted Knight"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  zones: { exile: [Besotted Knight] }

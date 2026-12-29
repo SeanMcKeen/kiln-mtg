@@ -1629,6 +1629,22 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             " until end of turn. it can't be blocked this turn",
         );
     }
+    // "look at the top two cards … put one of them into your hand and the
+    // other into your graveyard" (Tower Geist): "the other" of two is "the
+    // rest".
+    if l.contains("look at the top two cards") {
+        l = l.replace(
+            "put one of them into your hand and the other into your graveyard",
+            "put one of them into your hand and the rest into your graveyard",
+        );
+    }
+    // "exile up to two target creatures you control, then return those
+    // cards to the battlefield under their owner's control" (Displace): each
+    // card under its owner's control.
+    l = l.replace(
+        "then return those cards to the battlefield under their owner's control",
+        "then return those cards to the battlefield under their owners' control",
+    );
     // "the total life lost this way" says the same as "the life lost this
     // way" (Gray Merchant's two printings).
     l = l.replace("the total life lost this way", "the life lost this way");
@@ -3871,10 +3887,13 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
             }
             CostPart::TapUntapped { what: f, count: n }
         } else if c.lit("return ") {
-            // "return a forest you control to its owner's hand" (CR 118.3).
-            let n = c.number()?;
+            // "return a forest you control to its owner's hand" (CR 118.3);
+            // "return another creature you control …" (Quickling).
+            let another = c.lit("another ");
+            let n = if another { 1 } else { c.number()? };
             c.lit(" ");
-            let (f, plural) = filter(&mut c)?;
+            let (mut f, plural) = filter(&mut c)?;
+            f.other |= another;
             if plural != (n != 1)
                 || f.controller != PlayerRel::You
                 || !(c.lit(" to its owner's hand") || c.lit(" to their owner's hand"))
@@ -9316,6 +9335,7 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         // "~ deals 1 damage to that creature" (the triggering creature).
         if ctx.trigger
             && ctx.targets.is_empty()
+            && !c.s.starts_with("that creature's")
             && (c.lit("that creature") || c.lit("that permanent"))
         {
             return Some(Effect::DealDamage {
@@ -9346,6 +9366,18 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 to: Recipient::Player(PlayerRef::ControllerOf(ObjectRef::Target(
                     u8::try_from(last).ok()?,
                 ))),
+                amount: amount.clone(),
+            });
+        }
+        // "whenever enchanted creature becomes tapped, ~ deals 2 damage to
+        // that creature's controller" (Insolence): the triggering creature's.
+        if ctx.trigger
+            && ctx.about_other
+            && ctx.targets.is_empty()
+            && c.lit("that creature's controller")
+        {
+            return Some(Effect::DealDamage {
+                to: Recipient::Player(PlayerRef::ControllerOf(ObjectRef::Triggering)),
                 amount: amount.clone(),
             });
         }

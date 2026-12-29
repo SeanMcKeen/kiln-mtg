@@ -2044,6 +2044,14 @@ fn costs(c: &[CostPart]) -> String {
             }
             CostPart::ExileSelf => "exile ~ from your graveyard".into(),
             CostPart::Exile { what, .. } if what.this => "exile ~".into(),
+            CostPart::ReturnToHand { what, count: 1 } if what.other => {
+                let mut g = what.clone();
+                g.other = false;
+                format!(
+                    "return another {} to its owner's hand",
+                    filter_phrase(&g, false)
+                )
+            }
             CostPart::ReturnToHand { what, count: 1 } => {
                 format!(
                     "return a {} to its owner's hand",
@@ -6086,6 +6094,16 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             "exile {}, then return it to the battlefield tapped under its owner's control",
             objects(what, t)
         ),
+        // "exile up to two target creatures you control, then return those
+        // cards …" (Displace).
+        Effect::Flicker(what @ ObjectSet::One(ObjectRef::Target(i)))
+            if t.get(usize::from(*i)).is_some_and(|s| s.up_to.is_some_and(|n| n > 1)) =>
+        {
+            format!(
+                "exile {}, then return those cards to the battlefield under their owners' control",
+                objects(what, t)
+            )
+        }
         Effect::Flicker(what @ ObjectSet::One(_)) => format!(
             "exile {}, then return it to the battlefield under its owner's control",
             objects(what, t)
