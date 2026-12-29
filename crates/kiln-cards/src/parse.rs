@@ -12976,6 +12976,33 @@ fn trigger_phrase(s: &str) -> Option<Trigger> {
             types: vec!["creature".into()],
             ..ObjectFilter::default()
         })
+    } else if let Some(f) = {
+        // "whenever ~ blocks or becomes blocked by a nonblack creature"
+        // (Deathgazer): the other creature, if it matches (CR 509.3a,
+        // 509.3d).
+        let mut p = c;
+        if !c.s.starts_with("~ blocks or becomes blocked by a creature")
+            && (p.lit("~ blocks or becomes blocked by a ")
+                || p.lit("~ blocks or becomes blocked by an "))
+        {
+            match filter(&mut p) {
+                Some((f, false)) if !f.this && f.types == ["creature"] => {
+                    c = p;
+                    Some(f)
+                }
+                _ => None,
+            }
+        } else {
+            None
+        }
+    } {
+        Trigger::AnyOf(vec![
+            Trigger::AttackerBlockedBy {
+                attacker: f.clone(),
+                blocker: this,
+            },
+            Trigger::BecomesBlockedBy(f),
+        ])
     } else if c.lit("~ blocks or becomes blocked by a creature") {
         // Once per creature it blocks or is blocked by, which is the
         // triggering object (CR 509.3a, 509.3d).

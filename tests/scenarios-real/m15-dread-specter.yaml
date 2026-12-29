@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Dread Specter: the nonblack creature blocking it is destroyed at end of combat (CR 509.3d)"
+cr: ["509.3a", "509.3d", "511.2"]
+verifies: [Dread Specter]
+players:
+  - battlefield: [Dread Specter]
+  - battlefield: [Trained Armodon]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Dread Specter attacks P2"
+  - pass_all
+  - { player: P2, choose: "Trained Armodon blocks Dread Specter (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }
+expect:
+  zones: { P2.graveyard: [Trained Armodon] }

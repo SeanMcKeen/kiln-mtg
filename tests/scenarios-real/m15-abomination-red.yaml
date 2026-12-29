@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Abomination: a red creature is not destroyed (CR 509.3a)"
+cr: ["509.3a", "509.3d", "511.2"]
+verifies: [Abomination]
+players:
+  - battlefield: [Abomination]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - pass_all
+  - choose: "Abomination blocks Hill Giant (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }
+expect:
+  zones: { P2.battlefield: [Hill Giant], P1.battlefield: [Abomination] }

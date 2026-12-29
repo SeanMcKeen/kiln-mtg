@@ -7128,8 +7128,18 @@ fn trigger_raw(tr: &Trigger) -> String {
                 }
             )
         }
-        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Blocks(a), Trigger::BecomesBlockedBy(b)] if a.this && b.types == ["creature"]) => {
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Blocks(a), Trigger::BecomesBlockedBy(b)] if a.this && *b == ObjectFilter { types: vec!["creature".into()], ..ObjectFilter::default() }) => {
             "whenever ~ blocks or becomes blocked by a creature".into()
+        }
+        Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::AttackerBlockedBy { attacker, blocker }, Trigger::BecomesBlockedBy(b)] if blocker.this && attacker == b) =>
+        {
+            let Trigger::BecomesBlockedBy(b) = &v[1] else {
+                unreachable!()
+            };
+            format!(
+                "whenever ~ blocks or becomes blocked by a {}",
+                filter_phrase(b, false)
+            )
         }
         Trigger::AnyOf(v) if matches!(v.as_slice(), [Trigger::Blocks(a), Trigger::BecomesBlocked(b)] if a.this && b.this) => {
             "whenever ~ blocks or becomes blocked".into()

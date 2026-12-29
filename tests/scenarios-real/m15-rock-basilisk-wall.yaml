@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rock Basilisk: a Wall blocking it is not destroyed (CR 509.3d)"
+cr: ["509.3a", "509.3d", "511.2"]
+verifies: [Rock Basilisk]
+players:
+  - battlefield: [Rock Basilisk]
+  - battlefield: [Wall of Stone]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Rock Basilisk attacks P2"
+  - pass_all
+  - { player: P2, choose: "Wall of Stone blocks Rock Basilisk (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main }
+expect:
+  zones: { P2.battlefield: [Wall of Stone], P1.battlefield: [Rock Basilisk] }
