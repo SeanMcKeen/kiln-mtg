@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Glorybringer: exert it as it attacks; when you do, 4 damage to target non-Dragon creature an opponent controls (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Glorybringer]
+players:
+  - battlefield: [Glorybringer]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Glorybringer attacks P2"
+  - choose: "Exert Glorybringer"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

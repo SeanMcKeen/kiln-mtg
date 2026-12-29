@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Pride Sovereign: +1/+1 for each other Cat you control (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Pride Sovereign]
+players:
+  - battlefield: [Pride Sovereign, Savannah Lions, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Pride Sovereign: [3, 3] }

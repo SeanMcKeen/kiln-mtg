@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mogg Cannon: {T}: target creature you control gets +1/+0 and flying; destroy it at the next end step (CR 603.7a)"
+cr: ["603.7a", "602.2"]
+verifies: [Mogg Cannon]
+players:
+  - battlefield: [Mogg Cannon, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mogg Cannon ability 1"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Comet Crawler: whenever it attacks, you may sacrifice another creature; if you do, it gets +2/+0 (CR 603.2)"
+cr: ["603.2"]
+verifies: [Comet Crawler]
+players:
+  - battlefield: [Comet Crawler, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Comet Crawler attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Comet Crawler: [4, 3] }
+  zones: { P1.graveyard: [Grizzly Bears] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Aya of Alexandria: whenever a historic creature you control deals combat damage to a player, create a 1/1 Assassin (CR 510.3)"
+cr: ["510.3", "700.6"]
+verifies: [Aya of Alexandria]
+players:
+  - battlefield: [Aya of Alexandria]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Aya of Alexandria attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Aya of Alexandria, Assassin Token] }
+  life: { P1: 24, P2: 16 }

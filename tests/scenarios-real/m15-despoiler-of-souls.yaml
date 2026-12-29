@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Despoiler of Souls: {B}{B}, exile two other creature cards from your graveyard: return it to the battlefield (CR 602.2)"
+cr: ["602.2", "400.7"]
+verifies: [Despoiler of Souls]
+players:
+  - battlefield: [Swamp, Swamp]
+    graveyard: [Despoiler of Souls, Hill Giant, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Despoiler of Souls ability 2"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Despoiler of Souls], exile: [Hill Giant, Grizzly Bears] }

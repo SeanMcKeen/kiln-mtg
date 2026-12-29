@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Syr Vondam, the Lucent: whenever it attacks, other creatures you control get +1/+0 and deathtouch (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: ["Syr Vondam, the Lucent"]
+players:
+  - battlefield: ["Syr Vondam, the Lucent", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Syr Vondam, the Lucent attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2], "Syr Vondam, the Lucent": [4, 4] }

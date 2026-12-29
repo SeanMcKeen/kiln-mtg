@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Assert Authority: counter target spell; if countered this way, exile it instead (CR 701.6a)"
+cr: ["701.6a", "614.1a"]
+verifies: [Assert Authority]
+players:
+  - hand: [Assert Authority]
+    battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Lightning Bolt" }
+  - { player: P2, choose: "Target P1" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Assert Authority"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Lightning Bolt], P2.graveyard: [] }
+  life: { P1: 20 }

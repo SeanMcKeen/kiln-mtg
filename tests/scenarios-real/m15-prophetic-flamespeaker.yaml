@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Prophetic Flamespeaker: double strike; each combat damage to a player exiles the top card, playable this turn (CR 702.4b)"
+cr: ["702.4b", "510.4"]
+verifies: [Prophetic Flamespeaker]
+players:
+  - battlefield: [Prophetic Flamespeaker]
+    library: [Hill Giant, Storm Crow]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Prophetic Flamespeaker attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant, Storm Crow] }
+  life: { P2: 18 }

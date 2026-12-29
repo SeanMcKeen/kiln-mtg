@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Thranduil the Strategist: landfall: create a 1/1 Elf (CR 603.6a)"
+cr: ["603.6a", "111.1"]
+verifies: [Thranduil the Strategist]
+players:
+  - hand: [Forest]
+    battlefield: [Thranduil the Strategist]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Forest"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Thranduil the Strategist, Forest, Elf Token] }

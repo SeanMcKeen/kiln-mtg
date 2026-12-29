@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ruby, Daring Tracker: whenever it attacks while you control power 4+, it gets +2/+2 (CR 603.4)"
+cr: ["603.4"]
+verifies: ["Ruby, Daring Tracker"]
+players:
+  - battlefield: ["Ruby, Daring Tracker", Bag End Porter]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Ruby, Daring Tracker attacks P2"
+  - choose: "Bag End Porter doesn't attack"
+  - pass_all
+expect:
+  pt: { "Ruby, Daring Tracker": [3, 4] }

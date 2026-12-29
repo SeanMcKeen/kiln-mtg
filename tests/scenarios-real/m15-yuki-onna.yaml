@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Yuki-Onna: when it enters, destroy target artifact (CR 603.6a)"
+cr: ["603.6a", "701.8a"]
+verifies: [Yuki-Onna]
+players:
+  - hand: [Yuki-Onna]
+    battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yuki-Onna"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Ornithopter (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Ornithopter] }

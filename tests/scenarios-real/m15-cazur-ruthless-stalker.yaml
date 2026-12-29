@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Cazur, Ruthless Stalker: whenever a creature you control deals combat damage to a player, a +1/+1 counter on it (CR 510.3)"
+cr: ["510.3"]
+verifies: ["Cazur, Ruthless Stalker"]
+players:
+  - battlefield: [Grizzly Bears, "Cazur, Ruthless Stalker"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Cazur, Ruthless Stalker doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

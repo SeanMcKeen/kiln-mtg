@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Kamber, the Plunderer: whenever a creature an opponent controls dies, gain 1 and create a Blood token (CR 603.6c)"
+cr: ["603.6c", "111.10g"]
+verifies: ["Kamber, the Plunderer"]
+players:
+  - hand: [Doom Blade]
+    battlefield: ["Kamber, the Plunderer", Swamp, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 21 }
+  zones: { P1.battlefield: ["Kamber, the Plunderer", Swamp, Test Wastes, Blood] }

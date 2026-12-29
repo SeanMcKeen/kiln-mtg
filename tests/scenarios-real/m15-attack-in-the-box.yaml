@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Attack-in-the-Box: whenever it attacks, you may have it get +4/+0; if you do, sacrifice it at the next end step (CR 603.7a)"
+cr: ["603.7a", "603.2"]
+verifies: [Attack-in-the-Box]
+players:
+  - battlefield: [Attack-in-the-Box]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Attack-in-the-Box attacks P2"
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Attack-in-the-Box: [6, 4] }

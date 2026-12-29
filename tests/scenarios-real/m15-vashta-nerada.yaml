@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Vashta Nerada: morbid: at the beginning of each end step, if a creature died, a +1/+1 counter on it (CR 603.4)"
+cr: ["603.4", "700.4"]
+verifies: [Vashta Nerada]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Vashta Nerada, Swamp, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Vashta Nerada: { "+1/+1": 1 } }

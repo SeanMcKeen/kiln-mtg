@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Veteran Ice Climber: whenever it attacks, up to one target player mills cards equal to its power (CR 701.17a)"
+cr: ["701.17a", "603.2"]
+verifies: [Veteran Ice Climber]
+players:
+  - battlefield: [Veteran Ice Climber]
+  - library: [Hill Giant, Storm Crow]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Veteran Ice Climber attacks P2"
+  - choose: "Target P2"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

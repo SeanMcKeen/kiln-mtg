@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Ragefire Hellkite: whenever it attacks, you may sacrifice another creature; if you do, it gains double strike (CR 702.4b)"
+cr: ["702.4b", "603.2"]
+verifies: [Ragefire Hellkite]
+players:
+  - battlefield: [Ragefire Hellkite, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Ragefire Hellkite attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - choose: "Yes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 10 }
+  zones: { P1.graveyard: [Grizzly Bears] }

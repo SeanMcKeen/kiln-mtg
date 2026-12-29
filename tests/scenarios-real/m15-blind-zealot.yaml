@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Blind Zealot: combat damage to a player, you may sacrifice it; if you do, destroy target creature that player controls (CR 510.3)"
+cr: ["510.3", "701.8a"]
+verifies: [Blind Zealot]
+players:
+  - battlefield: [Blind Zealot]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Blind Zealot attacks P2"
+  - pass_all
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: [Blind Zealot] }

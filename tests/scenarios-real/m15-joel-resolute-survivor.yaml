@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Joel, Resolute Survivor: whenever a creature token dies, a +1/+1 counter on it and draw a card, once each turn (CR 603.6c)"
+cr: ["603.6c"]
+verifies: ["Joel, Resolute Survivor"]
+players:
+  - hand: [Hill Giant, Doom Blade]
+    battlefield: ["Joel, Resolute Survivor", Pegasus Refuge, Swamp, Test Wastes, Test Wastes, Test Wastes]
+    library: [Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pegasus Refuge ability 1"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - choose: "Discard Hill Giant"
+  - pass_all
+  - choose: "Cast Doom Blade"
+  - choose: "Target Pegasus Token (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { "Joel, Resolute Survivor": { "+1/+1": 1 } }
+  zones: { P1.hand: [Storm Crow] }

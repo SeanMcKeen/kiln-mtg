@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bearer of Silence: when you cast it, you may pay {1}{C}; if you do, target opponent sacrifices a creature (CR 603.2)"
+cr: ["603.2", "701.21a"]
+verifies: [Bearer of Silence]
+players:
+  - hand: [Bearer of Silence]
+    battlefield: [Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bearer of Silence"
+  - choose: "Pay with Swamp, Test Wastes"
+  - choose: "Target P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Test Wastes, Test Wastes"
+expect:
+  zones: { P2.graveyard: [Hill Giant] }
