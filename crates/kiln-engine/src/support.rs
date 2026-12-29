@@ -692,7 +692,7 @@ fn effect(e: &Effect) -> Check {
         Effect::Flicker(what) | Effect::FlickerYours(what) | Effect::FlickerTapped(what) => {
             set(what)
         }
-        Effect::AdditionalCombatPhase => Ok(()),
+        Effect::AdditionalCombatPhase | Effect::AdditionalCombatAndMainAfterMain => Ok(()),
         Effect::ControlNextTurn(who) | Effect::ControlNextTurnThenExtraTurn(who) => player(who),
         Effect::Vote { choices, .. } => {
             if choices.is_empty() || choices.len() > 8 {

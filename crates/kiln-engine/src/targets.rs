@@ -106,6 +106,10 @@ impl Game {
         if f.dealt_damage_this_turn && !self.damaged_by.iter().any(|(_, d)| *d == id) {
             return false;
         }
+        // CR 508.1: declared as an attacker this turn.
+        if f.attacked_this_turn && !self.attackers_this_turn.iter().any(|(_, a)| *a == id) {
+            return false;
+        }
         if f.blocking && self.combat.as_ref().is_none_or(|c| !c.is_blocking(id)) {
             return false;
         }

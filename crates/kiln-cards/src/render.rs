@@ -2419,6 +2419,9 @@ pub(crate) fn filter_phrase(f: &ObjectFilter, plural: bool) -> String {
     if f.dealt_damage_this_turn {
         words.push("that was dealt damage this turn".into());
     }
+    if f.attacked_this_turn {
+        words.push("that attacked this turn".into());
+    }
     if f.controller_triggering {
         words.push("that player controls".into());
     }
@@ -6092,6 +6095,7 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         Effect::AdditionalCombatPhase => {
             "after this phase, there is an additional combat phase".into()
         }
+        Effect::AdditionalCombatAndMainAfterMain => "after this main phase, there is an additional combat phase followed by an additional main phase".into(),
         Effect::ExileUntilSourceLeaves(o) => {
             format!("exile {} until ~ leaves the battlefield", objects(o, t))
         }

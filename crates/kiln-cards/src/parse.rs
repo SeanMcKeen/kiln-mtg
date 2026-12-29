@@ -2774,6 +2774,10 @@ fn filter(c: &mut Cur) -> Option<(ObjectFilter, bool)> {
     if c.lit(" that was dealt damage this turn") {
         f.dealt_damage_this_turn = true;
     }
+    // "untap all creatures that attacked this turn" (CR 508.1).
+    if c.lit(" that attacked this turn") {
+        f.attacked_this_turn = true;
+    }
     // "of the chosen type": the creature type this chose as it entered, or
     // chose while resolving ("of that type").
     // "of the chosen color" (Heraldic Banner; CR 105.2).
@@ -10009,6 +10013,12 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     }
     if c.lit("after this phase, there is an additional combat phase") {
         return Some(Effect::AdditionalCombatPhase);
+    }
+    // CR 500.8, 505.1a.
+    if c.lit(
+        "after this main phase, there is an additional combat phase followed by an additional main phase",
+    ) {
+        return Some(Effect::AdditionalCombatAndMainAfterMain);
     }
     if c.lit("change the target of ") {
         let ObjectSet::One(r) = objects(c, ctx)? else {

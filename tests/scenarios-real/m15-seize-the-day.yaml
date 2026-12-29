@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Seize the Day: cast in the precombat main phase, the additional combat and main phase come first, then the regular combat (CR 500.8, 505.1a)"
+cr: ["500.8", "505.1a", "508.1"]
+verifies: [Seize the Day]
+players:
+  - hand: [Seize the Day]
+    battlefield: [Serra Angel, { card: Grizzly Bears, tapped: true }, Mountain, Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Seize the Day"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - check: { tapped: { Grizzly Bears: false } }
+  - pass_all
+  - pass_all
+  - choose: "Serra Angel attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main, life: { P2: 16 } }
+  - pass_all
+  - pass_all
+  - choose: "Serra Angel attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main, life: { P2: 12 } }
+  - pass_all
+  - check: { step: end }

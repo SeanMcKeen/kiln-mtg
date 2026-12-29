@@ -453,6 +453,8 @@ impl GameBuilder {
             exile_if_graveyard: Vec::new(),
             exile_casts: Vec::new(),
             extra_combats: 0,
+            extra_main_combats: 0,
+            regular_combat_pending: false,
             monarch: None,
             goaded: Vec::new(),
             must_attack: Vec::new(),

@@ -598,6 +598,13 @@ pub struct Game {
     pub(crate) exile_casts: Vec<ObjectId>,
     /// Additional combat phases still to come this turn (CR 500.8; Najeela).
     pub(crate) extra_combats: u8,
+    /// Additional combat phases, each followed by an additional main phase,
+    /// to come after the current main phase (CR 500.8; Relentless Assault).
+    pub(crate) extra_main_combats: u8,
+    /// An additional combat phase was put right after the precombat main
+    /// phase: the turn's regular combat still follows the additional main
+    /// phase (CR 500.8, 505.1a).
+    pub(crate) regular_combat_pending: bool,
     /// The monarch's designation object in the command zone (CR 725); the
     /// monarch is its controller.
     pub(crate) monarch: Option<ObjectId>,
@@ -849,6 +856,8 @@ impl Game {
             exile_if_graveyard: Vec::new(),
             exile_casts: Vec::new(),
             extra_combats: 0,
+            extra_main_combats: 0,
+            regular_combat_pending: false,
             monarch: None,
             goaded: Vec::new(),
             must_attack: Vec::new(),
@@ -1123,6 +1132,9 @@ impl Game {
             }
         }
         self.extra_combats.hash(&mut h);
+        if self.extra_main_combats > 0 || self.regular_combat_pending {
+            (self.extra_main_combats, self.regular_combat_pending).hash(&mut h);
+        }
         for item in self.stack.iter().filter(|i| keep_stack(&i.object)) {
             (item.object, item.ability, item.controller).hash(&mut h);
         }
@@ -1538,6 +1550,9 @@ impl Game {
         }
         if self.extra_combats > 0 {
             self.extra_combats.hash(&mut h);
+        }
+        if self.extra_main_combats > 0 || self.regular_combat_pending {
+            (self.extra_main_combats, self.regular_combat_pending).hash(&mut h);
         }
         if let Some(m) = self.monarch {
             m.hash(&mut h);
@@ -3748,6 +3763,8 @@ impl Game {
         self.prowl_damage.clear();
         self.left_counters.clear();
         self.extra_combats = 0;
+        self.extra_main_combats = 0;
+        self.regular_combat_pending = false;
         self.must_attack.clear();
         self.must_attack_any.clear();
         self.exile_if_dies.clear();
@@ -4068,7 +4085,16 @@ impl Game {
             Step::Upkeep if self.skips_step(self.turn.active, Step::Draw) => Step::PrecombatMain,
             Step::Upkeep => Step::Draw,
             Step::Draw => Step::PrecombatMain,
-            Step::PrecombatMain => Step::BeginCombat,
+            // CR 500.8: an additional combat phase (and main phase) after
+            // this main phase; after the precombat main phase the regular
+            // combat phase still follows the additional main phase.
+            Step::PrecombatMain => {
+                if self.extra_main_combats > 0 {
+                    self.extra_main_combats -= 1;
+                    self.regular_combat_pending = true;
+                }
+                Step::BeginCombat
+            }
             Step::BeginCombat => Step::DeclareAttackers,
             Step::DeclareAttackers => {
                 // CR 508.8: no attackers → skip declare blockers and combat damage.
@@ -4112,6 +4138,16 @@ impl Game {
                     Step::PostcombatMain
                 }
             }
+            // CR 505.1a: a main phase after a combat phase is a postcombat
+            // main phase.
+            Step::PostcombatMain if self.extra_main_combats > 0 => {
+                self.extra_main_combats -= 1;
+                Step::BeginCombat
+            }
+            Step::PostcombatMain if self.regular_combat_pending => {
+                self.regular_combat_pending = false;
+                Step::BeginCombat
+            }
             Step::PostcombatMain => Step::End,
             Step::End => Step::Cleanup,
             Step::Cleanup => {
@@ -4151,6 +4187,8 @@ impl Game {
         self.bump_state_statics();
         self.left_blocks.clear();
         self.extra_combats = 0;
+        self.extra_main_combats = 0;
+        self.regular_combat_pending = false;
         for p in &mut self.players {
             p.pool.clear();
         }

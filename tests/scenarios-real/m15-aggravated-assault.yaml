@@ -1,0 +1,28 @@
+scenario: kiln-scenario/1
+name: "Aggravated Assault: {3}{R}{R}: untap all creatures you control; an additional combat and main phase follow this main phase (CR 500.8)"
+cr: ["500.8", "505.1a", "508.1"]
+verifies: [Aggravated Assault]
+players:
+  - battlefield: [Aggravated Assault, Grizzly Bears, Savannah Lions, Mountain, Mountain, Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Activate Aggravated Assault ability 1"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - check: { tapped: { Grizzly Bears: false, Savannah Lions: false } }
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main, life: { P2: 12 } }

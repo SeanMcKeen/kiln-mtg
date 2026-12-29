@@ -1,0 +1,35 @@
+scenario: kiln-scenario/1
+name: "Relentless Assault: untap the creatures that attacked; an additional combat phase and main phase follow this main phase (CR 500.8)"
+cr: ["500.8", "505.1a", "508.1"]
+verifies: [Relentless Assault]
+players:
+  - hand: [Relentless Assault]
+    battlefield: [Grizzly Bears, Savannah Lions, { card: Hill Giant, tapped: true }, Mountain, Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main, life: { P2: 16 } }
+  - choose: "Cast Relentless Assault"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+  - check: { tapped: { Grizzly Bears: false, Savannah Lions: false, Hill Giant: true } }
+  - pass_all
+  - pass_all
+  - check: { step: declare_attackers }
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main, life: { P2: 12 } }
+  - pass_all
+  - check: { step: end }
+expect:
+  life: { P2: 12 }

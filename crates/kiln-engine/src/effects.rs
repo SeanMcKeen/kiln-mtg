@@ -5574,6 +5574,15 @@ impl Game {
                 });
             }
             Effect::AdditionalCombatPhase => self.extra_combats += 1,
+            // CR 500.8: only during a main phase ("after this main phase").
+            Effect::AdditionalCombatAndMainAfterMain => {
+                if matches!(
+                    self.turn.step,
+                    crate::Step::PrecombatMain | crate::Step::PostcombatMain
+                ) {
+                    self.extra_main_combats = self.extra_main_combats.saturating_add(1);
+                }
+            }
             Effect::ControlNextTurn(who) => {
                 if let Some(p) = self.player_ref(&t.ctx, who) {
                     // CR 723.1a: the last one created works.

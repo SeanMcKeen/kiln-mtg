@@ -1994,6 +1994,9 @@ pub enum Effect {
     FlickerYours(ObjectSet),
     /// "After this phase, there is an additional combat phase" (CR 500.8).
     AdditionalCombatPhase,
+    /// "After this main phase, there is an additional combat phase followed
+    /// by an additional main phase" (Relentless Assault; CR 500.8, 505.1a).
+    AdditionalCombatAndMainAfterMain,
     /// "You control [player] during that player's next turn" (Mindslaver;
     /// CR 723.1).
     ControlNextTurn(PlayerRef),
@@ -3451,6 +3454,10 @@ pub struct ObjectFilter {
     /// CR 120.1): any source dealt it damage this turn.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub dealt_damage_this_turn: bool,
+    /// "creatures that attacked this turn": declared as an attacker this
+    /// turn (CR 508.1).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub attacked_this_turn: bool,
     /// "that each share a color with it" (conspire; CR 105.2, 702.78a): shares
     /// a color with the source.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]

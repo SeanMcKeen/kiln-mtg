@@ -5358,6 +5358,7 @@ impl CardPool {
                 j.contains("\"you_attacked_this_turn\"")
                     || j.contains("\"attacked_with_at_least\"")
                     || j.contains("\"creatures_attacked_this_turn\"")
+                    || j.contains("\"attacked_this_turn\"")
             })
         });
         self.tracks_tokens_created |= def.abilities.iter().any(|a| {
