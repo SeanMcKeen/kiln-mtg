@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Virtus the Veiled: combat damage to a player makes them lose half their life, rounded up (CR 107.1a)"
+cr: ["107.1a", "119.3"]
+verifies: [Virtus the Veiled]
+players:
+  - battlefield: [Virtus the Veiled]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Virtus the Veiled attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 9 }

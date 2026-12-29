@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Minion Missile: discard a card as the additional cost; destroy target creature and 2 damage to its controller (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [Minion Missile]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Minion Missile, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Minion Missile"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: [Island, Minion Missile] }
+  life: { P2: 18 }

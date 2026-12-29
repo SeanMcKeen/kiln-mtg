@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Radioactive Man: combat damage to a player makes them lose half their life, rounded up (CR 107.1a)"
+cr: ["107.1a", "119.3"]
+verifies: [Radioactive Man]
+players:
+  - battlefield: [Radioactive Man]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Radioactive Man attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 8 }

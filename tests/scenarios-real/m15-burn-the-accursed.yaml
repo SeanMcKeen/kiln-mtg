@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Burn the Accursed: 5 damage to target creature and 2 to its controller; if it would die, exile it (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [Burn the Accursed]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain, Mountain]
+    hand: [Burn the Accursed]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Burn the Accursed"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant], P2.graveyard: [] }
+  life: { P2: 18 }

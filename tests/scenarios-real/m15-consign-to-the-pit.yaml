@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Consign to the Pit: destroy target creature and 2 damage to that creature's controller (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [Consign to the Pit]
+players:
+  - battlefield: [Swamp, Swamp, Swamp, Swamp, Swamp, Swamp]
+    hand: [Consign to the Pit]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Consign to the Pit"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Swamp, Swamp, Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }
+  life: { P2: 18 }

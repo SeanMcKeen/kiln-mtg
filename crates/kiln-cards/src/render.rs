@@ -159,7 +159,12 @@ pub fn canonical(text: &str) -> Vec<String> {
     if let Some(i) = lower.find(" damage to target creature and ") {
         let rest = &lower[i + " damage to target creature and ".len()..];
         let digits = rest.chars().take_while(char::is_ascii_digit).count();
-        if digits > 0 && rest[digits..].starts_with(" damage to target ") {
+        // Chandra's Outrage: "… and 2 damage to that creature's controller".
+        if digits > 0
+            && (rest[digits..].starts_with(" damage to target ")
+                || rest[digits..].starts_with(" damage to that creature's controller")
+                || rest[digits..].starts_with(" damage to its controller"))
+        {
             lower = format!("{} damage to target creature. ~ deals {rest}", &lower[..i]);
         }
     }
@@ -288,6 +293,10 @@ pub fn canonical(text: &str) -> Vec<String> {
         (" that artifact's controller", " its controller"),
         (" that enchantment's controller", " its controller"),
         (" that permanent's controller", " its controller"),
+        (
+            " damage to that creature's controller",
+            " damage to its controller",
+        ),
         (
             " counter from it at end of combat",
             " counter from ~ at end of combat",
@@ -5660,6 +5669,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 }
                 _ => format!("{s} {} {} life", verb(&s, "gain"), qty(amount)),
             }
+        }
+        // "you lose half your life, rounded up" (Infernal Contract).
+        Effect::LoseLife {
+            who,
+            amount: Quantity::Expr(QuantityExpr::HalfRoundedUp(inner)),
+        } if **inner == Quantity::Expr(QuantityExpr::LifeOf(who.clone())) => {
+            let s = player(who, t);
+            let whose = if s == "you" { "your" } else { "their" };
+            format!("{s} {} half {whose} life, rounded up", verb(&s, "lose"))
         }
         Effect::LoseLife { who, amount } => {
             let s = player(who, t);

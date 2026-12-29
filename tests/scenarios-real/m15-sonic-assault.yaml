@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sonic Assault: tap target creature and 2 damage to that creature's controller (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [Sonic Assault]
+players:
+  - battlefield: [Island, Mountain, Mountain]
+    hand: [Sonic Assault]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sonic Assault"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Mountain, Mountain"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }
+  life: { P2: 18 }

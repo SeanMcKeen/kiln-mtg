@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Havoc Festival: at the beginning of each player's upkeep, that player loses half their life, rounded up (CR 107.1a, 503.1a)"
+cr: ["107.1a", "503.1a", "119.7"]
+verifies: [Havoc Festival]
+players:
+  - battlefield: [Havoc Festival]
+    life: 15
+  - {}
+turn: { number: 2, active: P1, step: untap }
+script:
+  - pass_all
+expect:
+  life: { P1: 7 }

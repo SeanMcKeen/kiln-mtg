@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "First Volley: 1 damage to target creature and 1 to that creature's controller (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: [First Volley]
+players:
+  - battlefield: [Mountain, Mountain]
+    hand: [First Volley]
+  - battlefield: [Llanowar Elves]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast First Volley"
+  - choose: "Target Llanowar Elves (P2)"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Llanowar Elves] }
+  life: { P2: 19 }

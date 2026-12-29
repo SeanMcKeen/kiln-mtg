@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Chandra's Outrage: 4 damage to target creature and 2 to that creature's controller (CR 608.2h)"
+cr: ["608.2h", "120.3"]
+verifies: ["Chandra's Outrage"]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Chandra's Outrage]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chandra's Outrage"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }
+  life: { P2: 18 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ebonblade Reaper: attacking costs you half your life; its combat damage costs the player half theirs (CR 107.1a)"
+cr: ["107.1a", "119.3"]
+verifies: [Ebonblade Reaper]
+players:
+  - battlefield: [Ebonblade Reaper]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Ebonblade Reaper attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 10, P2: 9 }

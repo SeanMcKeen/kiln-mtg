@@ -9218,6 +9218,19 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 amount: amount.clone(),
             });
         }
+        // "destroy target creature. ~ deals 2 damage to that creature's
+        // controller" (Consign to the Pit): the target's controller.
+        if !ctx.trigger
+            && let Some(last) = ctx.targets.len().checked_sub(1)
+            && c.lit("that creature's controller")
+        {
+            return Some(Effect::DealDamage {
+                to: Recipient::Player(PlayerRef::ControllerOf(ObjectRef::Target(
+                    u8::try_from(last).ok()?,
+                ))),
+                amount: amount.clone(),
+            });
+        }
         let t = target(c, ctx)?;
         let first = Effect::DealDamage {
             to: Recipient::Target(t),
@@ -9231,6 +9244,18 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
             && more.lit(" damage to ")
         {
             let mark = ctx.targets.len();
+            // "~ deals 4 damage to target creature and 2 damage to that
+            // creature's controller" (Chandra's Outrage).
+            if more.lit("that creature's controller") {
+                *c = more;
+                return Some(Effect::Seq(vec![
+                    first,
+                    Effect::DealDamage {
+                        to: Recipient::Player(PlayerRef::ControllerOf(ObjectRef::Target(t))),
+                        amount: Quantity::Fixed(m),
+                    },
+                ]));
+            }
             // "~ deals 2 damage to any target and 1 damage to any other
             // target" (Arc Trail): a second target, not the first one
             // (CR 115.3).
@@ -11543,6 +11568,17 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
                 amount,
             })
         } else if probe.lit(" loses ") || probe.lit(" lose ") {
+            // "you lose half your life, rounded up" (Infernal Contract;
+            // CR 107.1a).
+            if probe.lit("half your life, rounded up") || probe.lit("half their life, rounded up") {
+                *c = probe;
+                return Some(Effect::LoseLife {
+                    who: who.clone(),
+                    amount: Quantity::Expr(QuantityExpr::HalfRoundedUp(Box::new(Quantity::Expr(
+                        QuantityExpr::LifeOf(who.clone()),
+                    )))),
+                });
+            }
             // "target opponent loses that much life" (Vito): the life the
             // trigger's event gained or lost.
             let amount = if probe.lit("that much") {

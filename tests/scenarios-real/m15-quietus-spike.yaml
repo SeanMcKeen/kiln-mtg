@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Quietus Spike: equipped creature dealing combat damage to a player makes them lose half their life (CR 107.1a, 702.6a)"
+cr: ["107.1a", "702.6a"]
+verifies: [Quietus Spike]
+players:
+  - battlefield: [Quietus Spike, Grizzly Bears, Mountain, Mountain, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Quietus Spike ability 4"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 9 }
