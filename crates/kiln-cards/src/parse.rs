@@ -3765,6 +3765,20 @@ fn cost_list(s: &str) -> Option<Vec<CostPart>> {
                 filter: f,
                 amount: n,
             }
+        } else if c.s.starts_with("remove x ") || c.s.starts_with("remove any number of ") {
+            // "remove x storage counters from ~" (CR 107.3a, 118.3).
+            let any_number = c.lit("remove any number of ");
+            if !any_number {
+                c.lit("remove x ");
+            }
+            let counter = counter_kind(&mut c)?;
+            if !c.lit(" counters from ~") {
+                return None;
+            }
+            CostPart::RemoveXCounters {
+                counter,
+                any_number,
+            }
         } else if c.lit("remove ") {
             // "remove a depletion counter from ~" (CR 118.3).
             let n = u32::try_from(c.number()?).ok()?;
@@ -3955,6 +3969,19 @@ fn mana_spec(c: &mut Cur) -> Option<ManaSpec> {
     }
     if c.lit("x mana of any one color") {
         return Some(ManaSpec::AnyOneColor(Quantity::Expr(QuantityExpr::X)));
+    }
+    // "add x mana in any combination of {w} and/or {u}" (Calciform Pools).
+    let mut probe = *c;
+    if probe.lit("x mana in any combination of ")
+        && let Some(a) = probe.mana()
+        && (probe.lit(" and/or ") || probe.lit(", and/or "))
+        && let Some(b) = probe.mana()
+    {
+        *c = probe;
+        return Some(ManaSpec::OneOfTimes {
+            options: vec![a, b],
+            times: Quantity::Expr(QuantityExpr::X),
+        });
     }
     let save = *c;
     if let Some(n) = c.number() {
@@ -16661,6 +16688,13 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     // Domain (CR 207.2c).
     if c.lit("basic land type among lands you control") {
         return Some(QuantityExpr::Domain);
+    }
+    // "for each storage counter removed this way": the X the ability's
+    // "remove x storage counters" cost announced (CR 107.3a).
+    for k in ["storage", "charge"] {
+        if c.lit(&format!("{k} counter removed this way")) {
+            return Some(QuantityExpr::X);
+        }
     }
     // "for each card in your graveyard" (Countervailing Winds).
     if c.lit("card in your graveyard") {

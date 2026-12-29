@@ -293,6 +293,20 @@ pub fn canonical(text: &str) -> Vec<String> {
             " counter from ~ at end of combat",
         ),
         ("its controller adds an additional ", "that player adds "),
+        // "add {w} for each storage counter removed this way" (Fountain of
+        // Cho): the X its cost removed.
+        (" {w} for each storage counter removed this way", " x {w}"),
+        (" {w} for each charge counter removed this way", " x {w}"),
+        (" {u} for each storage counter removed this way", " x {u}"),
+        (" {u} for each charge counter removed this way", " x {u}"),
+        (" {b} for each storage counter removed this way", " x {b}"),
+        (" {b} for each charge counter removed this way", " x {b}"),
+        (" {r} for each storage counter removed this way", " x {r}"),
+        (" {r} for each charge counter removed this way", " x {r}"),
+        (" {g} for each storage counter removed this way", " x {g}"),
+        (" {g} for each charge counter removed this way", " x {g}"),
+        (" {c} for each storage counter removed this way", " x {c}"),
+        (" {c} for each charge counter removed this way", " x {c}"),
         (", they lose ", ", that player loses "),
         (", they get ", ", that player gets "),
         (", they draw ", ", that player draws "),
@@ -1958,6 +1972,14 @@ fn costs(c: &[CostPart]) -> String {
                 qty(&Quantity::Fixed(i64::from(*amount))),
                 if *amount == 1 { "counter" } else { "counters" },
                 filter_phrase(filter, true)
+            ),
+            CostPart::RemoveXCounters {
+                counter,
+                any_number,
+            } => format!(
+                "remove {} {} counters from ~",
+                if *any_number { "any number of" } else { "x" },
+                counter_word(counter)
             ),
             CostPart::RemoveCounters { counter, amount } => format!(
                 "remove {} {} {} from ~",
@@ -6928,6 +6950,18 @@ fn mana_phrase(m: &ManaSpec) -> String {
             .map(|o| format!("x {}", o.to_lowercase()))
             .collect::<Vec<_>>()
             .join(" or "),
+        ManaSpec::Times {
+            mana,
+            times: Quantity::Expr(QuantityExpr::X),
+        } => format!("x {}", mana.to_lowercase()),
+        ManaSpec::OneOfTimes {
+            options,
+            times: Quantity::Expr(QuantityExpr::X),
+        } if options.len() == 2 => format!(
+            "x mana in any combination of {} and/or {}",
+            options[0].to_lowercase(),
+            options[1].to_lowercase()
+        ),
         ManaSpec::OneOfTimes {
             options,
             times: Quantity::Fixed(n),

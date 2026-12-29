@@ -9754,6 +9754,10 @@ impl Game {
             CostPart::RemoveCounters { counter, amount } => {
                 self.counters_on(ctx.source, *counter) >= *amount
             }
+            // CR 107.3a, 118.3: X can't exceed the counters it has.
+            CostPart::RemoveXCounters { counter, .. } => {
+                self.counters_on(ctx.source, *counter) >= ctx.x
+            }
             CostPart::RemoveCountersAmong { filter, amount } => {
                 let mine = self.own_permanents(ctx, who, filter);
                 self.counters
@@ -10064,6 +10068,11 @@ impl Game {
             }
             CostPart::RemoveCounters { counter, amount } => {
                 self.remove_counters(t.ctx.source, counter, amount);
+                Flow::Continue
+            }
+            CostPart::RemoveXCounters { counter, .. } => {
+                let x = t.ctx.x;
+                self.remove_counters(t.ctx.source, counter, x);
                 Flow::Continue
             }
             CostPart::RemoveCountersAmong { filter, amount } => {

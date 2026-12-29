@@ -4214,6 +4214,16 @@ pub enum CostPart {
         counter: CounterKind,
         amount: u32,
     },
+    /// "Remove X storage counters from ~" / "remove any number of storage
+    /// counters from ~" (Calciform Pools, Fountain of Cho): X is announced
+    /// with the ability and can't exceed the counters on it (CR 107.3a,
+    /// 602.2b, 118.3).
+    RemoveXCounters {
+        counter: CounterKind,
+        /// Written "any number of" rather than "X".
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        any_number: bool,
+    },
     /// "Remove three counters from among creatures you control" (Tayam;
     /// CR 118.3): any kinds, from any of them, one at a time.
     RemoveCountersAmong {

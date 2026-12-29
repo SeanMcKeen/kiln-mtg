@@ -1130,6 +1130,19 @@ impl CardDef {
                     }
                 }
                 Ability::Activated(x) if is_mana_ability(x) => {
+                    // "{T}, remove x storage counters from ~: add x mana …"
+                    // (Calciform Pools): X has to be announced when the mana
+                    // ability is activated (CR 602.2b, 605.3a), which mana
+                    // activation doesn't do yet.
+                    if x.cost
+                        .iter()
+                        .any(|c| matches!(c, CostPart::RemoveXCounters { .. }))
+                    {
+                        return Err(unsupported(
+                            "mana ability with an X cost (X isn't announced for mana abilities yet)"
+                                .into(),
+                        ));
+                    }
                     let bags = expand_bags(&ability_mana_output(&x.effect).map_err(unsupported)?);
                     // {T}, or {T} and a fixed amount of life.
                     let life = match x.cost.as_slice() {

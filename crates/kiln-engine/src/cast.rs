@@ -639,6 +639,7 @@ fn cost_uses_x(parts: &[CostPart]) -> bool {
             p,
             CostPart::PayLife(Quantity::Expr(QuantityExpr::X))
                 | CostPart::LoyaltyX
+                | CostPart::RemoveXCounters { .. }
                 | CostPart::Discard(DiscardSpec::Chosen {
                     count: Quantity::Expr(QuantityExpr::X),
                     ..

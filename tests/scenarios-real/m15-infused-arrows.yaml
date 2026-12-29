@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Infused Arrows: {T}, remove X charge counters: target creature gets -X/-X (CR 107.3a)"
+cr: ["107.3a", "602.2b", "118.3"]
+verifies: [Infused Arrows]
+players:
+  - battlefield: [{ card: Infused Arrows, counters: { charge: 2 } }]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Infused Arrows ability 2"
+  - choose: "Choose 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }

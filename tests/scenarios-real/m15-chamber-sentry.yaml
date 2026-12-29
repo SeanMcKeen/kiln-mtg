@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Chamber Sentry: {X}, {T}, remove X +1/+1 counters: X damage to any target (CR 107.3a)"
+cr: ["107.3a", "602.2b", "118.3"]
+verifies: [Chamber Sentry]
+players:
+  - battlefield: [{ card: Chamber Sentry, counters: { "+1/+1": 3 } }, Plains, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chamber Sentry ability 2"
+  - choose: "Choose 2"
+  - choose: "Target P2"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  life: { P2: 18 }
+  pt: { Chamber Sentry: [1, 1] }

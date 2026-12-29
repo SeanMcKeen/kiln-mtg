@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Skullmane Baku: {1}, {T}, remove X ki counters: target creature gets -X/-X (CR 107.3a)"
+cr: ["107.3a", "602.2b", "118.3"]
+verifies: [Skullmane Baku]
+players:
+  - battlefield: [{ card: Skullmane Baku, counters: { ki: 2 } }, Plains]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Skullmane Baku ability 2"
+  - choose: "Choose 2"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Plains"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears] }
