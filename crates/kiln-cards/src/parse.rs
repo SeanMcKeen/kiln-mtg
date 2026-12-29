@@ -2042,6 +2042,20 @@ pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
             ]));
         }
     }
+    // "enchanted creature gets +2/+2 and is goaded" (Coercive Impetus; CR
+    // 701.15b): the pump and a goad from the Aura's controller.
+    if let Some(head) = line.trim_end_matches('.').strip_suffix(" and is goaded")
+        && head.starts_with("enchanted creature ")
+        && let Some(first) = static_line(head)
+    {
+        return Some(LineIr::Abilities(vec![
+            first,
+            Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(RuleMod::GoadsEnchanted),
+                condition: None,
+            }),
+        ]));
+    }
     if line.trim_end_matches('.') == "~ can't attack or block" {
         return Some(LineIr::Abilities(vec![
             Ability::Keyword(Keyword::CantAttack),

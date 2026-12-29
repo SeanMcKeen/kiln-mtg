@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Redemption Arc: it has indestructible and must attack a player other than you (CR 701.15b)"
+cr: ["701.15b", "508.1d", "303.4a"]
+verifies: [Redemption Arc]
+players:
+  - battlefield: [Plains, Plains, Plains]
+    hand: [Redemption Arc]
+    library: [Island, Island, Island, Island]
+  - battlefield: [Hill Giant]
+    library: [Island, Island, Island, Island]
+  - library: [Island, Island, Island, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Redemption Arc"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_attacker, options: ["Hill Giant attacks P3"] } }
+expect:
+  zones: { P2.battlefield: [Hill Giant] }

@@ -809,6 +809,11 @@ pub fn render_abilities(abilities: &[Ability]) -> String {
             let rest = rest.to_owned();
             lines[i - 1] = format!("{}, and {rest}", lines[i - 1]);
             lines.remove(i);
+        } else if let Some(rest) = lines[i].strip_prefix('\u{2}') {
+            // "enchanted creature gets +2/+2 and is goaded".
+            let rest = rest.to_owned();
+            lines[i - 1] = format!("{} and {rest}", lines[i - 1]);
+            lines.remove(i);
         } else {
             i += 1;
         }
@@ -8414,6 +8419,8 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::CantBlockPowerAtMost(n)) => {
             format!("~ can't block creatures with power {n} or less")
         }
+        // Merged onto the line before it by `render_abilities`.
+        StaticEffect::Rule(RuleMod::GoadsEnchanted) => "\u{2}is goaded".into(),
         // Merged onto the line before it by `render_abilities` (Arrest).
         StaticEffect::CantActivate {
             who: PlayerRel::Any,

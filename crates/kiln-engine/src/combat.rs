@@ -125,12 +125,27 @@ impl Game {
                         )
                 });
             // CR 701.15b: a goaded creature attacks each combat if able.
-            let goaders: SmallVec<[PlayerId; 4]> = self
+            let mut goaders: SmallVec<[PlayerId; 4]> = self
                 .goaded
                 .iter()
                 .filter(|(id, _)| *id == creature)
                 .map(|x| x.1)
                 .collect();
+            // "enchanted creature … is goaded": by the Aura's controller
+            // (CR 701.15b); goaded again by the same player adds nothing
+            // (CR 701.15d).
+            if self.pool.has_rule_statics() {
+                for (source, controller, e) in self.active_rule_statics() {
+                    if matches!(
+                        e,
+                        kiln_cards::ir::StaticEffect::Rule(kiln_cards::ir::RuleMod::GoadsEnchanted)
+                    ) && self.attached_to(source) == Some(crate::state::Target::Object(creature))
+                        && !goaders.contains(&controller)
+                    {
+                        goaders.push(controller);
+                    }
+                }
+            }
             let must = must
                 || self
                     .keywords(creature)

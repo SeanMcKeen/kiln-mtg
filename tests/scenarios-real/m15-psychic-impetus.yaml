@@ -1,0 +1,30 @@
+scenario: kiln-scenario/1
+name: "Psychic Impetus: it gets +2/+2 and must attack a player other than you (CR 701.15b)"
+cr: ["701.15b", "508.1d", "303.4a"]
+verifies: [Psychic Impetus]
+players:
+  - battlefield: [Island, Island, Island]
+    hand: [Psychic Impetus]
+    library: [Island, Island, Island, Island]
+  - battlefield: [Hill Giant]
+    library: [Island, Island, Island, Island]
+  - library: [Island, Island, Island, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Psychic Impetus"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_attacker, options: ["Hill Giant attacks P3"] } }
+expect:
+  pt: { Hill Giant: [5, 5] }

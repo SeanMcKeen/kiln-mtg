@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Redemption Arc: {1}{W}: exile enchanted creature (CR 303.4a)"
+cr: ["701.15b", "508.1d", "303.4a"]
+verifies: [Redemption Arc]
+players:
+  - battlefield: [Plains, Plains, Plains, Plains, Plains]
+    hand: [Redemption Arc]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Redemption Arc"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - choose: "Activate Redemption Arc ability 4"
+  - choose: "Pay with Plains, Plains"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant], P1.graveyard: [Redemption Arc] }

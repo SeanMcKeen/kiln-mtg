@@ -1230,6 +1230,10 @@ pub enum RuleMod {
     OpponentsSorceryTiming,
     /// "[This creature] attacks each combat if able" (CR 508.1d).
     AttacksEachCombat,
+    /// "Enchanted creature … is goaded" (Impetus Auras; CR 701.15b): the
+    /// creature this is attached to is goaded by this permanent's
+    /// controller for as long as it's attached.
+    GoadsEnchanted,
     /// "[This creature] blocks each combat if able" (CR 509.1c).
     BlocksEachCombat,
     /// "[This creature] must be blocked if able" (CR 509.1c).

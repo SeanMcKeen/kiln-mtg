@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Parasitic Impetus: it gets +2/+2 and must attack a player other than you; when it attacks its controller loses 2 life and you gain 2 (CR 701.15b)"
+cr: ["701.15b", "508.1d", "303.4a"]
+verifies: [Parasitic Impetus]
+players:
+  - battlefield: [Swamp, Swamp, Swamp]
+    hand: [Parasitic Impetus]
+    library: [Island, Island, Island, Island]
+  - battlefield: [Hill Giant]
+    library: [Island, Island, Island, Island]
+  - library: [Island, Island, Island, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Parasitic Impetus"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Swamp, Swamp"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_attacker, options: ["Hill Giant attacks P3"] } }
+  - { player: P2, choose: "Hill Giant attacks P3" }
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }
+  pt: { Hill Giant: [5, 5] }

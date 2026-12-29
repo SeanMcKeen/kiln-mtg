@@ -1,0 +1,33 @@
+scenario: kiln-scenario/1
+name: "Shiny Impetus: it gets +2/+2 and must attack a player other than you; when it attacks you create a Treasure (CR 701.15b)"
+cr: ["701.15b", "508.1d", "303.4a"]
+verifies: [Shiny Impetus]
+players:
+  - battlefield: [Mountain, Mountain, Mountain]
+    hand: [Shiny Impetus]
+    library: [Island, Island, Island, Island]
+  - battlefield: [Hill Giant]
+    library: [Island, Island, Island, Island]
+  - library: [Island, Island, Island, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shiny Impetus"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P2, kind: declare_attacker, options: ["Hill Giant attacks P3"] } }
+  - { player: P2, choose: "Hill Giant attacks P3" }
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Mountain, Mountain, Mountain, Shiny Impetus, Treasure] }
+  pt: { Hill Giant: [5, 5] }
