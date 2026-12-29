@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wall Off: costs {1} less per creature your opponents control; create a 0/4 Wall with defender and gain 4 life (CR 601.2f)"
+cr: ["601.2f", "111.1"]
+verifies: [Wall Off]
+players:
+  - hand: [Wall Off]
+    battlefield: [Plains, Test Wastes]
+  - battlefield: [Hill Giant, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wall Off"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Wall Token] }
+  life: { P1: 24 }

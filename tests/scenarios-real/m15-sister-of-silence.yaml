@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Sister of Silence: flash; when it enters, counter target instant spell (CR 701.6a)"
+cr: ["701.6a", "702.8a"]
+verifies: [Sister of Silence]
+players:
+  - hand: [Sister of Silence]
+    battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Lightning Bolt" }
+  - { player: P2, choose: "Target P1" }
+  - { player: P2, choose: "Pay with Mountain" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Sister of Silence"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Lightning Bolt"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Lightning Bolt] }
+  life: { P1: 20 }

@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Purraj of Urborg: whenever a player casts a black spell, you may pay {B}; if you do, a +1/+1 counter on it (CR 603.2)"
+cr: ["603.2"]
+verifies: [Purraj of Urborg]
+players:
+  - hand: [Typhoid Rats]
+    battlefield: [Purraj of Urborg, Swamp, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Typhoid Rats"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Swamp"
+expect:
+  counters: { Purraj of Urborg: { "+1/+1": 1 } }

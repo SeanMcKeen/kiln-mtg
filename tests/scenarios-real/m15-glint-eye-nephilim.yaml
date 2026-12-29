@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Glint-Eye Nephilim: combat damage to a player draws that many cards (CR 510.3)"
+cr: ["510.3", "121.1"]
+verifies: [Glint-Eye Nephilim]
+players:
+  - battlefield: [Glint-Eye Nephilim]
+    library: [Hill Giant, Storm Crow, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Glint-Eye Nephilim attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant, Storm Crow], P1.library: [Grizzly Bears] }

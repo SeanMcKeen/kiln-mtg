@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Carefree Swinemaster: whenever it attacks, you may pay {1}{G}; if you do, create a 2/2 Boar tapped and attacking (CR 508.4)"
+cr: ["508.4", "603.2"]
+verifies: [Carefree Swinemaster]
+players:
+  - battlefield: [Carefree Swinemaster, Forest, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Carefree Swinemaster attacks P2"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

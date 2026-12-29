@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crested Sunmare: at the beginning of each end step, if you gained life this turn, create a 5/5 Horse (CR 603.4)"
+cr: ["603.4"]
+verifies: [Crested Sunmare]
+players:
+  - battlefield: [Crested Sunmare, Rejuvenation Chamber]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Activate Rejuvenation Chamber ability 2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Crested Sunmare, Rejuvenation Chamber, Horse Token] }

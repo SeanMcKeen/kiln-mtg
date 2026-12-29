@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Tombstone, Career Criminal: when it enters, return target Villain card from your graveyard to your hand (CR 603.6a)"
+cr: ["603.6a"]
+verifies: ["Tombstone, Career Criminal"]
+players:
+  - hand: ["Tombstone, Career Criminal"]
+    battlefield: [Swamp, Test Wastes, Test Wastes]
+    graveyard: ["Atlas, Sizable Stooge"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Tombstone, Career Criminal"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Atlas, Sizable Stooge"
+  - pass_all
+expect:
+  zones: { P1.hand: ["Atlas, Sizable Stooge"] }

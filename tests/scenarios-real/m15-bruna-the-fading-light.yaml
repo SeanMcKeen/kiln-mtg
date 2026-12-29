@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Bruna, the Fading Light: when you cast it, you may return target Angel or Human creature card from your graveyard to the battlefield (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Bruna, the Fading Light"]
+players:
+  - hand: ["Bruna, the Fading Light"]
+    battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Combat Medic]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bruna, the Fading Light"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - choose: "Target Combat Medic"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Combat Medic] }

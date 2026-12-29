@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "False Floor: creatures enter tapped (CR 614.1c)"
+cr: ["614.1c"]
+verifies: [False Floor]
+players:
+  - hand: [Grizzly Bears]
+    battlefield: [False Floor, Forest, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }

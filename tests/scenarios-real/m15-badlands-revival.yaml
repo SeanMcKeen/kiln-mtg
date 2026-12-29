@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Badlands Revival: return up to one creature card to the battlefield and up to one permanent card to your hand (CR 115.1)"
+cr: ["115.1", "400.7"]
+verifies: [Badlands Revival]
+players:
+  - hand: [Badlands Revival]
+    battlefield: [Swamp, Forest, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Hill Giant, Ornithopter]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Badlands Revival"
+  - choose: "Target Hill Giant"
+  - choose: "Target Ornithopter"
+  - choose: "Pay with Swamp, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Forest, Test Wastes, Test Wastes, Test Wastes, Hill Giant], P1.hand: [Ornithopter] }

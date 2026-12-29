@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Aethershield Artificer: at the beginning of combat on your turn, target artifact creature gets +2/+2 and indestructible (CR 603.2)"
+cr: ["603.2"]
+verifies: [Aethershield Artificer]
+players:
+  - battlefield: [Aethershield Artificer, Ornithopter]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: "Target Ornithopter (P1)"
+  - pass_all
+expect:
+  pt: { Ornithopter: [2, 4] }

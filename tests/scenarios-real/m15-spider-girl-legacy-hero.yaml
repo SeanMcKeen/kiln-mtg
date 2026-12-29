@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Spider-Girl, Legacy Hero: when it leaves the battlefield, create a 1/1 Human Citizen (CR 603.6c)"
+cr: ["603.6c", "603.10a"]
+verifies: ["Spider-Girl, Legacy Hero"]
+players:
+  - hand: [Doom Blade]
+    battlefield: ["Spider-Girl, Legacy Hero", Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Spider-Girl, Legacy Hero (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Test Wastes, Human Citizen Token] }

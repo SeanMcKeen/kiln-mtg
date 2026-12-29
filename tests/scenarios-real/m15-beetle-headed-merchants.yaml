@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Beetle-Headed Merchants: whenever it attacks, you may sacrifice another creature; if you do, draw and a +1/+1 counter (CR 603.2)"
+cr: ["603.2"]
+verifies: [Beetle-Headed Merchants]
+players:
+  - battlefield: [Beetle-Headed Merchants, Grizzly Bears]
+    library: [Hill Giant]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Beetle-Headed Merchants attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.graveyard: [Grizzly Bears], P1.hand: [Hill Giant] }
+  counters: { Beetle-Headed Merchants: { "+1/+1": 1 } }

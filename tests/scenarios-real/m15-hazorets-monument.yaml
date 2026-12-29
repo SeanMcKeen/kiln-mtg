@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Hazoret's Monument: red creature spells cost {1} less; casting a creature lets you discard a card to draw a card (CR 601.2f)"
+cr: ["601.2f", "603.2"]
+verifies: ["Hazoret's Monument"]
+players:
+  - hand: [Hill Giant, Storm Crow]
+    battlefield: ["Hazoret's Monument", Mountain, Test Wastes, Test Wastes]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Hill Giant"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Storm Crow] }

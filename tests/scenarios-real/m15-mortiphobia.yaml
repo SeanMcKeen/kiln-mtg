@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Mortiphobia: {1}{B}, sacrifice it: exile target card from a graveyard (CR 602.2)"
+cr: ["602.2", "406.2"]
+verifies: [Mortiphobia]
+players:
+  - battlefield: [Mortiphobia, Swamp, Test Wastes]
+  - graveyard: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Mortiphobia ability 2"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant], P1.graveyard: [Mortiphobia] }

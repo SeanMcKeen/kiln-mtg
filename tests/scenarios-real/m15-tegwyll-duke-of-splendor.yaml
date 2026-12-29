@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Tegwyll, Duke of Splendor: other Faeries you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: ["Tegwyll, Duke of Splendor"]
+players:
+  - battlefield: ["Tegwyll, Duke of Splendor", Willow Faerie, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Willow Faerie: [2, 3], Grizzly Bears: [2, 2], "Tegwyll, Duke of Splendor": [2, 3] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Stinging Cave Crawler: descend 4: whenever it attacks with four or more permanent cards in your graveyard, draw and lose 1 (CR 603.4)"
+cr: ["603.4", "700.2"]
+verifies: [Stinging Cave Crawler]
+players:
+  - battlefield: [Stinging Cave Crawler]
+    graveyard: [Forest, Forest, Hill Giant, Grizzly Bears]
+    library: [Storm Crow]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Stinging Cave Crawler attacks P2"
+  - pass_all
+expect:
+  zones: { P1.hand: [Storm Crow] }
+  life: { P1: 19 }

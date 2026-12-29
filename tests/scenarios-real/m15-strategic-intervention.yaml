@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Strategic Intervention: a creature attacking alone gets +1/+1; tap up to one target creature defending player controls (CR 506.5)"
+cr: ["506.5", "701.26a"]
+verifies: [Strategic Intervention]
+players:
+  - battlefield: [Strategic Intervention, Grizzly Bears]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3] }
+  tapped: { Hill Giant: true }

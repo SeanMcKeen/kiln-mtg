@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Rattleblaze Scarecrow: has haste as long as you control a red creature (CR 702.10b)"
+cr: ["702.10b", "302.6"]
+verifies: [Rattleblaze Scarecrow]
+players:
+  - battlefield: [{ card: Rattleblaze Scarecrow, sick: true }, Raging Goblin]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+expect:
+  decision: { player: P1, options_include: ["Rattleblaze Scarecrow attacks P2"] }

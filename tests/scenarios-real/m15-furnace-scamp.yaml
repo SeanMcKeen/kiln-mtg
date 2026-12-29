@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Furnace Scamp: combat damage to a player, you may sacrifice it; if you do, 3 damage to that player (CR 510.3)"
+cr: ["510.3", "120.3"]
+verifies: [Furnace Scamp]
+players:
+  - battlefield: [Furnace Scamp]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Furnace Scamp attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P2: 16 }
+  zones: { P1.graveyard: [Furnace Scamp] }

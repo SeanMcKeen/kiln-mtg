@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Magma Sliver: all Slivers have \"{T}: target Sliver gets +X/+0, X the number of Slivers\" (CR 611.2c)"
+cr: ["611.2c", "602.2"]
+verifies: [Magma Sliver]
+players:
+  - battlefield: [Magma Sliver]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Magma Sliver ability 2"
+  - choose: "Target Magma Sliver (P1)"
+  - pass_all
+expect:
+  pt: { Magma Sliver: [4, 3] }

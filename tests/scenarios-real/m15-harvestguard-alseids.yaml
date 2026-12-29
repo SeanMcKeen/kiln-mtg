@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Harvestguard Alseids: constellation: prevent all damage to target creature this turn; the Bears survive Lightning Bolt (CR 615.1)"
+cr: ["615.1", "603.6a"]
+verifies: [Harvestguard Alseids]
+players:
+  - hand: [Harvestguard Alseids, Lightning Bolt]
+    battlefield: [Grizzly Bears, Plains, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Harvestguard Alseids"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Lightning Bolt], P1.battlefield: [Grizzly Bears, Plains, Mountain, Test Wastes, Test Wastes, Harvestguard Alseids] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Long Road Home: exile target creature; at the next end step, return it with a +1/+1 counter (CR 603.7a)"
+cr: ["603.7a", "122.6"]
+verifies: [Long Road Home]
+players:
+  - hand: ["Long Road Home"]
+    battlefield: [Grizzly Bears, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Long Road Home"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

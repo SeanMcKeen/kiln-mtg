@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Plumecreed Mentor: whenever it or another flyer enters, a +1/+1 counter on target creature without flying (CR 603.6a)"
+cr: ["603.6a"]
+verifies: [Plumecreed Mentor]
+players:
+  - hand: [Plumecreed Mentor]
+    battlefield: [Grizzly Bears, Plains, Island, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Plumecreed Mentor"
+  - choose: "Pay with Plains, Island, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

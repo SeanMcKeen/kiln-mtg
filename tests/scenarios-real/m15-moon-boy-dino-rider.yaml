@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Moon-Boy, Dino Rider: whenever it attacks while you control a Dinosaur, it gets +1/+1 (CR 603.4)"
+cr: ["603.4"]
+verifies: ["Moon-Boy, Dino Rider"]
+players:
+  - battlefield: ["Moon-Boy, Dino Rider", Harnessed Snubhorn]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Moon-Boy, Dino Rider attacks P2"
+  - choose: "Harnessed Snubhorn doesn't attack"
+  - pass_all
+expect:
+  pt: { "Moon-Boy, Dino Rider": [3, 3] }

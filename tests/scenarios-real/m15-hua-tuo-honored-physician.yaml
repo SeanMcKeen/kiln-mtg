@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hua Tuo, Honored Physician: {T}: put target creature card from your graveyard on top of your library (CR 602.5b)"
+cr: ["602.5b", "401.1"]
+verifies: ["Hua Tuo, Honored Physician"]
+players:
+  - battlefield: ["Hua Tuo, Honored Physician"]
+    graveyard: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hua Tuo, Honored Physician ability 1"
+  - choose: "Target Hill Giant"
+  - pass_all
+expect:
+  zones: { P1.library: [Hill Giant, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes], P1.graveyard: [] }

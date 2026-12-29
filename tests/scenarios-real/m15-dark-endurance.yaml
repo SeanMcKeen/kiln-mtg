@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dark Endurance: target creature gets +2/+0 and indestructible (CR 611.2c)"
+cr: ["611.2c", "702.12b"]
+verifies: [Dark Endurance]
+players:
+  - hand: [Dark Endurance]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Dark Endurance"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 2] }

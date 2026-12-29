@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Nasty Little Rabbit: ferocious: at the beginning of combat, if you control power 4 or greater, a +1/+1 counter on it (CR 603.4)"
+cr: ["603.4"]
+verifies: [Nasty Little Rabbit]
+players:
+  - battlefield: [Nasty Little Rabbit, Bag End Porter]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  counters: { Nasty Little Rabbit: { "+1/+1": 1 } }

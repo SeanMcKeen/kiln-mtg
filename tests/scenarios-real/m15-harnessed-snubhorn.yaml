@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Harnessed Snubhorn: combat damage to a player returns target artifact or enchantment card from your graveyard to the battlefield (CR 510.3)"
+cr: ["510.3"]
+verifies: [Harnessed Snubhorn]
+players:
+  - battlefield: [Harnessed Snubhorn]
+    graveyard: [Ornithopter]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Harnessed Snubhorn attacks P2"
+  - pass_all
+  - pass_all
+  - choose: "Target Ornithopter"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Harnessed Snubhorn, Ornithopter] }

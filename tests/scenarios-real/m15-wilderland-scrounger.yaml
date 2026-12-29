@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Wilderland Scrounger: ferocious: whenever it attacks while you control power 4+, a +1/+1 counter on each creature you control (CR 603.4)"
+cr: ["603.4"]
+verifies: [Wilderland Scrounger]
+players:
+  - battlefield: [Wilderland Scrounger, Bag End Porter]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Wilderland Scrounger attacks P2"
+  - choose: "Bag End Porter doesn't attack"
+  - pass_all
+expect:
+  counters: { Wilderland Scrounger: { "+1/+1": 1 }, Bag End Porter: { "+1/+1": 1 } }

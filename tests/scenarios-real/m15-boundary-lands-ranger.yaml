@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Boundary Lands Ranger: at the beginning of combat, if you control power 4 or greater, you may discard a card to draw a card (CR 603.4)"
+cr: ["603.4"]
+verifies: [Boundary Lands Ranger]
+players:
+  - hand: [Storm Crow]
+    battlefield: [Boundary Lands Ranger, Bag End Porter]
+    library: [Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.graveyard: [Storm Crow] }

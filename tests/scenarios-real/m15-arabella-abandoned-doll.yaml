@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Arabella, Abandoned Doll: whenever it attacks, X damage to each opponent and you gain X, X creatures you control with power 2 or less (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Arabella, Abandoned Doll"]
+players:
+  - battlefield: ["Arabella, Abandoned Doll", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Arabella, Abandoned Doll attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+expect:
+  life: { P1: 22, P2: 18 }

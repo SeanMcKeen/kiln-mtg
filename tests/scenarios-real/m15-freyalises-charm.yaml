@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Freyalise's Charm: whenever an opponent casts a black spell, you may pay {G}{G}; if you do, draw a card (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Freyalise's Charm"]
+players:
+  - battlefield: ["Freyalise's Charm", Forest, Forest]
+    library: [Hill Giant]
+  - hand: [Typhoid Rats]
+    battlefield: [Swamp]
+turn: { number: 2, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Cast Typhoid Rats" }
+  - { player: P2, choose: "Pay with Swamp" }
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Forest, Forest"
+expect:
+  zones: { P1.hand: [Hill Giant] }

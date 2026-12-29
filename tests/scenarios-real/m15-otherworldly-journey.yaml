@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Otherworldly Journey: exile target creature; at the next end step, return it with a +1/+1 counter (CR 603.7a)"
+cr: ["603.7a", "122.6"]
+verifies: [Otherworldly Journey]
+players:
+  - hand: ["Otherworldly Journey"]
+    battlefield: [Grizzly Bears, Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Otherworldly Journey"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }
