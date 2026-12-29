@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Mayhem Patrol: whenever it attacks, target creature gets +1/+0 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Mayhem Patrol]
+players:
+  - battlefield: [Mayhem Patrol]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Mayhem Patrol attacks P2"
+  - choose: "Target Mayhem Patrol (P1)"
+  - pass_all
+expect:
+  pt: { Mayhem Patrol: [2, 2] }

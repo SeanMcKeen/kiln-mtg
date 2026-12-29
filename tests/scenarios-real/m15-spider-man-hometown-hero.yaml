@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Spider-Man, Hometown Hero: when it enters, target creature with power 2 or less can't be blocked (CR 509.1b)"
+cr: ["509.1b", "603.6a"]
+verifies: ["Spider-Man, Hometown Hero"]
+players:
+  - hand: ["Spider-Man, Hometown Hero"]
+    battlefield: [Grizzly Bears, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spider-Man, Hometown Hero"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }

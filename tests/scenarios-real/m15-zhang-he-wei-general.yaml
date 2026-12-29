@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Zhang He, Wei General: whenever it attacks, each other creature you control gets +1/+0 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: ["Zhang He, Wei General"]
+players:
+  - battlefield: ["Zhang He, Wei General", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Zhang He, Wei General attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 2] }

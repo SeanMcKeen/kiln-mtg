@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Skaab Goliath: as an additional cost, exile two creature cards from your graveyard (CR 601.2b)"
+cr: ["601.2b", "118.8"]
+verifies: [Skaab Goliath]
+players:
+  - hand: [Skaab Goliath]
+    battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Hill Giant, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Skaab Goliath"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant, Grizzly Bears] }
+  pt: { Skaab Goliath: [6, 9] }

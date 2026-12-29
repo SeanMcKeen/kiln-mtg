@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Shipwreck Moray: when it enters, you get four energy; pay {E}: +2/-2 (CR 107.14)"
+cr: ["107.14", "602.2"]
+verifies: [Shipwreck Moray]
+players:
+  - hand: [Shipwreck Moray]
+    battlefield: [Island, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Shipwreck Moray"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Activate Shipwreck Moray ability 2"
+  - pass_all
+expect:
+  pt: { Shipwreck Moray: [2, 3] }

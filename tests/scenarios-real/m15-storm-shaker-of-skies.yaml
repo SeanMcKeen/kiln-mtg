@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Storm, Shaker of Skies: when it enters, destroy up to one target creature with flying (CR 701.8a)"
+cr: ["701.8a", "603.6a"]
+verifies: ["Storm, Shaker of Skies"]
+players:
+  - hand: ["Storm, Shaker of Skies"]
+    battlefield: [Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Storm Crow]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Storm, Shaker of Skies"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Storm Crow (P2)"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Storm Crow] }

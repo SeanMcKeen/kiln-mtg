@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Nef-Crop Entangler: exert it as it attacks; when you do, it gets a bonus (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Nef-Crop Entangler]
+players:
+  - battlefield: [Nef-Crop Entangler]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Nef-Crop Entangler attacks P2"
+  - choose: "Exert Nef-Crop Entangler"
+  - pass_all
+expect:
+  pt: { Nef-Crop Entangler: [3, 3] }

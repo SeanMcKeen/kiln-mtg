@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Okiba-Gang Shinobi: combat damage to a player makes that player discard two cards (CR 701.9a)"
+cr: ["701.9a", "510.3"]
+verifies: [Okiba-Gang Shinobi]
+players:
+  - battlefield: [Okiba-Gang Shinobi]
+  - hand: [Island, Forest]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Okiba-Gang Shinobi attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Island, Forest] }

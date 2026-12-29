@@ -1,0 +1,12 @@
+scenario: kiln-scenario/1
+name: "Dictate of Karametra: whenever a player taps a land for mana, that player adds one more of that type (CR 605.4a)"
+cr: ["605.4a", "106.12a"]
+verifies: [Dictate of Karametra]
+players:
+  - battlefield: [Dictate of Karametra, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Tap Forest for {G}"
+expect:
+  pool: { P1: "{G}{G}" }

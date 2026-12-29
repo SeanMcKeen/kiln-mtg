@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Teleport: during the declare attackers step, target creature can't be blocked (CR 509.1b)"
+cr: ["509.1b", "601.3"]
+verifies: [Teleport]
+players:
+  - hand: [Teleport]
+    battlefield: [Grizzly Bears, Island, Island, Island]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Cast Teleport"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Island, Island"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  zones: { P1.graveyard: [Teleport] }

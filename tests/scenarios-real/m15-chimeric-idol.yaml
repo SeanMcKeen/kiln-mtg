@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Chimeric Idol: {0}: tap all lands you control; it becomes a 3/3 Turtle (CR 613.1d)"
+cr: ["613.1d", "602.2"]
+verifies: [Chimeric Idol]
+players:
+  - battlefield: [Chimeric Idol, Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Chimeric Idol ability 1"
+  - pass_all
+expect:
+  pt: { Chimeric Idol: [3, 3] }
+  tapped: { Forest: true }

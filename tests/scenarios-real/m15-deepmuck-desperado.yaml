@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Deepmuck Desperado: whenever you commit a crime, each opponent mills three cards (CR 700.13)"
+cr: ["700.13", "701.17a"]
+verifies: [Deepmuck Desperado]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Deepmuck Desperado, Mountain]
+  - library: [Hill Giant, Storm Crow, Memnite, Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant, Storm Crow, Memnite] }
+  life: { P2: 17 }

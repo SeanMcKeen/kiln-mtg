@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Treason of Isengard: put up to one target instant or sorcery card from your graveyard on top of your library; amass Orcs 2 (CR 701.47a)"
+cr: ["701.47a"]
+verifies: [Treason of Isengard]
+players:
+  - hand: [Treason of Isengard]
+    battlefield: [Island, Test Wastes, Test Wastes]
+    graveyard: [Lightning Bolt]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Treason of Isengard"
+  - choose: "Target Lightning Bolt"
+  - choose: "Pay with Island, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  library_top: { P1: [Lightning Bolt] }
+  zones: { P1.graveyard: [Treason of Isengard] }

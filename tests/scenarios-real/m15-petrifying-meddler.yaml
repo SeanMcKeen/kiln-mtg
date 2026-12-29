@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Petrifying Meddler: when you cast it, tap up to one target creature and put a stun counter on it (CR 122.1d)"
+cr: ["122.1d", "603.2"]
+verifies: [Petrifying Meddler]
+players:
+  - hand: [Petrifying Meddler]
+    battlefield: [Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Petrifying Meddler"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }
+  counters: { Hill Giant: { stun: 1 } }

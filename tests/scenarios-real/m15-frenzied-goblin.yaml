@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Frenzied Goblin: whenever it attacks, you may pay {R}; if you do, target creature can't block (CR 509.1b)"
+cr: ["509.1b", "603.2"]
+verifies: [Frenzied Goblin]
+players:
+  - battlefield: [Frenzied Goblin, Mountain]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Frenzied Goblin attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Mountain: true }

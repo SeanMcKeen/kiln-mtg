@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Leafdrake Roost: the enchanted land has \"{G}{U}, {T}: create a 2/2 Drake with flying\" (CR 303.4)"
+cr: ["303.4", "602.2"]
+verifies: [Leafdrake Roost]
+players:
+  - hand: [Leafdrake Roost]
+    battlefield: [Plains, Forest, Island, Forest, Island, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Leafdrake Roost"
+  - choose: "Target Plains (P1)"
+  - choose: "Pay with Forest, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Plains ability 2"
+  - choose: "Pay with Forest, Island"
+  - pass_all
+expect:
+  pt: { Drake Token: [2, 2] }
