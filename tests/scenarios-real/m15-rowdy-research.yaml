@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Rowdy Research: costs {1} less for each creature that attacked this turn (CR 601.2f)"
+cr: ["601.2f", "508.1"]
+verifies: [Rowdy Research]
+players:
+  - hand: [Rowdy Research]
+    battlefield: [Grizzly Bears, Savannah Lions, Hill Giant, Island, Island, Island, Island]
+    library: [Plains, Plains, Plains]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - choose: "Hill Giant attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { step: postcombat_main, life: { P2: 13 } }
+  - choose: "Cast Rowdy Research"
+  - choose: "Pay with Island, Island, Island, Island"
+  - pass_all
+expect:
+  zones: { P1.hand: [Plains, Plains, Plains] }

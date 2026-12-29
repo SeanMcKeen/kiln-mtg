@@ -3874,6 +3874,9 @@ pub enum QuantityExpr {
     /// "The number of basic land types among lands you control" (domain;
     /// CR 207.2c, 205.3i).
     Domain,
+    /// "each creature that attacked this turn": creatures declared as
+    /// attackers by any player this turn (CR 508.1).
+    CreaturesAttackedThisTurn,
 }
 
 /// A part of a turn, for "cast this spell only during …" (CR 601.3, 500.1).

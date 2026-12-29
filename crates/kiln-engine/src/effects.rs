@@ -6121,6 +6121,10 @@ impl Game {
                             .sum()
                     })
                 }
+                // "each creature that attacked this turn" (CR 508.1).
+                QuantityExpr::CreaturesAttackedThisTurn => {
+                    i64::try_from(self.attackers_this_turn.len()).unwrap_or(0)
+                }
                 // Domain (CR 207.2c): basic land types among your lands.
                 QuantityExpr::Domain => {
                     let lands: Vec<ObjectId> = self
@@ -6511,10 +6515,13 @@ impl Game {
                 .find(|(k, _)| k == name)
                 .is_some_and(|(_, ids)| ids.iter().any(|id| self.matches_card(ctx, *id, filter))),
             Condition::YouAttackedThisTurn => self.attacked_this_turn.contains(&ctx.controller),
-            Condition::AttackedWithAtLeast(n) => self
-                .attackers_this_turn
-                .iter()
-                .any(|(p, k)| *p == ctx.controller && k >= n),
+            Condition::AttackedWithAtLeast(n) => {
+                self.attackers_this_turn
+                    .iter()
+                    .filter(|(p, _)| *p == ctx.controller)
+                    .count()
+                    >= *n as usize
+            }
             Condition::CreatedTokenThisTurn => {
                 self.tokens_created_this_turn.contains(&ctx.controller)
             }

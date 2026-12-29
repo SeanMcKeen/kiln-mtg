@@ -7373,6 +7373,7 @@ fn for_each_text(e: &QuantityExpr) -> Option<String> {
         }
         QuantityExpr::CardsInHand(PlayerRef::You) => "card in your hand".into(),
         QuantityExpr::Domain => "basic land type among lands you control".into(),
+        QuantityExpr::CreaturesAttackedThisTurn => "creature that attacked this turn".into(),
         QuantityExpr::CreaturesDiedThisTurn(f)
             if *f
                 == (ObjectFilter {

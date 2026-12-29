@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Witchstalker Frenzy: costs {1} less for each creature that attacked this turn; 5 damage to target creature (CR 601.2f)"
+cr: ["601.2f", "508.1"]
+verifies: [Witchstalker Frenzy]
+players:
+  - hand: [Witchstalker Frenzy]
+    battlefield: [Grizzly Bears, Savannah Lions, Hill Giant, Mountain]
+  - battlefield: [Air Elemental]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - choose: "Hill Giant attacks P2"
+  - choose: "Cast Witchstalker Frenzy"
+  - choose: "Target Air Elemental (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Air Elemental] }

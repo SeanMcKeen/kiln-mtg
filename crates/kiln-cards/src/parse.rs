@@ -16223,6 +16223,10 @@ fn for_each_qty(c: &mut Cur) -> Option<QuantityExpr> {
     if c.lit("basic land type among lands you control") {
         return Some(QuantityExpr::Domain);
     }
+    // "for each creature that attacked this turn" (CR 508.1).
+    if c.lit("creature that attacked this turn") {
+        return Some(QuantityExpr::CreaturesAttackedThisTurn);
+    }
     // "for each creature that died this turn" (CR 700.4).
     if c.lit("creature that died this turn") {
         return Some(QuantityExpr::CreaturesDiedThisTurn(ObjectFilter {

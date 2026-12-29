@@ -482,7 +482,9 @@ pub struct Game {
     pub(crate) attacked_this_turn: Vec<PlayerId>,
     /// (player, creatures they attacked with this turn), when a card asks
     /// (Minas Tirith; CR 508.1).
-    pub(crate) attackers_this_turn: Vec<(PlayerId, u32)>,
+    /// Each creature declared as an attacker this turn, once, with its
+    /// controller (an extra combat doesn't count it twice).
+    pub(crate) attackers_this_turn: Vec<(PlayerId, ObjectId)>,
     /// Players who created a token this turn, when a card asks (Idol of
     /// Oblivion; CR 111.1).
     pub(crate) tokens_created_this_turn: Vec<PlayerId>,

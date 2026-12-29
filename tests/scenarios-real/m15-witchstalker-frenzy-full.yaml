@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Witchstalker Frenzy: with no attackers it costs its full {3}{R} (CR 601.2f)"
+cr: ["601.2f", "508.1"]
+verifies: [Witchstalker Frenzy]
+players:
+  - hand: [Witchstalker Frenzy]
+    battlefield: [Mountain, Mountain, Mountain]
+  - battlefield: [Air Elemental]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - check: { decision: { player: P1, kind: priority, options_exclude: [Cast Witchstalker Frenzy] } }
