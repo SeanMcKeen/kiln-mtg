@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Yamabushi's Storm: 1 damage to each creature; a creature it kills is exiled instead (CR 614.1a)"
+cr: ["614.1a", "120.10"]
+verifies: ["Yamabushi's Storm"]
+players:
+  - hand: ["Yamabushi's Storm"]
+    battlefield: [Mountain, Mountain, Grizzly Bears]
+  - battlefield: [Memnite]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yamabushi's Storm"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { exile: [Memnite], P1.battlefield: [Mountain, Mountain, Grizzly Bears] }

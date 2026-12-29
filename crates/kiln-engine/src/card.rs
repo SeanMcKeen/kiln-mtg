@@ -4756,6 +4756,10 @@ fn cumulative_upkeep(cost: &[CostPart]) -> Result<Ability, String> {
                 mana: m.clone(),
                 times: per_counter.clone(),
             }),
+            // "Pay 1 life" for each age counter (CR 702.24a, 119.4).
+            CostPart::PayLife(Quantity::Fixed(n)) => Ok(CostPart::PayLife(Quantity::Expr(
+                ir::QuantityExpr::Times(Box::new(per_counter.clone()), *n),
+            ))),
             _ => Err("cumulative upkeep with a non-mana cost".to_owned()),
         })
         .collect::<Result<Vec<_>, _>>()?;

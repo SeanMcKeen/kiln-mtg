@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Anger of the Gods: a creature dealt no damage (protection from red) isn't exiled if it dies later that turn (CR 120.10, 702.16e)"
+cr: ["614.1a", "120.10", "702.16e"]
+verifies: [Anger of the Gods]
+players:
+  - hand: [Anger of the Gods, Doom Blade]
+    battlefield: [Mountain, Mountain, Mountain, Swamp, Swamp]
+  - battlefield: [Silver Knight]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Anger of the Gods"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+  - choose: "Cast Doom Blade"
+  - choose: "Target Silver Knight (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  zones: { exile: [], P2.graveyard: [Silver Knight] }

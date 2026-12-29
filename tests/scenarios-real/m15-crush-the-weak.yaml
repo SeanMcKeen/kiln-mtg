@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Crush the Weak: 2 damage to each creature; those that die are exiled instead (CR 614.1a)"
+cr: ["614.1a", "120.10"]
+verifies: [Crush the Weak]
+players:
+  - hand: [Crush the Weak]
+    battlefield: [Mountain, Mountain, Mountain]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Crush the Weak"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears], P2.battlefield: [Hill Giant] }

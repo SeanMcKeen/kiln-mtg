@@ -1589,7 +1589,10 @@ fn keyword(k: &Keyword) -> String {
         Keyword::Trample => "trample".into(),
         Keyword::Vigilance => "vigilance".into(),
         Keyword::Ward(c) => format!("ward {}", costs(c)),
-        Keyword::CumulativeUpkeep(c) => format!("cumulative upkeep {}", costs(c)),
+        Keyword::CumulativeUpkeep(c) => match c.as_slice() {
+            [CostPart::PayLife(Quantity::Fixed(n))] => format!("cumulative upkeep—pay {n} life"),
+            _ => format!("cumulative upkeep {}", costs(c)),
+        },
         Keyword::Storm => "storm".into(),
         Keyword::Conspire => "conspire".into(),
         Keyword::Undaunted => "undaunted".into(),
@@ -5699,6 +5702,9 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             format!("{} can't be sacrificed this turn", objects(what, t))
         }
         Effect::Monstrosity(n) => format!("monstrosity {}", qty(n)),
+        Effect::ExileIfDiesThisTurn(ObjectSet::One(ObjectRef::Remembered(n))) if n == "damaged" => {
+            "if a creature dealt damage this way would die this turn, exile it instead".into()
+        }
         Effect::ExileIfDiesThisTurn(_) => {
             "if that creature would die this turn, exile it instead".into()
         }

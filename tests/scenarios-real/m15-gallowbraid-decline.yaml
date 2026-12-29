@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Gallowbraid: not paying the life sacrifices it (CR 702.24a)"
+cr: ["702.24a", "701.21a"]
+verifies: [Gallowbraid]
+players:
+  - battlefield: [Gallowbraid]
+  - {}
+turn: { number: 6, active: P1, step: upkeep }
+script:
+  - pass_all
+  - choose: "Don't pay"
+expect:
+  zones: { P1.graveyard: [Gallowbraid] }
+  life: { P1: 20 }

@@ -5756,6 +5756,18 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
             )));
             continue;
         }
+        // "~ deals 3 damage to each creature. If a creature dealt damage this
+        // way would die this turn, exile it instead" (Anger of the Gods; CR
+        // 614.1a): the creatures that were dealt damage (CR 120.10).
+        if sentence == "if a creature dealt damage this way would die this turn, exile it instead"
+            && ctx.last().is_none()
+            && matches!(effects.last(), Some(Effect::DealDamage { .. }))
+        {
+            effects.push(Effect::ExileIfDiesThisTurn(ObjectSet::One(
+                ObjectRef::Remembered("damaged".into()),
+            )));
+            continue;
+        }
         // "that creature gets -13/-13 until end of turn instead if a creature
         // died this turn" (Tragic Slip): the condition after "instead".
         let trailing;
@@ -12168,6 +12180,16 @@ fn keyword(c: &mut Cur) -> Option<Keyword> {
         return c
             .mana()
             .map(|m| Keyword::CumulativeUpkeep(vec![CostPart::Mana(m)]));
+    }
+    // "Cumulative upkeep—Pay 1 life" (Gallowbraid; CR 702.24a).
+    if c.lit("cumulative upkeep—pay ") {
+        let n = c.number()?;
+        if !c.lit(" life") {
+            return None;
+        }
+        return Some(Keyword::CumulativeUpkeep(vec![CostPart::PayLife(
+            Quantity::Fixed(n),
+        )]));
     }
     if c.lit("protection from ") {
         // "protection from artifacts" (CR 702.16a).

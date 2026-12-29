@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Anger of the Gods: 3 damage to each creature; those that die are exiled instead (CR 614.1a)"
+cr: ["614.1a", "120.10"]
+verifies: [Anger of the Gods]
+players:
+  - hand: [Anger of the Gods]
+    battlefield: [Mountain, Mountain, Mountain, Air Elemental]
+  - battlefield: [Grizzly Bears, Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Anger of the Gods"
+  - choose: "Pay with Mountain, Mountain, Mountain"
+  - pass_all
+expect:
+  zones: { exile: [Grizzly Bears, Hill Giant], P2.graveyard: [], P1.battlefield: [Mountain, Mountain, Mountain, Air Elemental] }

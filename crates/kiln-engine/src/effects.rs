@@ -2440,10 +2440,27 @@ impl Game {
                     let excess = lethal.map_or(0, |l| dealt.saturating_sub(l));
                     t.ctx.vars.retain(|(k, _)| k != "excess");
                     t.ctx.vars.push(("excess".into(), i64::from(excess)));
+                    let damaged: SmallVec<[ObjectId; 2]> = if dealt > 0 {
+                        smallvec::smallvec![id]
+                    } else {
+                        SmallVec::new()
+                    };
+                    t.ctx.remembered.retain(|(k, _)| k != "damaged");
+                    t.ctx.remembered.push(("damaged".into(), damaged));
                 } else {
+                    // "each creature dealt damage this way" (CR 120.10): those
+                    // dealt more than 0 after replacement and prevention.
+                    let mut damaged: SmallVec<[ObjectId; 2]> = SmallVec::new();
                     for target in recipients {
-                        self.deal_damage(source, target, amount, false);
+                        let dealt = self.deal_damage_counted(source, target, amount, false);
+                        if let Target::Object(id) = target
+                            && dealt > 0
+                        {
+                            damaged.push(id);
+                        }
                     }
+                    t.ctx.remembered.retain(|(k, _)| k != "damaged");
+                    t.ctx.remembered.push(("damaged".into(), damaged));
                 }
             }
             Effect::Destroy(set) | Effect::DestroyNoRegen(set) => {

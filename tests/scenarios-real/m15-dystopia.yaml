@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Dystopia: cumulative upkeep—pay 1 life for each age counter (CR 702.24a)"
+cr: ["702.24a", "119.4"]
+verifies: [Dystopia]
+players:
+  - battlefield: [{ card: Dystopia, counters: { age: 2 } }]
+  - {}
+turn: { number: 6, active: P1, step: upkeep }
+script:
+  - choose: "Put Dystopia ability 2 on the stack"
+  - pass_all
+  - check: { counters: { Dystopia: { age: 3 } }, decision: { player: P1, kind: optional, options: ["Don't pay", Pay] } }
+  - choose: "Pay"
+expect:
+  life: { P1: 17 }
+  zones: { P1.battlefield: [Dystopia] }

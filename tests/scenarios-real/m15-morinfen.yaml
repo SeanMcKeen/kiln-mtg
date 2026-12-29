@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Morinfen: cumulative upkeep—pay 1 life for each age counter (CR 702.24a)"
+cr: ["702.24a", "119.4"]
+verifies: [Morinfen]
+players:
+  - battlefield: [{ card: Morinfen, counters: { age: 2 } }]
+  - {}
+turn: { number: 6, active: P1, step: upkeep }
+script:
+  - pass_all
+  - check: { counters: { Morinfen: { age: 3 } }, decision: { player: P1, kind: optional, options: ["Don't pay", Pay] } }
+  - choose: "Pay"
+expect:
+  life: { P1: 17 }
+  zones: { P1.battlefield: [Morinfen] }
