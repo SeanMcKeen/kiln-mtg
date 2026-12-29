@@ -1245,7 +1245,7 @@ fn trigger(t: &kiln_cards::ir::Trigger) -> Check {
     use kiln_cards::ir::Trigger as T;
     match t {
         T::AnyOf(v) => v.iter().try_for_each(trigger),
-        T::ThisTurn(t) => trigger(t),
+        T::ThisTurn(t) | T::NextThisTurn(t) => trigger(t),
         T::State(c) => condition(c),
         T::Cycled
         | T::RingTemptsYou

@@ -4261,8 +4261,12 @@ impl Game {
         // CR 514.2: "this turn" prevention ends, and "this turn" delayed
         // triggers (CR 603.7b).
         self.prevention.clear();
-        self.delayed
-            .retain(|d| !matches!(d.trigger, kiln_cards::ir::Trigger::ThisTurn(_)));
+        self.delayed.retain(|d| {
+            !matches!(
+                d.trigger,
+                kiln_cards::ir::Trigger::ThisTurn(_) | kiln_cards::ir::Trigger::NextThisTurn(_)
+            )
+        });
         self.prune_attachments();
         self.prune_links();
         // CR 514.3a: if SBAs would be performed, they are, then players get priority and another cleanup follows.

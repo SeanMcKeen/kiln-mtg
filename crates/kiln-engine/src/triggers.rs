@@ -903,7 +903,9 @@ impl Game {
         };
         match (trigger, e) {
             (Trigger::AnyOf(v), _) => v.iter().find_map(|t| self.trigger_hit(t, source, you, e)),
-            (Trigger::ThisTurn(t), _) => self.trigger_hit(t, source, you, e),
+            (Trigger::ThisTurn(t) | Trigger::NextThisTurn(t), _) => {
+                self.trigger_hit(t, source, you, e)
+            }
             // CR 603.6a
             (
                 Trigger::Enters(f),

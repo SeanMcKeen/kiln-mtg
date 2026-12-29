@@ -777,6 +777,10 @@ pub enum Trigger {
     /// turn, whenever …"): it triggers each time until the turn ends
     /// (CR 603.7b).
     ThisTurn(Box<Trigger>),
+    /// "When you next [event] this turn" (Doublecast): a delayed trigger
+    /// that triggers only once (CR 603.7c) and ends with the turn if it
+    /// hasn't (CR 603.7b).
+    NextThisTurn(Box<Trigger>),
     /// "Whenever [player] wins a coin flip" (Tavern Scoundrel; CR 705.2).
     WinsCoinFlip {
         by: PlayerRel,

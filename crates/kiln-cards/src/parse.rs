@@ -1882,6 +1882,30 @@ pub enum LineIr {
 
 /// Parses one normalized line (see [`normalize_line`]).
 pub fn parse_line(line: &str, is_spell: bool) -> Option<LineIr> {
+    // "when you next cast an instant or sorcery spell this turn, copy that
+    // spell. you may choose new targets for the copy" (Doublecast): a
+    // delayed trigger that triggers once, this turn (CR 603.7b, 603.7c).
+    if is_spell
+        && let Some(rest) = line.strip_prefix("when you next cast ")
+        && let Some((what, effect)) = rest.split_once(" this turn, ")
+        && let Some(Ability::Triggered(t)) =
+            triggered(&format!("whenever you cast {what}, {effect}"))
+        && t.targets.is_empty()
+        && t.condition.is_none()
+        && !t.once_each_turn
+        && !t.one_or_more
+        && !t.resolves_anyway
+        && matches!(t.trigger, Trigger::Cast { .. })
+    {
+        return Some(LineIr::Spell(
+            Vec::new(),
+            Effect::Delayed {
+                at: Trigger::NextThisTurn(Box::new(t.trigger)),
+                effect: Box::new(t.effect),
+                about: None,
+            },
+        ));
+    }
     // "until end of turn, whenever a player casts an instant or sorcery
     // spell, …" (Bonus Round): a delayed trigger lasting this turn
     // (CR 603.7b).
@@ -5148,8 +5172,13 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
                 new_targets: true,
             });
         }
+        // "whenever you cast …, copy that spell" (CR 707.10): the
+        // triggering spell.
         let spell = matches!(&what, ObjectSet::One(ObjectRef::Target(i))
-            if matches!(ctx.targets.get(usize::from(*i)).map(|s| &s.what), Some(TargetKind::Spell(_))));
+            if matches!(ctx.targets.get(usize::from(*i)).map(|s| &s.what), Some(TargetKind::Spell(_))))
+            || (ctx.trigger
+                && rest.starts_with("that spell")
+                && what == ObjectSet::One(ObjectRef::Triggering));
         return (c.done() && spell).then_some(Effect::CopySpell {
             what,
             new_targets: true,

@@ -6182,6 +6182,15 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             effect: inner,
             about: None,
         } => format!("until end of turn, {}, {}", trigger(at), effect(inner, t)),
+        Effect::Delayed {
+            at: Trigger::NextThisTurn(at),
+            effect: inner,
+            about: None,
+        } => {
+            let tr = trigger(at);
+            let what = tr.strip_prefix("whenever you cast ").unwrap_or(&tr);
+            format!("when you next cast {what} this turn, {}", effect(inner, t))
+        }
         Effect::CopyTarget {
             what,
             new_targets: true,

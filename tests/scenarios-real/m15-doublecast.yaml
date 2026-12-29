@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Doublecast: the next instant or sorcery spell cast this turn is copied, only that one (CR 603.7c, 707.10)"
+cr: ["603.7c", "707.10", "707.10c"]
+verifies: [Doublecast]
+players:
+  - battlefield: [Mountain, Mountain, Mountain, Mountain]
+    hand: [Doublecast, Lightning Bolt, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doublecast"
+  - choose: "Pay with Mountain, Mountain"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Keep target P2"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 11 }
