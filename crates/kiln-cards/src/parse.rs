@@ -8955,6 +8955,38 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
         ]));
     }
     ctx.targets.truncate(mark);
+    // "target player shuffles up to three target cards from their graveyard
+    // into their library" (Memory's Journey's own wording; CR 701.24a).
+    // The cards are in that player's graveyard: owned by slot N's player.
+    let mut probe = *c;
+    if let Some(p @ PlayerRef::Target(_)) = player(&mut probe, ctx)
+        && ctx.targets.len() == mark + 1
+        && probe.lit(" shuffles ")
+        && let Some(i) = probe.s.find(" from their graveyard into their library")
+        && let cards = format!("{} from your graveyard", &probe.s[..i])
+        && let mut inner = Cur::new(&cards)
+        && let Some(what @ ObjectSet::One(ObjectRef::Target(_))) = objects(&mut inner, ctx)
+        && inner.s.is_empty()
+        && ctx.targets.len() == mark + 2
+        && let TargetKind::Object(f) = &mut ctx.targets[mark + 1].what
+        && f.zone == Some(ZoneName::Graveyard)
+        && (f.owner == PlayerRel::You || f.controller == PlayerRel::You)
+    {
+        f.owner = PlayerRel::Any;
+        f.controller = PlayerRel::Any;
+        f.owner_controls_target = u8::try_from(mark).ok();
+        probe.s = &probe.s[i + " from their graveyard into their library".len()..];
+        *c = probe;
+        return Some(Effect::Seq(vec![
+            Effect::Move {
+                what,
+                to: Destination::TopOfLibrary,
+                under_owners: true,
+            },
+            Effect::Shuffle(p),
+        ]));
+    }
+    ctx.targets.truncate(mark);
     // "put target creature on top of its owner's library" (CR 401.4).
     let mark = ctx.targets.len();
     let mut probe = *c;

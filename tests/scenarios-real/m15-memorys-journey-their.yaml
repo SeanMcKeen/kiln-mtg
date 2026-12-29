@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Memory's Journey: target player shuffles up to three target cards from their graveyard into their library; only that player's cards can be targeted (CR 601.2c, 701.24a)"
+cr: ["601.2c", "701.24a", "115.1"]
+verifies: ["Memory's Journey"]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: ["Memory's Journey"]
+    graveyard: [Lightning Bolt]
+  - graveyard: [Hill Giant, Grizzly Bears]
+    library: [Island]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Memory's Journey"
+  - choose: "Target P2"
+  - { check: { decision: { player: P1, options: ["No more targets", "Target Hill Giant", "Target Grizzly Bears"] } } }
+  - choose: "Target Hill Giant"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [], P2.library: [Island, Hill Giant, Grizzly Bears], P1.graveyard: [Lightning Bolt, "Memory's Journey"] }

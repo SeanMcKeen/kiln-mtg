@@ -3900,6 +3900,29 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             };
             format!("shuffle {} into your library", objects(what, t))
         }
+        // "target player shuffles up to three target cards from their
+        // graveyard into their library" (CR 701.24a).
+        Effect::Seq(v)
+            if let [Effect::Move {
+                what: what @ ObjectSet::One(ObjectRef::Target(k)),
+                to: Destination::TopOfLibrary,
+                under_owners: true,
+            }, Effect::Shuffle(who @ PlayerRef::Target(p))] = v.as_slice()
+                && matches!(t.get(usize::from(*k)).map(|s| &s.what),
+                    Some(TargetKind::Object(f)) if f.owner_controls_target == Some(*p)
+                        && f.zone == Some(ZoneName::Graveyard)) =>
+        {
+            let mut mine = t.to_vec();
+            if let Some(TargetKind::Object(f)) = mine.get_mut(usize::from(*k)).map(|s| &mut s.what) {
+                f.owner_controls_target = None;
+                f.owner = PlayerRel::You;
+            }
+            format!(
+                "{} shuffles {} into their library",
+                player(who, t),
+                objects(what, &mine).replace(" from your graveyard", " from their graveyard")
+            )
+        }
         // Feldon's Cane (CR 701.24a).
         Effect::Seq(v)
             if matches!(v.last(), Some(Effect::Shuffle(who))

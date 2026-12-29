@@ -2701,6 +2701,9 @@ impl Game {
                         .find(|(_, s)| **s == k)
                         .and_then(|(t, _)| match t {
                             Target::Object(id) => self.obj(*id).map(|o| o.controller),
+                            // "target cards from their graveyard" after
+                            // "target player": that player's cards.
+                            Target::Player(q) => Some(*q),
                             _ => None,
                         });
                     candidates.retain(|c| {
