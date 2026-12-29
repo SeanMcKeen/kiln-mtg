@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Bubble Matrix: damage to every creature is prevented, any controller's (CR 615.1a)"
+cr: ["615.1a"]
+verifies: [Bubble Matrix]
+players:
+  - battlefield: [Bubble Matrix, Grizzly Bears, Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Bubble Matrix, Grizzly Bears, Mountain, Mountain], P2.battlefield: [Hill Giant] }

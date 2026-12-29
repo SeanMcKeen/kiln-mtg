@@ -5750,7 +5750,20 @@ impl Game {
         // dealt [to and] by enchanted creature" (Muzzle, Sandskin).
         if !self.unpreventable
             && self.pool.has_rule_statics()
-            && self.active_rule_statics().iter().any(|(s, _, e)| {
+            && self.active_rule_statics().iter().any(|(s, controller, e)| {
+                // CR 615.1a: "prevent all damage that would be dealt to
+                // creatures you control" (Inner Sanctum).
+                if let ir::StaticEffect::Rule(ir::RuleMod::PreventDamageTo {
+                    what,
+                    combat: only_combat,
+                    noncombat,
+                }) = e
+                {
+                    return (!*only_combat || combat)
+                        && (!*noncombat || !combat)
+                        && matches!(target, Target::Object(id)
+                            if self.matches_filter(id, what, *controller, Some(*s)));
+                }
                 // CR 615.1a: "prevent all combat damage that would be dealt
                 // by [this]" (Restrain, granted until end of turn).
                 if combat

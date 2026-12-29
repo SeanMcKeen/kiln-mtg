@@ -8976,6 +8976,19 @@ fn static_effect(s: &StaticEffect) -> String {
         StaticEffect::Rule(RuleMod::PreventAllCombatDamageToThis) => {
             "prevent all combat damage that would be dealt to ~".into()
         }
+        StaticEffect::Rule(RuleMod::PreventDamageTo {
+            what,
+            combat,
+            noncombat,
+        }) => format!(
+            "prevent all {}damage that would be dealt to {}",
+            match (combat, noncombat) {
+                (true, _) => "combat ",
+                (_, true) => "noncombat ",
+                _ => "",
+            },
+            filter_phrase(what, true)
+        ),
         StaticEffect::Rule(RuleMod::PreventDamageAttached { to, by, combat }) => format!(
             "prevent all {}damage that would be dealt {}enchanted creature",
             if *combat { "combat " } else { "" },

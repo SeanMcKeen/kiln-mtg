@@ -16332,6 +16332,39 @@ fn static_line(line: &str) -> Option<Ability> {
         }
         return None;
     }
+    // "prevent all damage that would be dealt to creatures you control",
+    // "prevent all noncombat damage that would be dealt to other creatures
+    // you control" (Inner Sanctum, Crystal Barricade; CR 615.1a).
+    for (head, combat, noncombat) in [
+        ("prevent all damage that would be dealt to ", false, false),
+        (
+            "prevent all combat damage that would be dealt to ",
+            true,
+            false,
+        ),
+        (
+            "prevent all noncombat damage that would be dealt to ",
+            false,
+            true,
+        ),
+    ] {
+        if let Some(rest) = l.strip_prefix(head)
+            && !rest.starts_with('~')
+            && !rest.starts_with("enchanted ")
+        {
+            let mut c = Cur::new(rest);
+            if let Some((what, true)) = filter(&mut c)
+                && c.done()
+                && what.zone.is_none()
+            {
+                return fixed(StaticEffect::Rule(RuleMod::PreventDamageTo {
+                    what,
+                    combat,
+                    noncombat,
+                }));
+            }
+        }
+    }
     // "spells your opponents cast cost {2} more to cast", "noncreature
     // spells cost {1} more to cast" (CR 601.2f).
     for (mid, rel, gy_exile) in [

@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Crystal Barricade: noncombat damage to other creatures you control is prevented; to itself it isn't (CR 615.1a)"
+cr: ["615.1a", "120.3"]
+verifies: [Crystal Barricade]
+players:
+  - battlefield: [Crystal Barricade, Grizzly Bears, Mountain, Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt, Lightning Bolt]
+  - battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Crystal Barricade (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Crystal Barricade (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Mountain, Mountain, Mountain], P1.graveyard: [Crystal Barricade, Lightning Bolt, Lightning Bolt, Lightning Bolt] }

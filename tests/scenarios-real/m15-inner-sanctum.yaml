@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Inner Sanctum: damage to creatures you control is prevented; an opponent's creature still takes it (CR 615.1a)"
+cr: ["615.1a", "120.3"]
+verifies: [Inner Sanctum]
+players:
+  - battlefield: [Inner Sanctum, Grizzly Bears, Mountain, Mountain]
+    hand: [Lightning Bolt, Lightning Bolt]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Inner Sanctum, Grizzly Bears, Mountain, Mountain], P2.graveyard: [Hill Giant] }

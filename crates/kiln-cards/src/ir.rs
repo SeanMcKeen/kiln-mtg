@@ -1280,6 +1280,18 @@ pub enum RuleMod {
     /// by enchanted creature" (Muzzle, Sandskin; CR 615.1a): damage dealt
     /// to (`to`) or by (`by`) what this is attached to.
     PreventDamageAttached { to: bool, by: bool, combat: bool },
+    /// "Prevent all [combat | noncombat] damage that would be dealt to
+    /// [creatures you control]" (Inner Sanctum, Crystal Barricade; CR
+    /// 615.1a): a prevention effect of this permanent, not an ability of
+    /// the creatures. `combat`: combat damage only; `noncombat`:
+    /// noncombat damage only; neither: all damage.
+    PreventDamageTo {
+        what: ObjectFilter,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        combat: bool,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        noncombat: bool,
+    },
     /// "~ [saddles Mounts and] crews Vehicles as though its power were N
     /// greater" (CR 702.122a, 702.171a): its power counts N more toward
     /// those costs.
