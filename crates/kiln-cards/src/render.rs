@@ -3908,6 +3908,25 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
                 _ => String::new(),
             }
         }
+        // "target creature gets +1/+0 until end of turn. it can't be
+        // blocked this turn" (Distortion Strike).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Pump { what: a, power, toughness }, Effect::GainKeyword { what: b, keyword: Keyword::CantBeBlocked }]
+                if a == b && matches!(a, ObjectSet::One(ObjectRef::Target(_))) && pt_text(power, toughness).is_some()) =>
+        {
+            match &v[0] {
+                Effect::Pump {
+                    what,
+                    power,
+                    toughness,
+                } => format!(
+                    "{} get {} until end of turn. it can't be blocked this turn",
+                    subject(what, t),
+                    pt_text(power, toughness).unwrap_or_default(),
+                ),
+                _ => String::new(),
+            }
+        }
         // "target creature gets +2/+2 and gains trample until end of turn".
         Effect::Seq(v)
             if v.len() >= 2
@@ -5483,6 +5502,24 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
             let line = crate::render::render_line(&crate::parse::LineIr::Abilities(vec![(**ability).clone()]));
             let rest = line.strip_prefix("~ can't be blocked except by ").unwrap_or(&line);
             format!("{} can't be blocked this turn except by {rest}", subject(what, t))
+        }
+        // Restrain.
+        Effect::GainAbility {
+            what,
+            ability,
+            permanent: false,
+        } if matches!(
+            &**ability,
+            crate::ir::Ability::Static(crate::ir::StaticAbility {
+                effect: StaticEffect::Rule(crate::ir::RuleMod::PreventAllCombatDamageByThis),
+                condition: None,
+            })
+        ) =>
+        {
+            format!(
+                "prevent all combat damage that would be dealt by {} this turn",
+                subject(what, t)
+            )
         }
         // Compelled Duel.
         Effect::GainAbility {

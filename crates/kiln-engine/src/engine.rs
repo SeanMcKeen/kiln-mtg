@@ -5747,6 +5747,17 @@ impl Game {
         if !self.unpreventable
             && self.pool.has_rule_statics()
             && self.active_rule_statics().iter().any(|(s, _, e)| {
+                // CR 615.1a: "prevent all combat damage that would be dealt
+                // by [this]" (Restrain, granted until end of turn).
+                if combat
+                    && *s == source
+                    && matches!(
+                        e,
+                        ir::StaticEffect::Rule(ir::RuleMod::PreventAllCombatDamageByThis)
+                    )
+                {
+                    return true;
+                }
                 let ir::StaticEffect::Rule(ir::RuleMod::PreventDamageAttached {
                     to,
                     by,

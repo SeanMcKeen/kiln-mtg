@@ -1267,6 +1267,10 @@ pub enum RuleMod {
     /// "Prevent all combat damage that would be dealt to [this]" (Diamond
     /// Weapon; CR 615.1a, 510.2).
     PreventAllCombatDamageToThis,
+    /// "Prevent all combat damage that would be dealt by [this]", granted
+    /// until end of turn by "prevent all combat damage that would be dealt
+    /// by target attacking creature this turn" (Restrain; CR 615.1a, 510.2).
+    PreventAllCombatDamageByThis,
     /// An Aura's "prevent all [combat] damage that would be dealt [to and]
     /// by enchanted creature" (Muzzle, Sandskin; CR 615.1a): damage dealt
     /// to (`to`) or by (`by`) what this is attached to.

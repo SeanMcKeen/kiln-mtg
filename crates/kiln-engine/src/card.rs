@@ -5304,7 +5304,10 @@ impl CardPool {
             // "target creature … must be blocked this turn if able" (Compelled
             // Duel): a rule static granted until end of turn.
             || serde_json::to_string(&def.abilities)
-                .is_ok_and(|j| j.contains("\"must_be_blocked\""));
+                .is_ok_and(|j| {
+                    j.contains("\"must_be_blocked\"")
+                        || j.contains("\"prevent_all_combat_damage_by_this\"")
+                });
         self.has_zone_replacements |= def.abilities.iter().any(|a| {
             matches!(a, Ability::Replacement(r)
                 if (crate::support::is_exile_instead(&r.instead)

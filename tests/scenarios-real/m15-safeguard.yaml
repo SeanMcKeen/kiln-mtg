@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Safeguard: prevent all combat damage that would be dealt by target creature this turn (CR 615.1a)"
+cr: ["615.1a", "510.2"]
+verifies: [Safeguard]
+players:
+  - battlefield: [Safeguard, Plains, Plains, Plains]
+  - battlefield: [Hill Giant, Memnite]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - { player: P2, choose: "Memnite attacks P1" }
+  - { player: P2, choose: "Pass" }
+  - choose: "Activate Safeguard ability 1"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 19 }

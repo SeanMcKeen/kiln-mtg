@@ -509,6 +509,7 @@ pub(crate) fn is_rule_static(e: &StaticEffect) -> bool {
                     | kiln_cards::ir::RuleMod::AttackTax { .. }
                     | kiln_cards::ir::RuleMod::PreventAllDamageToThis
                     | kiln_cards::ir::RuleMod::PreventAllCombatDamageToThis
+                    | kiln_cards::ir::RuleMod::PreventAllCombatDamageByThis
                     | kiln_cards::ir::RuleMod::PreventDamageAttached { .. }
                     | kiln_cards::ir::RuleMod::CrewPowerBonus { .. }
                     | kiln_cards::ir::RuleMod::MayExertAsAttacks { .. }

@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Teleportal: target creature gets a pump until end of turn and can't be blocked this turn (CR 509.1b)"
+cr: ["509.1b", "611.2a"]
+verifies: [Teleportal]
+players:
+  - battlefield: [Island, Mountain, Grizzly Bears]
+    hand: [Teleportal]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Teleportal"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Island, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 17 }

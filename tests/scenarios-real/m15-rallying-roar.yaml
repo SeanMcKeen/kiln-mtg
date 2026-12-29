@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Rallying Roar: creatures you control get a pump until end of turn; untap them (CR 608.2c, 701.26b)"
+cr: ["608.2c", "701.26b"]
+verifies: [Rallying Roar]
+players:
+  - battlefield: [Plains, Plains, Plains, { card: Grizzly Bears, tapped: true }, { card: Savannah Lions, tapped: true }]
+    hand: [Rallying Roar]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rallying Roar"
+  - choose: "Pay with Plains, Plains, Plains"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false, Savannah Lions: false }
+  pt: { Grizzly Bears: [3, 3], Savannah Lions: [3, 2] }

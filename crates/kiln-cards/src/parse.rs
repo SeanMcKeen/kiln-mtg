@@ -1604,6 +1604,23 @@ pub fn normalize_line(line: &str, name: &str) -> String {
             " until end of turn and must be blocked this turn if able",
             " until end of turn. it must be blocked this turn if able",
         );
+        // "target creature gets +1/+0 until end of turn and can't be
+        // blocked this turn" (Distortion Strike).
+        l = l.replace(
+            " until end of turn and can't be blocked this turn",
+            " until end of turn. it can't be blocked this turn",
+        );
+    }
+    // "creatures you control get +1/+1 until end of turn. untap them"
+    // (Rallying Roar): the same creatures, all untapped as it resolves
+    // (CR 608.2c).
+    if l.starts_with("creatures you control get ") {
+        for from in [
+            " until end of turn. untap them",
+            " until end of turn. untap those creatures",
+        ] {
+            l = l.replace(from, " until end of turn. untap all creatures you control");
+        }
     }
     for this in [
         "this creature",
@@ -10948,6 +10965,27 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if c.lit("prevent all combat damage that would be dealt to players this turn") {
         return Some(Effect::PreventAllCombatDamageToPlayers);
     }
+    // "prevent all combat damage that would be dealt by target attacking
+    // creature this turn" (Restrain; CR 615.1a): the creature has the
+    // prevention until end of turn.
+    let mark = ctx.targets.len();
+    let mut probe = *c;
+    if probe.lit("prevent all combat damage that would be dealt by ")
+        && probe.s.starts_with("target ")
+        && let Some(t) = target(&mut probe, ctx)
+        && probe.lit(" this turn")
+    {
+        *c = probe;
+        return Some(Effect::GainAbility {
+            what: ObjectSet::One(ObjectRef::Target(t)),
+            ability: Box::new(Ability::Static(StaticAbility {
+                effect: StaticEffect::Rule(RuleMod::PreventAllCombatDamageByThis),
+                condition: None,
+            })),
+            permanent: false,
+        });
+    }
+    ctx.targets.truncate(mark);
     // "prevent the next 3 damage that would be dealt to any target this
     // turn", "prevent all damage that would be dealt to target creature this
     // turn" (CR 615.7).

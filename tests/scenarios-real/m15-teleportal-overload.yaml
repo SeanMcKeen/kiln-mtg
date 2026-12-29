@@ -1,0 +1,26 @@
+scenario: kiln-scenario/1
+name: "Teleportal: overloaded, each creature you control gets +1/+0 and can't be blocked this turn (CR 702.96b)"
+cr: ["702.96b", "509.1b"]
+verifies: [Teleportal]
+players:
+  - battlefield: [Island, Island, Island, Island, Mountain, Grizzly Bears, Savannah Lions]
+    hand: [Teleportal]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Teleportal"
+  - choose: "Pay alternative cost 1"
+  - choose: "Pay with Island, Island, Island, Island, Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - pass_all
+  - { check: { step: declare_blockers, decision: { player: P1, kind: priority } } }
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 14 }
