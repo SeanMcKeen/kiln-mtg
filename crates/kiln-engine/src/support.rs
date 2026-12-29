@@ -1173,20 +1173,20 @@ fn replacement(r: &kiln_cards::ir::ReplacementAbility) -> Check {
             r.condition.as_ref().map_or(Ok(()), condition)
         }
         // "if it was kicked" is checked as the spell resolves (CR 702.33d).
-        (R::WouldEnter(f), Effect::EntersWithCounters { amount, .. })
-            if f.this
-                && matches!(
-                    r.condition,
-                    None | Some(
-                        kiln_cards::ir::Condition::Kicked
-                            | kiln_cards::ir::Condition::Escaped
-                            | kiln_cards::ir::Condition::OpponentDealtDamageThisTurn
-                            | kiln_cards::ir::Condition::YouAttackedThisTurn
-                            // Riot, unleash: the "as this enters" choice.
-                            | kiln_cards::ir::Condition::ChoiceIn { .. }
-                    )
-                ) =>
-        {
+        (R::WouldEnter(f), Effect::EntersWithCounters { amount, .. }) if f.this => {
+            match &r.condition {
+                None
+                | Some(
+                    kiln_cards::ir::Condition::Kicked
+                    | kiln_cards::ir::Condition::Escaped
+                    | kiln_cards::ir::Condition::OpponentDealtDamageThisTurn
+                    | kiln_cards::ir::Condition::YouAttackedThisTurn
+                    // Riot, unleash: the "as this enters" choice.
+                    | kiln_cards::ir::Condition::ChoiceIn { .. },
+                ) => {}
+                // "… if a creature died this turn" (CR 614.1c).
+                Some(c) => condition(c)?,
+            }
             quantity(amount)
         }
         (R::WouldEnter(_), Effect::EntersTapped) => {

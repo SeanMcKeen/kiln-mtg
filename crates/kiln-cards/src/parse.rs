@@ -14683,12 +14683,23 @@ fn static_line(line: &str) -> Option<Ability> {
                 // "~ has trample as long as it has ten or more +1/+1 counters
                 // on it" (CR 604.1).
                 let mut c = Cur::new(tail);
-                let n = c.number()?;
-                if !c.lit(" or more ") {
-                    return None;
-                }
+                // "… as long as it has a +1/+1 counter on it" (Thunderblust).
+                let n = if c.lit("a ") || c.lit("an ") {
+                    1
+                } else {
+                    let n = c.number()?;
+                    if !c.lit(" or more ") {
+                        return None;
+                    }
+                    n
+                };
                 let counter = counter_kind(&mut c)?;
-                if !c.lit(" counters on it") || !c.done() {
+                let noun = if n == 1 && !tail.contains(" or more ") {
+                    " counter on it"
+                } else {
+                    " counters on it"
+                };
+                if !c.lit(noun) || !c.done() {
                     return None;
                 }
                 Condition::AtLeast(
@@ -14733,6 +14744,26 @@ fn static_line(line: &str) -> Option<Ability> {
                 return Some(Ability::Static(s));
             }
             return None;
+        }
+    }
+    // "~ has flying as long as it's your turn": any condition (CR 604.1);
+    // "it" opening the condition is ~.
+    if let Some((head, tail)) = l.split_once(" as long as ")
+        && head.starts_with("~ ")
+        && !tail.contains(", ")
+        && !tail.starts_with("there are ")
+        && !tail.starts_with("you have ")
+    {
+        let tail = match tail.strip_prefix("it ") {
+            Some(t) => format!("~ {t}"),
+            None => tail.to_owned(),
+        };
+        if let Some(condition) = activation_condition(&tail)
+            && let Some(Ability::Static(mut s)) = static_line(head)
+            && s.condition.is_none()
+        {
+            s.condition = Some(condition);
+            return Some(Ability::Static(s));
         }
     }
     // "~'s power is equal to the number of creatures you control" (CR 604.3).
@@ -15186,10 +15217,13 @@ fn static_line(line: &str) -> Option<Ability> {
     // "~ enters with N +1/+1 counters on it" (CR 614.1c, 122.6); raid's
     // "… if you attacked this turn" (War-Name Aspirant).
     if let Some(rest) = l.strip_prefix("~ enters with ") {
-        let (rest, raid) = match rest.strip_suffix(" if you attacked this turn") {
-            Some(r) => (r, true),
-            None => (rest, false),
+        // "… if a creature died this turn" (Gravetiller Wurm): any
+        // condition, checked as it would enter (CR 614.1c).
+        let (rest, cond) = match rest.rsplit_once(" if ") {
+            Some((r, c)) if r.ends_with(" on it") => (r, Some(activation_condition(c)?)),
+            _ => (rest, None),
         };
+        let raid = cond.is_some();
         let mut c = Cur::new(rest);
         let amount = if c.word("x") {
             Quantity::Expr(QuantityExpr::X)
@@ -15233,7 +15267,7 @@ fn static_line(line: &str) -> Option<Ability> {
             return Some(Ability::Replacement(ReplacementAbility {
                 event: ReplaceEvent::WouldEnter(this),
                 instead: Effect::EntersWithCounters { counter, amount },
-                condition: raid.then_some(Condition::YouAttackedThisTurn),
+                condition: cond,
             }));
         }
         if raid {

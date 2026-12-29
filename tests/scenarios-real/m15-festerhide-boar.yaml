@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Festerhide Boar: enters with +1/+1 counters if a creature died this turn (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: [Festerhide Boar]
+players:
+  - hand: [Lightning Bolt, "Festerhide Boar"]
+    battlefield: [Mountain, Forest, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Festerhide Boar"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Festerhide Boar": [5, 5] }

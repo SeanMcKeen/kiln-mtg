@@ -1813,7 +1813,18 @@ impl Game {
                                             v.0 == id && v.1 == *store && indices.contains(&v.2)
                                         })
                                     }
-                                    Some(_) => false,
+                                    // "… if a creature died this turn" (CR 614.1c).
+                                    Some(c) => self.condition(
+                                        &crate::effects::EffectCtx::new(
+                                            crate::effects::AbilityRef {
+                                                def,
+                                                ability: u8::try_from(i).unwrap_or(u8::MAX),
+                                            },
+                                            id,
+                                            o.controller,
+                                        ),
+                                        c,
+                                    ),
                                 } =>
                             {
                                 Some((def, i, *counter, amount.clone()))
@@ -5052,10 +5063,12 @@ impl Game {
                     // "if it was kicked" (CR 702.33d): only for a kicked spell.
                     let kicked_spell = self.kicked.contains(&item.object);
                     // CR 616.1: each applies (modular and riot, Arcbound Slasher).
+                    let spell_def = self.obj(item.object).map(|o| o.def);
                     let with_counters: Vec<_> = def
                         .abilities
                         .iter()
-                        .filter_map(|a| match a {
+                        .enumerate()
+                        .filter_map(|(i, a)| match a {
                             ir::Ability::Replacement(r) => match (&r.event, &r.instead) {
                                 (
                                     ir::ReplaceEvent::WouldEnter(f),
@@ -5083,7 +5096,20 @@ impl Game {
                                                     && indices.contains(&v.2)
                                             })
                                         }
-                                        Some(_) => false,
+                                        // "… if a creature died this turn" (CR 614.1c).
+                                        Some(c) => spell_def.is_some_and(|d| {
+                                            self.condition(
+                                                &crate::effects::EffectCtx::new(
+                                                    crate::effects::AbilityRef {
+                                                        def: d,
+                                                        ability: u8::try_from(i).unwrap_or(u8::MAX),
+                                                    },
+                                                    item.object,
+                                                    item.controller,
+                                                ),
+                                                c,
+                                            )
+                                        }),
                                     } =>
                                 {
                                     Some((*counter, amount.clone()))

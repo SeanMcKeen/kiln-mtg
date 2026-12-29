@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lightwalker: without a +1/+1 counter it doesn't have flying (CR 604.1)"
+cr: ["604.1", "702.9b"]
+verifies: [Lightwalker]
+players:
+  - battlefield: [Lightwalker]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Lightwalker attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Lightwalker (P1)" }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Lightwalker] }

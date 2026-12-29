@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Ascendant Packleader: enters with a +1/+1 counter if you control a permanent with mana value 4 or greater (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: [Ascendant Packleader]
+players:
+  - hand: [Ascendant Packleader]
+    battlefield: [Forest, Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ascendant Packleader"
+  - choose: "Pay with Forest"
+  - pass_all
+expect:
+  pt: { Ascendant Packleader: [3, 2] }

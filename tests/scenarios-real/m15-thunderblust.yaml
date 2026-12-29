@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Thunderblust: has trample as long as it has a -1/-1 counter on it (CR 702.19b)"
+cr: ["604.1", "702.19b"]
+verifies: [Thunderblust]
+players:
+  - battlefield: [{ card: "Thunderblust", counters: { "-1/-1": 1 } }]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Thunderblust attacks P2"
+  - pass_all
+  - { player: P2, choose: "Ornithopter blocks Thunderblust (P1)" }
+  - pass_all
+  - check: { decision: { player: P1, kind: assign_damage } }

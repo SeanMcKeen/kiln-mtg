@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Rhox Pummeler: has trample as long as it has a shield counter on it (CR 702.19b)"
+cr: ["604.1", "702.19b"]
+verifies: [Rhox Pummeler]
+players:
+  - battlefield: [{ card: "Rhox Pummeler", counters: { "shield": 1 } }]
+  - battlefield: [Ornithopter]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Rhox Pummeler attacks P2"
+  - pass_all
+  - { player: P2, choose: "Ornithopter blocks Rhox Pummeler (P1)" }
+  - pass_all
+  - check: { decision: { player: P1, kind: assign_damage } }

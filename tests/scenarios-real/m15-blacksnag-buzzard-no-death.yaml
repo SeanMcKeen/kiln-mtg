@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Blacksnag Buzzard: with no creature dead this turn, it enters without counters (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: [Blacksnag Buzzard]
+players:
+  - hand: [Lightning Bolt, "Blacksnag Buzzard"]
+    battlefield: [Mountain, Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blacksnag Buzzard"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Blacksnag Buzzard": [2, 1] }

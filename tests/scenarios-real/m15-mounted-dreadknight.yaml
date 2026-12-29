@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Mounted Dreadknight: enters with a +1/+1 counter if an opponent lost life this turn (CR 614.1c)"
+cr: ["614.1c", "122.6"]
+verifies: [Mounted Dreadknight]
+players:
+  - hand: [Lightning Bolt, "Mounted Dreadknight"]
+    battlefield: [Mountain, Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Cast Mounted Dreadknight"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Mounted Dreadknight": [6, 5] }

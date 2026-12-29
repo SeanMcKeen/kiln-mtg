@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Ainok Artillerist: has reach as long as it has a +1/+1 counter on it (CR 604.1)"
+cr: ["604.1", "702.17b"]
+verifies: [Ainok Artillerist]
+players:
+  - battlefield: [Ornithopter]
+  - battlefield: [{ card: Ainok Artillerist, counters: { "+1/+1": 1 } }]
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Ornithopter attacks P2"
+  - pass_all
+  - { player: P2, choose: "Ainok Artillerist blocks Ornithopter (P1)" }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Ornithopter] }

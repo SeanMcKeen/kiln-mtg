@@ -1246,9 +1246,20 @@ fn ability(a: &Ability) -> String {
                 Quantity::Fixed(n),
             )) => {
                 let e = static_effect(&s.effect);
+                let w = counter_word(counter);
+                // "~ has trample as long as it has a +1/+1 counter on it".
+                let one = if w.starts_with(['a', 'e', 'i', 'o', 'u']) {
+                    format!("an {w} counter on it")
+                } else {
+                    format!("a {w} counter on it")
+                };
                 // "~ has trample as long as it has …"; "as long as ~ has …,
                 // creatures you control get +5/+5" (Beastmaster Ascension).
-                if e.starts_with('~') {
+                if *n == 1 && e.starts_with('~') {
+                    format!("{e} as long as it has {one}")
+                } else if *n == 1 {
+                    format!("as long as ~ has {one}, {e}")
+                } else if e.starts_with('~') {
                     format!(
                         "{e} as long as it has {n} or more {} counters on it",
                         counter_word(counter)
