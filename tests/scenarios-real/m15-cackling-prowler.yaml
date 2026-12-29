@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Cackling Prowler: morbid: at the beginning of your end step, if a creature died, a +1/+1 counter on it (CR 603.4)"
+cr: ["603.4", "700.4"]
+verifies: [Cackling Prowler]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Cackling Prowler, Swamp, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { Cackling Prowler: { "+1/+1": 1 } }

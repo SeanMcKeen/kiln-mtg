@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Kodama of the South Tree: whenever you cast a Spirit or Arcane spell, each other creature you control gets +1/+1 and trample (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Kodama of the South Tree]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Kodama of the South Tree, Grizzly Bears, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [3, 3], Kodama of the South Tree: [4, 4] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Barrow Naughty: {2}{B}: it gets +1/+0 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: [Barrow Naughty]
+players:
+  - battlefield: [Barrow Naughty, Swamp, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Barrow Naughty ability 3"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Barrow Naughty: [2, 3] }

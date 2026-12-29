@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Chasm Guide: rally: whenever it or another Ally enters, creatures you control gain haste; it can attack at once (CR 702.10b)"
+cr: ["702.10b", "603.6a"]
+verifies: [Chasm Guide]
+players:
+  - hand: [Chasm Guide]
+    battlefield: [Mountain, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Chasm Guide"
+  - choose: "Pay with Mountain, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  decision: { player: P1, options_include: ["Chasm Guide attacks P2"] }

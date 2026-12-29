@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "The Chief Warg: ferocious: whenever you attack while you control power 4+, draw a card and lose 1 (CR 603.4)"
+cr: ["603.4"]
+verifies: [The Chief Warg]
+players:
+  - battlefield: [The Chief Warg, Bag End Porter]
+    library: [Hill Giant]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "The Chief Warg attacks P2"
+  - choose: "Bag End Porter doesn't attack"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant] }
+  life: { P1: 19 }

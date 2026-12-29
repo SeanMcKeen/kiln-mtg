@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Paragon of Gathering Mists: other blue creatures you control get +1/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: [Paragon of Gathering Mists]
+players:
+  - battlefield: [Paragon of Gathering Mists, Storm Crow, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Storm Crow: [2, 3], Grizzly Bears: [2, 2], Paragon of Gathering Mists: [2, 2] }

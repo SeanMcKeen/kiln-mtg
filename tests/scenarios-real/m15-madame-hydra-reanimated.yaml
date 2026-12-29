@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Madame Hydra, Reanimated: +1/+1 per creature card in your graveyard; whenever it attacks, mill two (CR 701.17a)"
+cr: ["701.17a", "613.4c"]
+verifies: ["Madame Hydra, Reanimated"]
+players:
+  - battlefield: ["Madame Hydra, Reanimated"]
+    graveyard: [Hill Giant]
+    library: [Storm Crow, Forest]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Madame Hydra, Reanimated attacks P2"
+  - pass_all
+expect:
+  pt: { "Madame Hydra, Reanimated": [4, 4] }
+  zones: { P1.graveyard: [Hill Giant, Storm Crow, Forest] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Brawl-Bash Ogre: whenever it attacks, you may sacrifice another creature; if you do, it gets +2/+2 (CR 603.2)"
+cr: ["603.2"]
+verifies: [Brawl-Bash Ogre]
+players:
+  - battlefield: [Brawl-Bash Ogre, Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Brawl-Bash Ogre attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - choose: "Yes"
+expect:
+  pt: { Brawl-Bash Ogre: [5, 5] }
+  zones: { P1.graveyard: [Grizzly Bears] }

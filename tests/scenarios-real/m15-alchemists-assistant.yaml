@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Alchemist's Assistant: renew: {1}{B}, exile it from your graveyard: a lifelink counter on target creature (CR 702.15a)"
+cr: ["602.2", "122.1b"]
+verifies: ["Alchemist's Assistant"]
+players:
+  - battlefield: [Grizzly Bears, Swamp, Test Wastes]
+    graveyard: ["Alchemist's Assistant"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Alchemist's Assistant ability 2"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { lifelink: 1 } }
+  zones: { exile: ["Alchemist's Assistant"] }

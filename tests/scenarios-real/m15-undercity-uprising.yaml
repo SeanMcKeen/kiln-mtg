@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Undercity Uprising: creatures you control gain deathtouch; then target creature you control fights target creature you don't control (CR 701.14a)"
+cr: ["701.14a", "702.2b"]
+verifies: [Undercity Uprising]
+players:
+  - hand: [Undercity Uprising]
+    battlefield: [Grizzly Bears, Swamp, Forest, Test Wastes, Test Wastes]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Undercity Uprising"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Forest, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel], P1.graveyard: [Undercity Uprising, Grizzly Bears] }

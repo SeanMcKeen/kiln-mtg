@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Kyoshi Warrior Exemplars: whenever it attacks with eight or more lands, creatures you control get +2/+2 (CR 603.4)"
+cr: ["603.4"]
+verifies: [Kyoshi Warrior Exemplars]
+players:
+  - battlefield: [Kyoshi Warrior Exemplars, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Kyoshi Warrior Exemplars attacks P2"
+  - pass_all
+expect:
+  pt: { Kyoshi Warrior Exemplars: [6, 5] }

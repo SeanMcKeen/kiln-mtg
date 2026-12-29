@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bruse Tarl, Boorish Herder: whenever it attacks, target creature you control gains double strike and lifelink (CR 702.4b, 702.15b)"
+cr: ["702.4b", "702.15b"]
+verifies: ["Bruse Tarl, Boorish Herder"]
+players:
+  - battlefield: ["Bruse Tarl, Boorish Herder"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Bruse Tarl, Boorish Herder attacks P2"
+  - choose: "Target Bruse Tarl, Boorish Herder (P1)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P1: 26, P2: 14 }

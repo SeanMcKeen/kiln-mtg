@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "White Widow, Yelena Belova: a creature with deathtouch dealing combat damage to a player gets a +1/+1 counter (CR 510.3)"
+cr: ["510.3"]
+verifies: ["White Widow, Yelena Belova"]
+players:
+  - battlefield: ["White Widow, Yelena Belova"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "White Widow, Yelena Belova attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  counters: { "White Widow, Yelena Belova": { "+1/+1": 1 } }
+  life: { P2: 19 }

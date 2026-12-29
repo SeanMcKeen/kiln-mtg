@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Sengir Connoisseur: whenever one or more other creatures die, a +1/+1 counter on it, once each turn (CR 603.2)"
+cr: ["603.2", "603.10a"]
+verifies: [Sengir Connoisseur]
+players:
+  - hand: [Doom Blade]
+    battlefield: [Sengir Connoisseur, Swamp, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  counters: { Sengir Connoisseur: { "+1/+1": 1 } }

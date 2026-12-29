@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Shrewd Storyteller: survival: at the beginning of your second main phase, if it is tapped, a +1/+1 counter on target creature (CR 603.4)"
+cr: ["603.4", "505.1"]
+verifies: [Shrewd Storyteller]
+players:
+  - battlefield: [Shrewd Storyteller]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Shrewd Storyteller attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Target Shrewd Storyteller (P1)"
+  - pass_all
+expect:
+  counters: { Shrewd Storyteller: { "+1/+1": 1 } }
+  life: { P2: 17 }

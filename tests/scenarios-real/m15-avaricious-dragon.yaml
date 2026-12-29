@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Avaricious Dragon: at the beginning of your end step, discard your hand (CR 603.2)"
+cr: ["603.2"]
+verifies: [Avaricious Dragon]
+players:
+  - hand: [Hill Giant]
+    battlefield: [Avaricious Dragon]
+  - {}
+turn: { number: 4, active: P1, step: postcombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Hill Giant], P1.hand: [] }

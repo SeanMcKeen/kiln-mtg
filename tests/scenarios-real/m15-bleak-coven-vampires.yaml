@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Bleak Coven Vampires: metalcraft: when it enters with three artifacts, target player loses 4 and you gain 4 (CR 603.4)"
+cr: ["603.4", "603.6a"]
+verifies: [Bleak Coven Vampires]
+players:
+  - hand: [Bleak Coven Vampires]
+    battlefield: [Ornithopter, Mind Stone, Welding Jar, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Bleak Coven Vampires"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target P2"
+  - pass_all
+expect:
+  life: { P1: 24, P2: 16 }

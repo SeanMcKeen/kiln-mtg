@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Hanweir, the Writhing Township: whenever it attacks, create two 3/2 Eldrazi Horrors tapped and attacking (CR 508.4)"
+cr: ["508.4"]
+verifies: ["Hanweir, the Writhing Township"]
+players:
+  - battlefield: ["Hanweir, the Writhing Township"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Hanweir, the Writhing Township attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 7 }

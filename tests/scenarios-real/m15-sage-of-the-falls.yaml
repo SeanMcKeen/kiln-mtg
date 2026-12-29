@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Sage of the Falls: whenever another non-Human creature you control enters, you may draw, then discard (CR 603.6a)"
+cr: ["603.6a"]
+verifies: [Sage of the Falls]
+players:
+  - hand: [Grizzly Bears, Hill Giant]
+    battlefield: [Sage of the Falls, Forest, Test Wastes]
+    library: [Storm Crow]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Grizzly Bears"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Yes"
+  - choose: "Discard Hill Giant"
+expect:
+  zones: { P1.hand: [Storm Crow], P1.graveyard: [Hill Giant] }

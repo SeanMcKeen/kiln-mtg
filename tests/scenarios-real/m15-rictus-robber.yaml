@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Rictus Robber: when it enters, if a creature died this turn, create a 2/2 Zombie Rogue (CR 603.4)"
+cr: ["603.4", "603.6a"]
+verifies: [Rictus Robber]
+players:
+  - hand: [Doom Blade, Rictus Robber]
+    battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Cast Rictus Robber"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Rictus Robber, Zombie Rogue Token] }

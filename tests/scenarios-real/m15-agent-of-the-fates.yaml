@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Agent of the Fates: heroic: each opponent sacrifices a creature (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Agent of the Fates]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Agent of the Fates, Mountain]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Agent of the Fates (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant] }

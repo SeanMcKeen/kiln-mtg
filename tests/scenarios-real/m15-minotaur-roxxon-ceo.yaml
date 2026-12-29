@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Minotaur, Roxxon CEO: whenever another nontoken creature dies, create a 2/1 Villain with menace (CR 603.6c)"
+cr: ["603.6c"]
+verifies: ["Minotaur, Roxxon CEO"]
+players:
+  - hand: [Doom Blade]
+    battlefield: ["Minotaur, Roxxon CEO", Swamp, Test Wastes]
+  - battlefield: [Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Minotaur, Roxxon CEO", Swamp, Test Wastes, Villain Token] }

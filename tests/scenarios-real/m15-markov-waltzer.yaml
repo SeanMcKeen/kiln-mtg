@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Markov Waltzer: at the beginning of combat, up to two target creatures you control each get +1/+0 (CR 603.2)"
+cr: ["603.2"]
+verifies: [Markov Waltzer]
+players:
+  - battlefield: [Markov Waltzer, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: "Target Markov Waltzer (P1)"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  pt: { Markov Waltzer: [2, 3], Grizzly Bears: [3, 2] }

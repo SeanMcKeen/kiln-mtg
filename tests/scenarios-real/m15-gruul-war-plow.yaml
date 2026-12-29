@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Gruul War Plow: {1}{R}{G}: it becomes a 4/4 Juggernaut artifact creature until end of turn (CR 613.1d)"
+cr: ["613.1d", "602.2"]
+verifies: [Gruul War Plow]
+players:
+  - battlefield: [Gruul War Plow, Mountain, Forest, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Gruul War Plow ability 2"
+  - choose: "Pay with Mountain, Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Gruul War Plow: [4, 4] }
