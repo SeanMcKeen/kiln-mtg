@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Wrath of the Bloodmane costs {1} less with a legendary creature; 4 damage to target creature (CR 601.2f)"
+cr: ["601.2f", "120.3"]
+verifies: [Wrath of the Bloodmane]
+players:
+  - battlefield: [Mountain, Test Wastes, "Isamaru, Hound of Konda"]
+    hand: [Wrath of the Bloodmane]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Wrath of the Bloodmane"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Serra Angel] }

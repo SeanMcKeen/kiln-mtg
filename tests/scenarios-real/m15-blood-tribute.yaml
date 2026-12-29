@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Blood Tribute: target opponent loses half their life, rounded up (CR 107.1a)"
+cr: ["107.1a", "119.3"]
+verifies: [Blood Tribute]
+players:
+  - battlefield: [Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+    hand: [Blood Tribute]
+  - life: 15
+    battlefield: []
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Blood Tribute"
+  - choose: "Target P2"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  life: { P2: 7, P1: 20 }

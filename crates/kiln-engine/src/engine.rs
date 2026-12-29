@@ -5046,17 +5046,8 @@ impl Game {
         let def_id = item.source_def;
         let pool = Arc::clone(&self.pool);
         let def = pool.get(def_id);
-        let slots: &[ir::TargetSpec] = match item.ability {
-            Some(i) => match def.abilities.get(usize::from(i)) {
-                Some(ir::Ability::Activated(x)) => &x.targets,
-                Some(ir::Ability::Triggered(t)) => &t.targets,
-                _ => &[],
-            },
-            // An Aura spell targets what it will enchant (CR 303.4a).
-            None => def
-                .spell()
-                .map_or_else(|| def.enchant.as_slice(), |s| s.targets.as_slice()),
-        };
+        // An Aura spell targets what it will enchant (CR 303.4a).
+        let slots: &[ir::TargetSpec] = crate::cast::targets_of(def, item.ability);
         let slot_legal = |g: &Game, i: usize, t: Target| {
             slots.get(i).is_some_and(|slot| {
                 g.target_still_legal(&slot.what, t, item.controller, Some(def), Some(item.object))

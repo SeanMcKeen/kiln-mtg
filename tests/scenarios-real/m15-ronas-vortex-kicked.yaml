@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Rona's Vortex kicked: the creature goes to the bottom of its owner's library instead of their hand (CR 702.33d)"
+cr: ["702.33d", "401.4"]
+verifies: ["Rona's Vortex"]
+players:
+  - battlefield: [Island, Swamp, Test Wastes, Test Wastes]
+    hand: ["Rona's Vortex"]
+  - battlefield: [Hill Giant]
+    library: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Rona's Vortex"
+  - choose: "Kick"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Island, Swamp, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  library_top: { P2: [Forest, Hill Giant] }

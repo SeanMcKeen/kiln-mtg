@@ -8573,7 +8573,7 @@ impl Game {
         let def = self.def(item.source_def);
         let slot = usize::from(*item.slots.get(index)?);
         match item.ability.map(|i| def.abilities.get(usize::from(i))) {
-            None => def.spell().and_then(|s| s.targets.get(slot)),
+            None => crate::cast::targets_of(def, None).get(slot),
             Some(Some(Ability::Activated(x))) => x.targets.get(slot),
             Some(Some(Ability::Triggered(tr))) => tr.targets.get(slot),
             Some(_) => None,
@@ -8610,7 +8610,7 @@ impl Game {
         let slot = usize::from(item.slots[usize::from(index)]);
         // Its target requirements, from its controller's point of view.
         let spec = match item.ability.map(|i| def.abilities.get(usize::from(i))) {
-            None => def.spell().and_then(|s| s.targets.get(slot)),
+            None => crate::cast::targets_of(def, None).get(slot),
             Some(Some(Ability::Activated(x))) => x.targets.get(slot),
             Some(Some(Ability::Triggered(tr))) => tr.targets.get(slot),
             Some(_) => None,

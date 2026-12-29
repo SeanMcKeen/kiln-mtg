@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Swampsnare Trap costs {1} less if it targets a creature with flying (an Aura spell targets what it will enchant, CR 303.4a); with two lands only the flier is a legal choice (CR 601.2f)"
+cr: ["601.2f", "303.4a"]
+verifies: [Swampsnare Trap]
+players:
+  - battlefield: [Swamp, Swamp]
+    hand: [Swampsnare Trap]
+  - battlefield: [Serra Angel, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Swampsnare Trap"
+  - { check: { decision: { player: P1, options: ["Target Serra Angel (P2)"] } } }
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Swamp, Swamp"
+  - pass_all
+expect:
+  pt: { Serra Angel: [-1, 1] }
+  zones: { P1.battlefield: [Swamp, Swamp, Swampsnare Trap] }

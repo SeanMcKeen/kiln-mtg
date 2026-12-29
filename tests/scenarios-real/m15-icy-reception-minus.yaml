@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Icy Reception, second mode: target creature gets -5/-0 until end of turn (CR 700.2, 611.2a)"
+cr: ["700.2", "611.2a"]
+verifies: [Icy Reception]
+players:
+  - battlefield: [Island, Test Wastes]
+    hand: [Icy Reception]
+  - battlefield: [Serra Angel]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Icy Reception"
+  - choose: "Mode 2"
+  - choose: "Target Serra Angel (P2)"
+  - choose: "Pay with Island, Test Wastes"
+  - pass_all
+expect:
+  pt: { Serra Angel: [-1, 4] }

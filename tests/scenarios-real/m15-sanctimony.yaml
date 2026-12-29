@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sanctimony: whenever an opponent taps a Mountain for mana, you may gain 1 life (CR 603.2, 605.1a)"
+cr: ["603.2", "106.12a"]
+verifies: [Sanctimony]
+players:
+  - battlefield: [Sanctimony]
+  - battlefield: [Mountain]
+turn: { number: 5, active: P2, step: precombat_main }
+script:
+  - { player: P2, choose: "Tap Mountain for {R}" }
+  - pass_all
+  - choose: "Yes"
+expect:
+  life: { P1: 21 }

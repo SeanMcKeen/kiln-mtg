@@ -455,10 +455,13 @@ pub(crate) fn targets_of(def: &CardDef, ability: Option<u8>) -> &[TargetSpec] {
             Some(Ability::Triggered(t)) => &t.targets,
             _ => &[],
         },
-        // An Aura spell targets what it will enchant (CR 303.4a).
-        None => def
-            .spell()
-            .map_or_else(|| def.enchant.as_slice(), |s| s.targets.as_slice()),
+        // An Aura spell targets what it will enchant (CR 303.4a), also when
+        // it has a spell section for a cost reduction (Swampsnare Trap's
+        // "if it targets a creature with flying").
+        None => match def.spell() {
+            Some(s) if !s.targets.is_empty() || def.enchant.is_none() => s.targets.as_slice(),
+            _ => def.enchant.as_slice(),
+        },
     }
 }
 
