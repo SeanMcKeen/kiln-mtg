@@ -1247,6 +1247,10 @@ pub enum RuleMod {
     /// "Prevent all combat damage that would be dealt to [this]" (Diamond
     /// Weapon; CR 615.1a, 510.2).
     PreventAllCombatDamageToThis,
+    /// An Aura's "prevent all [combat] damage that would be dealt [to and]
+    /// by enchanted creature" (Muzzle, Sandskin; CR 615.1a): damage dealt
+    /// to (`to`) or by (`by`) what this is attached to.
+    PreventDamageAttached { to: bool, by: bool, combat: bool },
     /// "~ [saddles Mounts and] crews Vehicles as though its power were N
     /// greater" (CR 702.122a, 702.171a): its power counts N more toward
     /// those costs.

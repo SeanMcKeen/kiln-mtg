@@ -14136,6 +14136,35 @@ fn static_line(line: &str) -> Option<Ability> {
         "prevent all combat damage that would be dealt to ~" => {
             return fixed(StaticEffect::Rule(RuleMod::PreventAllCombatDamageToThis));
         }
+        // An Aura's prevention (Muzzle, Sandskin; CR 615.1a).
+        "prevent all damage that would be dealt by enchanted creature" => {
+            return fixed(StaticEffect::Rule(RuleMod::PreventDamageAttached {
+                to: false,
+                by: true,
+                combat: false,
+            }));
+        }
+        "prevent all combat damage that would be dealt by enchanted creature" => {
+            return fixed(StaticEffect::Rule(RuleMod::PreventDamageAttached {
+                to: false,
+                by: true,
+                combat: true,
+            }));
+        }
+        "prevent all damage that would be dealt to and dealt by enchanted creature" => {
+            return fixed(StaticEffect::Rule(RuleMod::PreventDamageAttached {
+                to: true,
+                by: true,
+                combat: false,
+            }));
+        }
+        "prevent all combat damage that would be dealt to and dealt by enchanted creature" => {
+            return fixed(StaticEffect::Rule(RuleMod::PreventDamageAttached {
+                to: true,
+                by: true,
+                combat: true,
+            }));
+        }
         // CR 506.5, 508.1c, 509.1b.
         "~ can't attack alone" => {
             return fixed(StaticEffect::Rule(RuleMod::Alone {

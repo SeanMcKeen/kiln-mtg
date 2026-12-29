@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Temporal Isolation: flash; enchanted creature has shadow; prevent all damage dealt by it (CR 702.28a)"
+cr: ["702.28a", "615.1a"]
+verifies: [Temporal Isolation]
+players:
+  - battlefield: [Grizzly Bears]
+  - hand: [Temporal Isolation]
+    battlefield: [Plains, Test Wastes]
+turn: { number: 4, active: P1, step: beginning_of_combat }
+script:
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass: 1
+  - { player: P2, choose: "Cast Temporal Isolation" }
+  - { player: P2, choose: "Target Grizzly Bears (P1)" }
+  - { player: P2, choose: "Pay with Plains, Test Wastes" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P2.battlefield: [Plains, Test Wastes, Temporal Isolation] }

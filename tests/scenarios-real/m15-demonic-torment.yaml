@@ -1,0 +1,24 @@
+scenario: kiln-scenario/1
+name: "Demonic Torment: prevent all combat damage that would be dealt by enchanted creature (CR 615.1a)"
+cr: ["615.1a", "510.2"]
+verifies: [Demonic Torment]
+players:
+  - hand: ["Demonic Torment"]
+    battlefield: [Grizzly Bears, Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Demonic Torment"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Hill Giant blocks Grizzly Bears (P1)" }
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Swamp, Test Wastes, Test Wastes, "Demonic Torment"], P2.battlefield: [Hill Giant] }
+  counters: {}

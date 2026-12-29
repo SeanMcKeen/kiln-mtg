@@ -5635,6 +5635,33 @@ impl Game {
         if amount == 0 {
             return 0;
         }
+        // CR 615.1a: an Aura's "prevent all [combat] damage that would be
+        // dealt [to and] by enchanted creature" (Muzzle, Sandskin).
+        if !self.unpreventable
+            && self.pool.has_rule_statics()
+            && self.active_rule_statics().iter().any(|(s, _, e)| {
+                let ir::StaticEffect::Rule(ir::RuleMod::PreventDamageAttached {
+                    to,
+                    by,
+                    combat: c,
+                }) = e
+                else {
+                    return false;
+                };
+                let Some(Target::Object(host)) = self.attached_to(*s) else {
+                    return false;
+                };
+                (combat || !*c)
+                    && ((*by && host == source) || (*to && target == Target::Object(host)))
+            })
+        {
+            self.log(Event::DamagePrevented {
+                source,
+                target,
+                amount,
+            });
+            return 0;
+        }
         let kw = self.keywords(source);
         match target {
             Target::StackAbility { .. } => {}

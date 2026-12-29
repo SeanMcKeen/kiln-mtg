@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Ghostly Possession: enchanted creature has flying; prevent all combat damage dealt to and by it (CR 615.1a)"
+cr: ["615.1a", "702.9b"]
+verifies: [Ghostly Possession]
+players:
+  - hand: [Ghostly Possession]
+    battlefield: [Grizzly Bears, Plains, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Ghostly Possession"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.battlefield: [Grizzly Bears, Plains, Test Wastes, Test Wastes, Ghostly Possession] }
