@@ -1361,6 +1361,38 @@ fn flavor_word(line: &str) -> bool {
 }
 
 /// Lowercases and replaces self-references with `~`.
+/// "[objects] gain(s) [keywords] and get(s) +a/+b …" as "[objects] get(s)
+/// +a/+b and gain(s) [keywords] …" (the same effects, CR 611.2a).
+pub(crate) fn swap_gain_get(sentence: &str) -> Option<String> {
+    for (gain, get) in [(" gains ", " and gets "), (" gain ", " and get ")] {
+        let Some(i) = sentence.find(gain) else {
+            continue;
+        };
+        let from = i + gain.len();
+        let Some(j) = sentence[from..].find(get) else {
+            continue;
+        };
+        let keywords = &sentence[from..from + j];
+        if keywords.contains('"') || keywords.contains(" until ") || keywords.contains(". ") {
+            continue;
+        }
+        let after = &sentence[from + j + get.len()..];
+        let end = after.find([' ', ',', '.']).unwrap_or(after.len());
+        let pt = &after[..end];
+        if !(pt.starts_with('+') || pt.starts_with('-')) || !pt.contains('/') {
+            continue;
+        }
+        return Some(format!(
+            "{} {} {pt} and {} {keywords}{}",
+            &sentence[..i],
+            get.trim_start_matches(" and ").trim(),
+            gain.trim(),
+            &after[end..]
+        ));
+    }
+    None
+}
+
 /// "until end of turn, [effect][, where x is …]" as "[effect] until end of
 /// turn[, where x is …]", for effects that last until end of turn (not
 /// "until end of turn, whenever …" or "…, you may …").
@@ -5600,6 +5632,9 @@ fn effect_text(text: &str, ctx: &mut Ctx) -> Option<Effect> {
         // "until end of turn" after the effect (CR 611.2a).
         let hoisted = hoist_until_eot(sentence);
         let sentence = hoisted.as_deref().unwrap_or(sentence);
+        // "gains trample and gets +x/+x" is "gets +x/+x and gains trample".
+        let swapped = swap_gain_get(sentence);
+        let sentence = swapped.as_deref().unwrap_or(sentence);
         // "search your library for a creature card, reveal it, then shuffle
         // and put that card on top" (Worldly Tutor; CR 701.24a): one search.
         if let Some(e) = tutor_to_top(sentence, ctx) {

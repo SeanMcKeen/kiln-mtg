@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Strength in Numbers: until end of turn, target creature gains trample and gets +X/+X, X the number of attacking creatures (CR 608.2h)"
+cr: ["611.2a", "608.2h"]
+verifies: [Strength in Numbers]
+players:
+  - hand: [Strength in Numbers]
+    battlefield: [Grizzly Bears, Savannah Lions, Forest, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Savannah Lions attacks P2"
+  - choose: "Cast Strength in Numbers"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Forest, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [4, 4] }

@@ -19,11 +19,15 @@ use crate::parse::LineIr;
 /// "whenever" is folded into "when".
 pub fn canonical(text: &str) -> Vec<String> {
     let mut lower = text.to_lowercase();
-    // "until end of turn, [effect]" reads as "[effect] until end of turn".
-    if lower.contains("until end of turn, ") {
+    // "until end of turn, [effect]" reads as "[effect] until end of turn",
+    // and "gains trample and gets +x/+x" as "gets +x/+x and gains trample".
+    if lower.contains("until end of turn, ") || lower.contains(" and get") {
         lower = lower
             .split(". ")
-            .map(|s| crate::parse::hoist_until_eot(s).unwrap_or_else(|| s.to_owned()))
+            .map(|s| {
+                let s = crate::parse::hoist_until_eot(s).unwrap_or_else(|| s.to_owned());
+                crate::parse::swap_gain_get(&s).unwrap_or(s)
+            })
             .collect::<Vec<_>>()
             .join(". ");
     }

@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Overwhelming Stampede: until end of turn, creatures you control gain trample and get +X/+X, X the greatest power among them (CR 608.2h)"
+cr: ["611.2a", "608.2h"]
+verifies: [Overwhelming Stampede]
+players:
+  - hand: [Overwhelming Stampede]
+    battlefield: [Grizzly Bears, Hill Giant, Forest, Forest, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Overwhelming Stampede"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Grizzly Bears: [5, 5], Hill Giant: [6, 6] }
