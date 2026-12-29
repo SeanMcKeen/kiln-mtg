@@ -1,0 +1,25 @@
+scenario: kiln-scenario/1
+name: "Reflexes: the enchanted creature has first strike; it kills its blocker and survives (CR 702.7b)"
+cr: ["702.7b", "510.4"]
+verifies: [Reflexes]
+players:
+  - hand: [Reflexes]
+    battlefield: [Grizzly Bears, Mountain]
+  - battlefield: [Savannah Lions]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Reflexes"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - { player: P2, choose: "Savannah Lions blocks Grizzly Bears (P1)" }
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Savannah Lions] }
+  pt: { Grizzly Bears: [2, 2] }

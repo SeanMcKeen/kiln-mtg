@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Hard-Won Jitte: equip; the equipped creature has double strike (CR 702.4b)"
+cr: ["702.4b", "510.4"]
+verifies: [Hard-Won Jitte]
+players:
+  - battlefield: [Hard-Won Jitte, Grizzly Bears, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hard-Won Jitte ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 16 }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Peregrine Mask: equip; the equipped creature has defender and can't attack (CR 702.3b)"
+cr: ["702.3b", "702.6a"]
+verifies: [Peregrine Mask]
+players:
+  - battlefield: [Peregrine Mask, Grizzly Bears, Savannah Lions, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Peregrine Mask ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Grizzly Bears attacks P2"], options_include: ["Savannah Lions attacks P2"] } }
+expect:
+  tapped: { Grizzly Bears: false }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Kathari Remnant: {B}: regenerate it; it survives Lightning Bolt (CR 701.19a)"
+cr: ["701.19a"]
+verifies: [Kathari Remnant]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Kathari Remnant, Swamp, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kathari Remnant ability 2"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Kathari Remnant (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  tapped: { Kathari Remnant: true }
+  pt: { Kathari Remnant: [0, 1] }

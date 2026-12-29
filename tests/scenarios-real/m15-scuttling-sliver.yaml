@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Scuttling Sliver: Slivers have \"{2}: untap this creature\" (CR 701.26b)"
+cr: ["701.26b", "613.1f"]
+verifies: [Scuttling Sliver]
+players:
+  - battlefield: [{ card: Scuttling Sliver, tapped: true }, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Scuttling Sliver ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Scuttling Sliver: false }

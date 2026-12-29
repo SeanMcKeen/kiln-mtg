@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Guard Duty: the enchanted creature has defender and can't attack (CR 702.3b)"
+cr: ["702.3b", "508.1c"]
+verifies: [Guard Duty]
+players:
+  - hand: [Guard Duty]
+    battlefield: [Grizzly Bears, Savannah Lions, Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Guard Duty"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Grizzly Bears attacks P2"], options_include: ["Savannah Lions attacks P2"] } }
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Savannah Lions, Plains, Guard Duty] }

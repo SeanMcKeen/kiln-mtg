@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Yoke of the Damned: when a creature dies, destroy the enchanted creature (CR 603.6c)"
+cr: ["603.6c", "701.8a"]
+verifies: [Yoke of the Damned]
+players:
+  - hand: [Yoke of the Damned, Doom Blade]
+    battlefield: [Swamp, Swamp, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant, Grizzly Bears]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Yoke of the Damned"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Cast Doom Blade"
+  - choose: "Target Grizzly Bears (P2)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Grizzly Bears, Hill Giant], P1.graveyard: [Yoke of the Damned, Doom Blade] }

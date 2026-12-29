@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Horizon Seed: whenever you cast a Spirit or Arcane spell, regenerate target creature (CR 701.19a)"
+cr: ["701.19a", "603.2"]
+verifies: [Horizon Seed]
+players:
+  - hand: [Unnatural Speed, Lightning Bolt]
+    battlefield: [Horizon Seed, Grizzly Bears, Mountain, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: true }
+  pt: { Grizzly Bears: [2, 2] }

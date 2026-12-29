@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Emblem of the Warmind: creatures you control have haste; a summoning-sick creature attacks (CR 702.10b)"
+cr: ["702.10b", "302.6"]
+verifies: [Emblem of the Warmind]
+players:
+  - hand: [Emblem of the Warmind]
+    battlefield: [Hill Giant, { card: Grizzly Bears, sick: true }, Mountain, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Emblem of the Warmind"
+  - choose: "Target Hill Giant (P1)"
+  - choose: "Pay with Mountain, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Hill Giant doesn't attack"
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - pass_all
+expect:
+  life: { P2: 18 }

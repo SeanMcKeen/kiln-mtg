@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Eternal Warrior: the enchanted creature has vigilance; attacking doesn't tap it (CR 702.20b)"
+cr: ["702.20b", "508.1f"]
+verifies: [Eternal Warrior]
+players:
+  - hand: [Eternal Warrior]
+    battlefield: [Grizzly Bears, Mountain]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eternal Warrior"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Executioner's Hood: equip; the equipped creature has intimidate; Hill Giant can't block the equipped or enchanted creature (CR 702.13b)"
+cr: ["702.13b", "509.1b"]
+verifies: ["Executioner's Hood"]
+players:
+  - battlefield: [Executioner's Hood, Grizzly Bears, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Executioner's Hood ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Clot Sliver: Slivers have \"{2}: regenerate this permanent\"; it survives Lightning Bolt (CR 701.19a)"
+cr: ["701.19a", "613.1f"]
+verifies: [Clot Sliver]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Clot Sliver, Mountain, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Clot Sliver ability 2"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Clot Sliver (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  tapped: { Clot Sliver: true }
+  pt: { Clot Sliver: [1, 1] }

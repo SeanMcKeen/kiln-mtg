@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Siren Song Lyre: equip; the equipped creature has \"{2}, {T}: tap target creature\" (CR 702.6a)"
+cr: ["702.6a", "602.2"]
+verifies: [Siren Song Lyre]
+players:
+  - battlefield: [Siren Song Lyre, Grizzly Bears, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Siren Song Lyre ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Grizzly Bears ability 1"
+  - choose: "Target Hill Giant (P2)"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true, Grizzly Bears: true }

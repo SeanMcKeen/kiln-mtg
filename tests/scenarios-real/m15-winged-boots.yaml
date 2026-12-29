@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Winged Boots: equip; the equipped creature has flying; Hill Giant can't block the equipped or enchanted creature (CR 702.9b)"
+cr: ["702.9b", "509.1b"]
+verifies: [Winged Boots]
+players:
+  - battlefield: [Winged Boots, Grizzly Bears, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Winged Boots ability 3"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+  - pass_all
+  - pass_all
+  - choose: "Grizzly Bears attacks P2"
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  tapped: { Grizzly Bears: true }
