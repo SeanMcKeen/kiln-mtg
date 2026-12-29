@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Spawning Grounds: the enchanted land has \"{T}: create a 5/5 Beast with trample\" (CR 303.4)"
+cr: ["303.4", "602.2"]
+verifies: [Spawning Grounds]
+players:
+  - hand: ["Spawning Grounds"]
+    battlefield: [Plains, Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Spawning Grounds"
+  - choose: "Target Plains (P1)"
+  - choose: "Pay with Forest, Forest, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Activate Plains ability 2"
+  - pass_all
+expect:
+  pt: { Beast Token: [5, 5] }

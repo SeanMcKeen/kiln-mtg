@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Stonebrow, Krosan Hero: whenever a creature you control with trample attacks, it gets +2/+2 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: ["Stonebrow, Krosan Hero"]
+players:
+  - battlefield: ["Stonebrow, Krosan Hero"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Stonebrow, Krosan Hero attacks P2"
+  - pass_all
+expect:
+  pt: { "Stonebrow, Krosan Hero": [6, 6] }

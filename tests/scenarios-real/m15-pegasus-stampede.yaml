@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Pegasus Stampede: create a 1/1 white Pegasus with flying (CR 111.1)"
+cr: ["111.1", "702.27a"]
+verifies: [Pegasus Stampede]
+players:
+  - hand: [Pegasus Stampede]
+    battlefield: [Plains, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Pegasus Stampede"
+  - choose: "Don't pay buyback"
+  - choose: "Pay with Plains, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Test Wastes, Pegasus Token], P1.graveyard: [Pegasus Stampede] }

@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Spider-Man, Web-Spinner: whenever it attacks, target creature can't block (CR 509.1b)"
+cr: ["509.1b", "603.2"]
+verifies: ["Spider-Man, Web-Spinner"]
+players:
+  - battlefield: ["Spider-Man, Web-Spinner"]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Spider-Man, Web-Spinner attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

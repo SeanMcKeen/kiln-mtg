@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Sun Ce, Young Conquerer: when it enters, you may return target creature to its owner's hand (CR 603.5)"
+cr: ["603.5", "603.6a"]
+verifies: ["Sun Ce, Young Conquerer"]
+players:
+  - hand: ["Sun Ce, Young Conquerer"]
+    battlefield: [Island, Island, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sun Ce, Young Conquerer"
+  - choose: "Pay with Island, Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.hand: [Hill Giant] }

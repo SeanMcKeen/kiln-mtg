@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Undercover Crocodelf: whenever it deals combat damage to a player, create a Clue (CR 701.16a)"
+cr: ["701.16a", "510.3"]
+verifies: [Undercover Crocodelf]
+players:
+  - battlefield: [Undercover Crocodelf]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Undercover Crocodelf attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Undercover Crocodelf, Clue] }

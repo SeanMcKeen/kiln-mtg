@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Pinecrest Ridge: {T}: add {G}; it doesn't untap during your next untap step (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Pinecrest Ridge]
+players:
+  - battlefield: [Pinecrest Ridge]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Pinecrest Ridge for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

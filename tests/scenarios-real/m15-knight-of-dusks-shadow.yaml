@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Knight of Dusk's Shadow: {1}{B}: it gets +1/+1 (CR 602.2)"
+cr: ["602.2", "611.2c"]
+verifies: ["Knight of Dusk's Shadow"]
+players:
+  - battlefield: ["Knight of Dusk's Shadow", Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Knight of Dusk's Shadow ability 3"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+expect:
+  pt: { "Knight of Dusk's Shadow": [3, 3] }

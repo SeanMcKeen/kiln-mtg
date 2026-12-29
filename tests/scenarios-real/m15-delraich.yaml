@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Delraich: you may sacrifice three black creatures rather than pay its mana cost (CR 118.9)"
+cr: ["118.9", "601.2b"]
+verifies: [Delraich]
+players:
+  - hand: [Delraich]
+    battlefield: [Walking Corpse, Walking Corpse, Walking Corpse]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Delraich"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Delraich], P1.graveyard: [Walking Corpse, Walking Corpse, Walking Corpse] }

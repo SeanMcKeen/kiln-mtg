@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Morkrut Necropod: whenever it attacks, sacrifice another creature or land (CR 701.21a)"
+cr: ["701.21a", "603.2"]
+verifies: [Morkrut Necropod]
+players:
+  - battlefield: [Morkrut Necropod, Forest]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Morkrut Necropod attacks P2"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Forest] }

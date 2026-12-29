@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hooded Brawler: exert it as it attacks; when you do, it gets a bonus (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Hooded Brawler]
+players:
+  - battlefield: [Hooded Brawler]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Hooded Brawler attacks P2"
+  - choose: "Exert Hooded Brawler"
+  - pass_all
+expect:
+  pt: { Hooded Brawler: [5, 4] }

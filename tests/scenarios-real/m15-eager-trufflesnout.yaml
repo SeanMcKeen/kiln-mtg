@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Eager Trufflesnout: whenever it deals combat damage to a player, create a Food (CR 111.10b)"
+cr: ["111.10b", "510.3"]
+verifies: [Eager Trufflesnout]
+players:
+  - battlefield: [Eager Trufflesnout]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Eager Trufflesnout attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Eager Trufflesnout, Food] }

@@ -1,0 +1,22 @@
+scenario: kiln-scenario/1
+name: "Kami of Fire's Roar: whenever you cast a Spirit or Arcane spell, target creature can't block (CR 509.1b)"
+cr: ["509.1b", "603.2"]
+verifies: ["Kami of Fire's Roar"]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Grizzly Bears, "Kami of Fire's Roar", Mountain]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Grizzly Bears attacks P2"
+  - choose: "Kami of Fire's Roar doesn't attack"
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+  - pass_all
+  - pass_all
+  - check: { decision: { player: P1, kind: priority } }
+expect:
+  life: { P1: 20 }

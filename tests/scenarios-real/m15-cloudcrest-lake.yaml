@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Cloudcrest Lake: {T}: add {W}; it doesn't untap during your next untap step (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Cloudcrest Lake]
+players:
+  - battlefield: [Cloudcrest Lake]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Cloudcrest Lake for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Ahn-Crop Champion: exert it as it attacks; when you do, untap all other creatures you control (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Ahn-Crop Champion]
+players:
+  - battlefield: [Ahn-Crop Champion, { card: Grizzly Bears, tapped: true }]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Ahn-Crop Champion attacks P2"
+  - choose: "Exert Ahn-Crop Champion"
+  - pass_all
+expect:
+  tapped: { Grizzly Bears: false }

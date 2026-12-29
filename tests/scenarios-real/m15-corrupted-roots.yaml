@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Corrupted Roots: whenever the enchanted land becomes tapped, its controller loses 2 life (CR 603.2)"
+cr: ["603.2", "303.4"]
+verifies: [Corrupted Roots]
+players:
+  - hand: [Corrupted Roots]
+    battlefield: [Forest, Swamp]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Corrupted Roots"
+  - choose: "Target Forest (P1)"
+  - choose: "Pay with Swamp"
+  - pass_all
+  - choose: "Tap Forest for {G}"
+  - pass_all
+expect:
+  life: { P1: 18 }

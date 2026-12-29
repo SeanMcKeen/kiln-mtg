@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Vindictive Mob: when it enters, sacrifice a creature (CR 701.21a)"
+cr: ["701.21a", "603.6a"]
+verifies: [Vindictive Mob]
+players:
+  - hand: [Vindictive Mob]
+    battlefield: [Grizzly Bears, Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Vindictive Mob"
+  - choose: "Pay with Swamp, Swamp, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - pass_all
+  - choose: "Sacrifice Grizzly Bears (P1)"
+expect:
+  zones: { P1.graveyard: [Grizzly Bears] }

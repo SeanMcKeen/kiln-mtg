@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Vec Townships: {T}: add {W}; it doesn't untap during your next untap step (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Vec Townships]
+players:
+  - battlefield: [Vec Townships]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Vec Townships for mana"
+  - choose: "Add {W}"
+expect:
+  pool: { P1: "{W}" }

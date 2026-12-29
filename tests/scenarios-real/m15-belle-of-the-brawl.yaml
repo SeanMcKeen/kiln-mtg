@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Belle of the Brawl: whenever it attacks, other Knights you control get +1/+0 (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: [Belle of the Brawl]
+players:
+  - battlefield: [Belle of the Brawl, "Knight of Dusk's Shadow"]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Belle of the Brawl attacks P2"
+  - choose: "Knight of Dusk's Shadow attacks P2"
+  - pass_all
+expect:
+  pt: { "Knight of Dusk's Shadow": [3, 2] }

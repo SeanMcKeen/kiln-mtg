@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Belligerent Guest: whenever it deals combat damage to a player, create a Blood (CR 111.10g)"
+cr: ["111.10g", "510.3"]
+verifies: [Belligerent Guest]
+players:
+  - battlefield: [Belligerent Guest]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Belligerent Guest attacks P2"
+  - pass_all
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Belligerent Guest, Blood] }

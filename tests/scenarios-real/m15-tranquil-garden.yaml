@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Tranquil Garden: {T}: add {G}; it doesn't untap during your next untap step (CR 106.1)"
+cr: ["106.1", "605.1a"]
+verifies: [Tranquil Garden]
+players:
+  - battlefield: [Tranquil Garden]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Tranquil Garden for mana"
+  - choose: "Add {G}"
+expect:
+  pool: { P1: "{G}" }

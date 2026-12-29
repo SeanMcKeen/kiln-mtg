@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Sidar Jabari: whenever it attacks, tap target creature defending player controls (CR 701.26a)"
+cr: ["701.26a", "603.2"]
+verifies: [Sidar Jabari]
+players:
+  - battlefield: [Sidar Jabari]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Sidar Jabari attacks P2"
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  tapped: { Hill Giant: true }

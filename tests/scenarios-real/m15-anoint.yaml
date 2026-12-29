@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Anoint: prevent the next 3 damage to target creature; the Bears survive Lightning Bolt (CR 615.7)"
+cr: ["615.7"]
+verifies: [Anoint]
+players:
+  - hand: [Anoint, Lightning Bolt]
+    battlefield: [Grizzly Bears, Plains, Mountain]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Anoint"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Plains"
+  - pass_all
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Grizzly Bears (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Plains, Mountain], P1.graveyard: [Anoint, Lightning Bolt] }

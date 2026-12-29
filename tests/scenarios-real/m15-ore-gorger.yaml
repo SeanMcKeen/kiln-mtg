@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ore Gorger: whenever you cast a Spirit or Arcane spell, you may destroy target nonbasic land (CR 603.5)"
+cr: ["603.5", "701.8a"]
+verifies: [Ore Gorger]
+players:
+  - hand: [Unnatural Speed]
+    battlefield: [Ore Gorger, Mountain]
+  - battlefield: [Quicksand]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Unnatural Speed"
+  - choose: "Target Ore Gorger (P1)"
+  - choose: "Pay with Mountain"
+  - choose: "Target Quicksand (P2)"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P2.graveyard: [Quicksand] }

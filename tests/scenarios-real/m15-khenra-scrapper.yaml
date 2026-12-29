@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Khenra Scrapper: exert it as it attacks; when you do, it gets a bonus (CR 701.43a)"
+cr: ["701.43a", "603.12"]
+verifies: [Khenra Scrapper]
+players:
+  - battlefield: [Khenra Scrapper]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Khenra Scrapper attacks P2"
+  - choose: "Exert Khenra Scrapper"
+  - pass_all
+expect:
+  pt: { Khenra Scrapper: [4, 3] }

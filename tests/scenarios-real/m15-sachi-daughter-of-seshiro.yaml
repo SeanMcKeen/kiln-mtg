@@ -1,0 +1,11 @@
+scenario: kiln-scenario/1
+name: "Sachi, Daughter of Seshiro: other Snake creatures you control get +0/+1 (CR 613.4c)"
+cr: ["613.4c"]
+verifies: ["Sachi, Daughter of Seshiro"]
+players:
+  - battlefield: ["Sachi, Daughter of Seshiro", Hooded Brawler]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+expect:
+  pt: { Hooded Brawler: [3, 3] }
