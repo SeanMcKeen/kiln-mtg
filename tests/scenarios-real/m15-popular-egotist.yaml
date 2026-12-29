@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Popular Egotist: {1}{B}, sacrifice another creature: indestructible, tap it; sacrificing drains 1 (CR 603.2)"
+cr: ["603.2", "602.2"]
+verifies: [Popular Egotist]
+players:
+  - battlefield: [Popular Egotist, Grizzly Bears, Swamp, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Popular Egotist ability 1"
+  - choose: "Pay with Swamp, Test Wastes"
+  - choose: "Target P2"
+  - pass_all
+  - pass_all
+expect:
+  tapped: { Popular Egotist: true }
+  life: { P1: 21, P2: 19 }

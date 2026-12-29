@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Static Snare: flash, costs {1} less per attacker; when it enters, exile target creature an opponent controls (CR 601.2f)"
+cr: ["601.2f", "610.3"]
+verifies: [Static Snare]
+players:
+  - hand: [Static Snare]
+    battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [Hill Giant]
+turn: { number: 2, active: P2, step: declare_attackers }
+script:
+  - { player: P2, choose: "Hill Giant attacks P1" }
+  - { player: P2, choose: Pass }
+  - choose: "Cast Static Snare"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { exile: [Hill Giant] }
+  life: { P1: 20 }

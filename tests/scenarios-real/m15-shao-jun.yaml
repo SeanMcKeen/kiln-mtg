@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Shao Jun: Rope Dart: tap two untapped artifacts you control: 1 damage to each opponent (CR 602.2)"
+cr: ["602.2", "120.3"]
+verifies: [Shao Jun]
+players:
+  - battlefield: [Shao Jun, Welding Jar, Welding Jar]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Shao Jun ability 2"
+  - pass_all
+expect:
+  life: { P2: 19 }
+  tapped: { Welding Jar: true }

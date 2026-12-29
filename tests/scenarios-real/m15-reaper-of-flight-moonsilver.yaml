@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Reaper of Flight Moonsilver: delirium: sacrifice another creature: +2/+1 (CR 602.5b)"
+cr: ["602.5b", "700.4"]
+verifies: [Reaper of Flight Moonsilver]
+players:
+  - battlefield: [Reaper of Flight Moonsilver, Grizzly Bears]
+    graveyard: [Forest, Hill Giant, Lightning Bolt, Ornithopter]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Reaper of Flight Moonsilver ability 2"
+  - pass_all
+expect:
+  pt: { Reaper of Flight Moonsilver: [5, 4] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Salvage Titan: you may sacrifice three artifacts rather than pay its mana cost (CR 118.9)"
+cr: ["118.9", "601.2b"]
+verifies: [Salvage Titan]
+players:
+  - hand: [Salvage Titan]
+    battlefield: [Welding Jar, Welding Jar, Ornithopter]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Salvage Titan"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Salvage Titan], P1.graveyard: [Welding Jar, Welding Jar, Ornithopter] }

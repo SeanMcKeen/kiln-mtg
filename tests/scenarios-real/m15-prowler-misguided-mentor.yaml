@@ -1,0 +1,17 @@
+scenario: kiln-scenario/1
+name: "Prowler, Misguided Mentor: combat damage to a player puts a +1/+1 counter on another target creature you control (CR 510.3)"
+cr: ["510.3"]
+verifies: ["Prowler, Misguided Mentor"]
+players:
+  - battlefield: ["Prowler, Misguided Mentor", Grizzly Bears]
+  - {}
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Prowler, Misguided Mentor attacks P2"
+  - choose: "Grizzly Bears doesn't attack"
+  - pass_all
+  - pass_all
+  - choose: "Target Grizzly Bears (P1)"
+  - pass_all
+expect:
+  counters: { Grizzly Bears: { "+1/+1": 1 } }

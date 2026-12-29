@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Jungle Basin: when it enters, sacrifice it unless you return an untapped Forest you control to its owner's hand (CR 603.6a)"
+cr: ["603.6a", "305.1"]
+verifies: [Jungle Basin]
+players:
+  - hand: [Jungle Basin]
+    battlefield: [Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Jungle Basin"
+  - pass_all
+  - choose: "Pay"
+expect:
+  zones: { P1.hand: [Forest], P1.battlefield: [Jungle Basin] }

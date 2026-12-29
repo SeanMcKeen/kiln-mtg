@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Coral Atoll: when it enters, sacrifice it unless you return an untapped Island you control to its owner's hand (CR 603.6a)"
+cr: ["603.6a", "305.1"]
+verifies: [Coral Atoll]
+players:
+  - hand: [Coral Atoll]
+    battlefield: [Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Play Coral Atoll"
+  - pass_all
+  - choose: "Pay"
+expect:
+  zones: { P1.hand: [Island], P1.battlefield: [Coral Atoll] }

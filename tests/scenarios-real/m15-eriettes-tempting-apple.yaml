@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Eriette's Tempting Apple: when it enters, gain control of target creature until end of turn; untap it (CR 613.1b)"
+cr: ["613.1b", "603.6a"]
+verifies: ["Eriette's Tempting Apple"]
+players:
+  - hand: ["Eriette's Tempting Apple"]
+    battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - battlefield: [{ card: Hill Giant, tapped: true }]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Eriette's Tempting Apple"
+  - choose: "Pay with Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Target Hill Giant (P2)"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Test Wastes, Test Wastes, Test Wastes, Test Wastes, "Eriette's Tempting Apple", Hill Giant] }
+  tapped: { Hill Giant: false }

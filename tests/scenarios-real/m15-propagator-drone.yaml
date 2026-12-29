@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Propagator Drone: {3}{G}: create a 0/1 Eldrazi Spawn (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Propagator Drone]
+players:
+  - battlefield: [Propagator Drone, Forest, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Propagator Drone ability 3"
+  - choose: "Pay with Forest, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Propagator Drone, Forest, Test Wastes, Test Wastes, Test Wastes, Eldrazi Spawn Token] }

@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Kels, Fight Fixer: {1}, sacrifice a creature: indestructible; sacrificing lets you pay {U/B} to draw (CR 603.2)"
+cr: ["603.2", "602.2"]
+verifies: ["Kels, Fight Fixer"]
+players:
+  - battlefield: ["Kels, Fight Fixer", Grizzly Bears, Test Wastes, Swamp]
+    library: [Hill Giant]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Kels, Fight Fixer ability 3"
+  - choose: "Pay with Test Wastes"
+  - choose: "Sacrifice Grizzly Bears (P1)"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Swamp"
+  - pass_all
+expect:
+  zones: { P1.hand: [Hill Giant], P1.graveyard: [Grizzly Bears] }

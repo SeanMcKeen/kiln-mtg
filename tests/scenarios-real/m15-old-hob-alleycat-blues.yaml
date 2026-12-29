@@ -1,0 +1,13 @@
+scenario: kiln-scenario/1
+name: "Old Hob, Alleycat Blues: at the beginning of combat on your turn, create a 2/2 Mutant with haste (CR 603.2)"
+cr: ["603.2"]
+verifies: ["Old Hob, Alleycat Blues"]
+players:
+  - battlefield: ["Old Hob, Alleycat Blues"]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+expect:
+  zones: { P1.battlefield: ["Old Hob, Alleycat Blues", Mutant Token] }

@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Obuun, Mul Daya Ancestor: at the beginning of combat, up to one target land becomes an X/X Elemental, X Obuun's power (CR 611.2c)"
+cr: ["611.2c", "603.2"]
+verifies: ["Obuun, Mul Daya Ancestor"]
+players:
+  - battlefield: ["Obuun, Mul Daya Ancestor", Forest]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - choose: "Target Forest (P1)"
+  - pass_all
+expect:
+  pt: { Forest: [3, 3] }

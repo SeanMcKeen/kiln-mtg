@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Sram's Expertise: create three 1/1 Servo artifact creature tokens (CR 111.1)"
+cr: ["111.1"]
+verifies: ["Sram's Expertise"]
+players:
+  - hand: ["Sram's Expertise"]
+    battlefield: [Plains, Plains, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Sram's Expertise"
+  - choose: "Pay with Plains, Plains, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Plains, Plains, Test Wastes, Test Wastes, Servo Token, Servo Token, Servo Token] }

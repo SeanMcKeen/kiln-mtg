@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Teneb, the Harvester: combat damage to a player, pay {2}{B}: put target creature card from a graveyard onto the battlefield (CR 510.3)"
+cr: ["510.3", "603.5"]
+verifies: ["Teneb, the Harvester"]
+players:
+  - battlefield: ["Teneb, the Harvester", Swamp, Test Wastes, Test Wastes]
+  - graveyard: [Hill Giant]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Teneb, the Harvester attacks P2"
+  - pass_all
+  - pass_all
+  - choose: "Target Hill Giant"
+  - pass_all
+  - choose: "Yes"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+expect:
+  zones: { P1.battlefield: ["Teneb, the Harvester", Swamp, Test Wastes, Test Wastes, Hill Giant] }

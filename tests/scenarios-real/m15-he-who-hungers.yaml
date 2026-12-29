@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "He Who Hungers: {1}, sacrifice a Spirit: target opponent discards a card you choose (CR 701.9a)"
+cr: ["701.9a", "602.2"]
+verifies: [He Who Hungers]
+players:
+  - battlefield: [He Who Hungers, Test Wastes]
+  - hand: [Hill Giant]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate He Who Hungers ability 2"
+  - choose: "Target P2"
+  - choose: "Pay with Test Wastes"
+  - pass_all
+expect:
+  zones: { P2.graveyard: [Hill Giant], P1.graveyard: [He Who Hungers] }

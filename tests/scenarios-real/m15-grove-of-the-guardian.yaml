@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "Grove of the Guardian: {3}{G}{W}, {T}, tap two creatures, sacrifice it: an 8/8 Elemental with vigilance (CR 602.2)"
+cr: ["602.2", "111.1"]
+verifies: [Grove of the Guardian]
+players:
+  - battlefield: [Grove of the Guardian, Grizzly Bears, Savannah Lions, Forest, Plains, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Grove of the Guardian ability 2"
+  - choose: "Pay with Forest, Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.battlefield: [Grizzly Bears, Savannah Lions, Forest, Plains, Test Wastes, Test Wastes, Test Wastes, Elemental Token] }
+  pt: { Elemental Token: [8, 8] }

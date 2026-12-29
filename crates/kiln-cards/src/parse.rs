@@ -1082,10 +1082,13 @@ fn restore_token_names(abilities: &mut Vec<Ability>, text: &str, card: &str) {
         if printed.is_empty() || printed.contains('\n') {
             continue;
         }
-        let mut lower = printed.to_lowercase();
-        if !card.is_empty() {
-            lower = lower.replace(&card.to_lowercase(), "~");
-        }
+        // The parser read the line with the card's name, and its short name
+        // ("Koma" in "Koma's Coil"; CR 201.5), as "~".
+        let lower = if card.is_empty() {
+            printed.to_lowercase()
+        } else {
+            normalize_line(printed, card)
+        };
         let parsed = title_words(&lower);
         if parsed == printed {
             continue;
@@ -13222,7 +13225,12 @@ fn quoted_grant(l: &str) -> Option<Ability> {
         return None;
     }
     // "equipped creature has \"whenever ~ attacks, draw a card.\"": in the
-    // granted ability, "~" is the creature that has it.
+    // granted ability, "~" is the creature that has it. But "permanents
+    // named ~" there names the granting card (Food Fight; CR 201.2), which
+    // the holder's same-name filter can't express: leave it unparsed.
+    if inner.contains("named ~") {
+        return None;
+    }
     let ability = activated(inner).or_else(|| triggered(inner.trim_end_matches('.')))?;
     Some(Ability::Static(StaticAbility {
         effect: StaticEffect::GrantAbility {

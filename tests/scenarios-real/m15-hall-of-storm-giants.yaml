@@ -1,0 +1,14 @@
+scenario: kiln-scenario/1
+name: "Hall of Storm Giants: {5}{U}: it becomes a 7/7 Giant with ward {3} until end of turn (CR 611.2c)"
+cr: ["611.2c", "305.1"]
+verifies: [Hall of Storm Giants]
+players:
+  - battlefield: [Hall of Storm Giants, Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Hall of Storm Giants ability 3"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  pt: { Hall of Storm Giants: [7, 7] }
