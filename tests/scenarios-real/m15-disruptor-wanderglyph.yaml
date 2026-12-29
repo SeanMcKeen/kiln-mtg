@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Disruptor Wanderglyph: whenever it attacks, exile target card from an opponent's graveyard (CR 603.2)"
+cr: ["603.2", "406.2"]
+verifies: [Disruptor Wanderglyph]
+players:
+  - battlefield: [Disruptor Wanderglyph]
+    graveyard: [Island]
+  - graveyard: [Forest]
+turn: { number: 2, active: P1, step: declare_attackers }
+script:
+  - choose: "Disruptor Wanderglyph attacks P2"
+  - check: { decision: { player: P1, options_exclude: ["Target Island"], options_include: ["Target Forest"] } }
+  - choose: "Target Forest"
+  - pass_all
+expect:
+  zones: { exile: [Forest], P1.graveyard: [Island] }

@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Leonin of the Lost Pride: when it dies, exile target card from an opponent's graveyard (CR 603.6c)"
+cr: ["603.6c", "406.2"]
+verifies: [Leonin of the Lost Pride]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Leonin of the Lost Pride, Mountain]
+  - graveyard: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Leonin of the Lost Pride (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Forest"
+  - pass_all
+expect:
+  zones: { exile: [Forest], P1.graveyard: [Lightning Bolt, Leonin of the Lost Pride] }

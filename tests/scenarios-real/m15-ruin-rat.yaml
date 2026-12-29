@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Ruin Rat: when it dies, exile target card from an opponent's graveyard (CR 603.6c)"
+cr: ["603.6c", "406.2"]
+verifies: [Ruin Rat]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Ruin Rat, Mountain]
+  - graveyard: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target Ruin Rat (P1)"
+  - choose: "Pay with Mountain"
+  - pass_all
+  - choose: "Target Forest"
+  - pass_all
+expect:
+  zones: { exile: [Forest], P1.graveyard: [Lightning Bolt, Ruin Rat] }

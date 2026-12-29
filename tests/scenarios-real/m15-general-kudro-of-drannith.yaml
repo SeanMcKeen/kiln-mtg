@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "General Kudro of Drannith: other Humans get +1/+1; when a Human enters, exile target card from an opponent's graveyard (CR 613.4c)"
+cr: ["613.4c", "603.6a"]
+verifies: [General Kudro of Drannith]
+players:
+  - hand: [General Kudro of Drannith]
+    battlefield: [Meddling Youths, Plains, Swamp, Test Wastes]
+  - graveyard: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast General Kudro of Drannith"
+  - choose: "Pay with Plains, Swamp, Test Wastes"
+  - pass_all
+  - choose: "Target Forest"
+  - pass_all
+expect:
+  zones: { exile: [Forest] }
+  pt: { Meddling Youths: [5, 6] }

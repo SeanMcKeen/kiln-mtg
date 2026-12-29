@@ -1,0 +1,23 @@
+scenario: kiln-scenario/1
+name: "Spell Burst: counter target spell with mana value X; X = 1 counters Lightning Bolt (CR 107.3a)"
+cr: ["107.3a", "701.6a"]
+verifies: [Spell Burst]
+players:
+  - hand: [Lightning Bolt]
+    battlefield: [Mountain]
+  - hand: ["Spell Burst"]
+    battlefield: [Island, Test Wastes]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Lightning Bolt"
+  - choose: "Target P2"
+  - choose: "Pay with Mountain"
+  - pass: 1
+  - { player: P2, choose: "Cast Spell Burst" }
+  - { player: P2, choose: "Choose 1" }
+  - { player: P2, choose: "Target Lightning Bolt" }
+  - { player: P2, choose: "Pay with Island, Test Wastes" }
+  - pass_all
+expect:
+  life: { P2: 20 }
+  zones: { P1.graveyard: [Lightning Bolt], P2.graveyard: ["Spell Burst"] }

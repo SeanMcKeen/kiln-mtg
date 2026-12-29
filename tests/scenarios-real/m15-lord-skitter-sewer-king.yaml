@@ -1,0 +1,16 @@
+scenario: kiln-scenario/1
+name: "Lord Skitter, Sewer King: at the beginning of combat, create a Rat; when another Rat enters, exile up to one target card from an opponent's graveyard (CR 603.2)"
+cr: ["603.2", "111.1"]
+verifies: ["Lord Skitter, Sewer King"]
+players:
+  - battlefield: ["Lord Skitter, Sewer King"]
+  - graveyard: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - pass_all
+  - pass_all
+  - choose: "Target Forest"
+  - pass_all
+expect:
+  zones: { exile: [Forest] }
+  pt: { Rat Token: [1, 1] }

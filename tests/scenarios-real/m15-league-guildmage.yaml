@@ -1,0 +1,15 @@
+scenario: kiln-scenario/1
+name: "League Guildmage: {3}{U}, {T}: draw a card (CR 121.1)"
+cr: ["121.1", "602.2"]
+verifies: [League Guildmage]
+players:
+  - battlefield: [League Guildmage, Island, Test Wastes, Test Wastes, Test Wastes]
+    library: [Memnite, Island]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate League Guildmage ability 1"
+  - choose: "Pay with Island, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.hand: [Memnite] }

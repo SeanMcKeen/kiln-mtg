@@ -2931,6 +2931,10 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
         if probe.lit(" from your graveyard") {
             f.zone = Some(ZoneName::Graveyard);
             f.owner = PlayerRel::You;
+        } else if probe.lit(" from an opponent's graveyard") {
+            // Disposal Mummy.
+            f.zone = Some(ZoneName::Graveyard);
+            f.owner = PlayerRel::Opponent;
         } else if probe.lit(" from a graveyard") || probe.lit(" from graveyards") {
             f.zone = Some(ZoneName::Graveyard);
         }
@@ -2942,6 +2946,11 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
                 } else if probe.lit(" an opponent controls") {
                     f.controller = PlayerRel::Opponent;
                 }
+            }
+            // "counter target spell with mana value x" (Spell Blast; CR
+            // 107.3a: X from the cost).
+            if !f.mana_value_x && probe.lit(" with mana value x") {
+                f.mana_value_x = true;
             }
             *c = probe;
             return Some(ctx.add(TargetSpec {
@@ -3020,11 +3029,18 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
                 *c = probe;
             }
         }
+        // "counter target spell with mana value x" (Spell Blast; CR 107.3a).
+        let mut probe = *c;
+        let mana_value_x = probe.lit(" with mana value x") && !probe.s.starts_with(" or ") && {
+            *c = probe;
+            true
+        };
         return Some(ctx.add(TargetSpec {
             what: TargetKind::Spell(ObjectFilter {
                 single_target,
                 min_mana_value,
                 max_mana_value,
+                mana_value_x,
                 ..ObjectFilter::default()
             }),
             up_to,

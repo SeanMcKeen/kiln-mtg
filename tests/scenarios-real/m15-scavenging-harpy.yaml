@@ -1,0 +1,19 @@
+scenario: kiln-scenario/1
+name: "Scavenging Harpy: when it enters, exile target card from an opponent's graveyard (CR 603.6a)"
+cr: ["603.6a", "406.2"]
+verifies: [Scavenging Harpy]
+players:
+  - hand: [Scavenging Harpy]
+    battlefield: [Swamp, Test Wastes, Test Wastes]
+    graveyard: [Island]
+  - graveyard: [Forest]
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Scavenging Harpy"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - check: { decision: { player: P1, options_exclude: ["Target Island"], options_include: ["Target Forest"] } }
+  - choose: "Target Forest"
+  - pass_all
+expect:
+  zones: { exile: [Forest], P1.graveyard: [Island] }

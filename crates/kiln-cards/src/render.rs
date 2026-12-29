@@ -2501,6 +2501,8 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
             let noun = card_phrase_n(&g, many);
             let whose = if f.owner == PlayerRel::You {
                 "your graveyard"
+            } else if f.owner == PlayerRel::Opponent && !many {
+                "an opponent's graveyard"
             } else if many && t.same_zone {
                 // Unlicensed Hearse (CR 601.2c).
                 "a single graveyard"
@@ -2582,6 +2584,12 @@ fn target_phrase(targets: &[TargetSpec], i: u8) -> String {
                 PlayerRel::You => " you control",
                 PlayerRel::Opponent => " an opponent controls",
                 PlayerRel::Any => "",
+            };
+            // "target spell with mana value x" (Spell Blast).
+            let tail = if std::mem::take(&mut g.mana_value_x) {
+                format!("{tail} with mana value x")
+            } else {
+                tail.to_owned()
             };
             let adj = spell_adjectives(&g);
             if adj.is_empty() {
