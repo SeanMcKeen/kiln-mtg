@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Forever Young: put any number of target cards from your graveyard on top of your library in any order (CR 401.4)"
+cr: ["401.4", "115.1d"]
+verifies: [Forever Young]
+players:
+  - hand: ["Forever Young"]
+    battlefield: [Swamp, Test Wastes]
+    graveyard: [Grizzly Bears, Hill Giant, Island]
+    library: [Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Forever Young"
+  - choose: "Target Grizzly Bears"
+  - choose: "Target Hill Giant"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Put on top Grizzly Bears"
+expect:
+  zones: { P1.hand: [Hill Giant], P1.library: [Grizzly Bears, Plains] }

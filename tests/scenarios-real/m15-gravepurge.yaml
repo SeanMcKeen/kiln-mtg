@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Gravepurge: put any number of target cards from your graveyard on top of your library in any order (CR 401.4)"
+cr: ["401.4", "115.1d"]
+verifies: [Gravepurge]
+players:
+  - hand: ["Gravepurge"]
+    battlefield: [Swamp, Test Wastes, Test Wastes]
+    graveyard: [Hill Giant, Grizzly Bears, Island]
+    library: [Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Gravepurge"
+  - choose: "Target Hill Giant"
+  - choose: "Target Grizzly Bears"
+  - choose: "Pay with Swamp, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on top Hill Giant"
+expect:
+  zones: { P1.hand: [Grizzly Bears], P1.library: [Hill Giant, Plains] }

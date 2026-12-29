@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Perpetual Timepiece: {2}, exile it: shuffle any number of target cards from your graveyard into your library (CR 701.24a)"
+cr: ["701.24a", "115.1d"]
+verifies: [Perpetual Timepiece]
+players:
+  - battlefield: [Perpetual Timepiece, Test Wastes, Test Wastes]
+    graveyard: [Grizzly Bears, Island]
+    library: [Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Perpetual Timepiece ability 2"
+  - choose: "Target Grizzly Bears"
+  - choose: "Target Island"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [], exile: [Perpetual Timepiece] }

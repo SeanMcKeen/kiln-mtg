@@ -1,0 +1,18 @@
+scenario: kiln-scenario/1
+name: "Wand of Vertebrae: {2}, {T}, exile it: shuffle up to five target cards from your graveyard into your library (CR 701.24a)"
+cr: ["701.24a", "115.1d"]
+verifies: [Wand of Vertebrae]
+players:
+  - battlefield: [Wand of Vertebrae, Test Wastes, Test Wastes]
+    graveyard: [Grizzly Bears, Island]
+    library: [Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Activate Wand of Vertebrae ability 2"
+  - choose: "Target Grizzly Bears"
+  - choose: "No more targets"
+  - choose: "Pay with Test Wastes, Test Wastes"
+  - pass_all
+expect:
+  zones: { P1.graveyard: [Island], exile: [Wand of Vertebrae] }

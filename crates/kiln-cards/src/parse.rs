@@ -2948,6 +2948,10 @@ fn target_counted(c: &mut Cur, ctx: &mut Ctx) -> Option<u8> {
             return None;
         }
         Some(n)
+    } else if c.s.starts_with("any number of target ") {
+        // "any number of target creature cards" (CR 115.1d, 601.2c).
+        c.lit("any number of ");
+        Some(u32::MAX)
     } else if c.s.starts_with("one or two target ") {
         c.lit("one or two ");
         ctx.exact = Some(1);
@@ -8617,6 +8621,27 @@ fn clause(c: &mut Cur, ctx: &mut Ctx) -> Option<Effect> {
     if let Some(who) = who {
         *c = probe;
         return Some(crate::ir::shuffle_graveyard_into_library(who));
+    }
+    ctx.targets.truncate(mark);
+    // "shuffle up to three target cards from your graveyard into your
+    // library" (Memory's Journey; CR 701.24a).
+    let mut probe = *c;
+    if probe.lit("shuffle ")
+        && let Some(what @ ObjectSet::One(ObjectRef::Target(_))) = objects(&mut probe, ctx)
+        && ctx.targets.len() == mark + 1
+        && matches!(&ctx.targets[mark].what,
+            TargetKind::Object(f) if f.zone == Some(ZoneName::Graveyard))
+        && probe.lit(" into your library")
+    {
+        *c = probe;
+        return Some(Effect::Seq(vec![
+            Effect::Move {
+                what,
+                to: Destination::TopOfLibrary,
+                under_owners: false,
+            },
+            Effect::Shuffle(PlayerRef::You),
+        ]));
     }
     ctx.targets.truncate(mark);
     // "put target creature on top of its owner's library" (CR 401.4).

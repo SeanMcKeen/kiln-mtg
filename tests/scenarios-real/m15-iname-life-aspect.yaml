@@ -1,0 +1,21 @@
+scenario: kiln-scenario/1
+name: "Iname, Life Aspect: when it dies, you may exile it; if you do, return any number of target Spirit cards from your graveyard to your hand (CR 115.1d)"
+cr: ["603.6c", "115.1d"]
+verifies: ["Iname, Life Aspect"]
+players:
+  - hand: [Doom Blade]
+    battlefield: ["Iname, Life Aspect", Swamp, Test Wastes]
+    graveyard: [Kami of Ancient Law, Grizzly Bears]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Doom Blade"
+  - choose: "Target Iname, Life Aspect (P1)"
+  - choose: "Pay with Swamp, Test Wastes"
+  - pass_all
+  - choose: "Target Kami of Ancient Law"
+  - choose: "No more targets"
+  - pass_all
+  - choose: "Yes"
+expect:
+  zones: { P1.hand: [Kami of Ancient Law], exile: ["Iname, Life Aspect"], P1.graveyard: [Grizzly Bears, Doom Blade] }

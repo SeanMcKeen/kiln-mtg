@@ -3648,6 +3648,19 @@ fn effect(e: &Effect, t: &[TargetSpec]) -> String {
         e if *e == crate::ir::shuffle_this_into_library() => {
             "shuffle it into its owner's library".into()
         }
+        // Memory's Journey (CR 701.24a).
+        Effect::Seq(v)
+            if matches!(v.as_slice(), [Effect::Move {
+                what: ObjectSet::One(ObjectRef::Target(_)),
+                to: Destination::TopOfLibrary,
+                under_owners: false,
+            }, Effect::Shuffle(PlayerRef::You)]) =>
+        {
+            let Effect::Move { what, .. } = &v[0] else {
+                return String::new();
+            };
+            format!("shuffle {} into your library", objects(what, t))
+        }
         // Feldon's Cane (CR 701.24a).
         Effect::Seq(v)
             if matches!(v.last(), Some(Effect::Shuffle(who))

@@ -1,0 +1,20 @@
+scenario: kiln-scenario/1
+name: "Frantic Salvage: put any number of target cards from your graveyard on top of your library in any order (CR 401.4)"
+cr: ["401.4", "115.1d"]
+verifies: [Frantic Salvage]
+players:
+  - hand: ["Frantic Salvage"]
+    battlefield: [Plains, Test Wastes, Test Wastes, Test Wastes]
+    graveyard: [Sol Ring, Ornithopter, Island]
+    library: [Plains]
+  - {}
+turn: { number: 4, active: P1, step: precombat_main }
+script:
+  - choose: "Cast Frantic Salvage"
+  - choose: "Target Sol Ring"
+  - choose: "Target Ornithopter"
+  - choose: "Pay with Plains, Test Wastes, Test Wastes, Test Wastes"
+  - pass_all
+  - choose: "Put on top Sol Ring"
+expect:
+  zones: { P1.hand: [Ornithopter], P1.library: [Sol Ring, Plains] }

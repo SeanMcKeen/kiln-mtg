@@ -2566,6 +2566,43 @@ impl Game {
                             who: p,
                         });
                     }
+                } else if matches!(to, Destination::TopOfLibrary | Destination::BottomOfLibrary)
+                    && ids.len() > 1
+                    && !self.shuffled_next(&t.ctx, path)
+                {
+                    // CR 401.4: the owner of cards put on top (or the bottom)
+                    // of a library at the same time arranges them.
+                    let mut owners: Vec<PlayerId> = ids
+                        .iter()
+                        .filter_map(|id| self.obj(*id).map(|o| o.owner))
+                        .collect();
+                    owners.sort_unstable();
+                    owners.dedup();
+                    for p in owners.into_iter().rev() {
+                        let mine: Vec<ObjectId> = ids
+                            .iter()
+                            .copied()
+                            .filter(|id| self.obj(*id).is_some_and(|o| o.owner == p))
+                            .collect();
+                        if mine.len() < 2 {
+                            t.frames.push(Frame::Place { ids: mine, to, who });
+                            continue;
+                        }
+                        let n = u32::try_from(mine.len()).unwrap_or(u32::MAX);
+                        t.frames.push(Frame::Pick(Pick {
+                            who: p,
+                            purpose: if to == Destination::TopOfLibrary {
+                                CardPurpose::PutOnTop
+                            } else {
+                                CardPurpose::PutOnBottom
+                            },
+                            candidates: mine,
+                            picked: Vec::new(),
+                            max: n,
+                            min: n,
+                            then: AfterPick::Place(to),
+                        }));
+                    }
                 } else {
                     t.frames.push(Frame::Place { ids, to, who });
                 }
@@ -9397,6 +9434,17 @@ impl Game {
     // ---- costs paid during resolution ------------------------------------
 
     /// Whether `who` could take an "if they do" action now.
+    /// Whether the effect after `path` in its sequence shuffles a library
+    /// ("shuffle [cards] into your library"), so the order they're put
+    /// there in doesn't matter.
+    fn shuffled_next(&self, ctx: &EffectCtx, path: &Path) -> bool {
+        let Some((&i, parent)) = path.split_last() else {
+            return false;
+        };
+        matches!(node(&self.pool, ctx.ability, parent), Some(Effect::Seq(v))
+            if matches!(v.get(usize::from(i) + 1), Some(Effect::Shuffle(_))))
+    }
+
     fn can_do(&self, ctx: &EffectCtx, who: PlayerId, action: &Effect) -> bool {
         match action {
             Effect::Pay { cost, .. } => self.can_pay(ctx, who, cost),
